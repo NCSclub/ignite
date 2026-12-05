@@ -1,6 +1,6 @@
 /*
  * LIB: registration.ts
- * OWNER: Fadi
+ * OWNER: Moufdi (reviewed by Fadi)
  * BRANCH: feature/register-user
  * PURPOSE: The ONE function that sends a registration to Supabase.
  *          The form calls registerUser(data) and shows the result.
@@ -13,7 +13,7 @@
  * - If Supabase is not configured, it returns a clear error instead of crashing.
  *
  * HINTS
- * - Run supabase/schema.sql once in the Supabase SQL editor to create the table.
+ * - Fadi creates the table and gives you the keys for your .env.local (privately). Don't create your own project.
  * - Columns use snake_case (full_name), TypeScript uses camelCase (fullName): convert them.
  * - Look up: supabase.from("registrations").insert({...})
  * - The insert returns { error }. If error exists, return { success: false, error: error.message }.

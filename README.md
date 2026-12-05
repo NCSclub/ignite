@@ -17,9 +17,10 @@ You need: [Node.js 20.9 or newer](https://nodejs.org) (LTS), [Git](https://git-s
 git clone <REPO-URL>
 cd ignite
 npm install
-cp .env.example .env.local      # PowerShell: Copy-Item .env.example .env.local
 npm run dev
 ```
+
+You do **not** need a `.env.local` file to work on the design: the site runs without it. Only Fadi manages the keys.
 
 Open **http://localhost:3000**. Edit a file, save, and the page updates by itself.
 
@@ -33,11 +34,11 @@ cd ignite
 npm install @supabase/supabase-js
 ```
 
-### Supabase setup (done once, by Moufdi)
+### Supabase setup (Fadi only)
 
 1. Create a free project on [supabase.com](https://supabase.com).
 2. **SQL Editor → New query** → paste [`supabase/schema.sql`](supabase/schema.sql) → **Run**. This creates the `registrations` table and its security rules.
-3. **Project Settings → API Keys**: copy the project URL and the **publishable** key into `.env.local`. Share them with the team privately (never on GitHub).
+3. **Project Settings → API Keys**: copy the project URL and the **publishable** key into `.env.local`. Fadi sends them privately to whoever needs them (never on GitHub, never in the group chat).
 4. Restart `npm run dev`.
 
 The site works without Supabase too; only the "Register" submit will say it's not configured.
@@ -89,45 +90,45 @@ Every stub file starts with a comment block: **PURPOSE, PROPS, WHAT IT SHOULD DI
 
 ### The team
 
-| Person     | Side      | Role                                                        |
-| ---------- | --------- | ----------------------------------------------------------- |
-| **Fadi**   | Backend   | Senior · `registerUser()` · reviews backend + Wassim's PRs   |
-| **Moufdi** | Backend   | Database + Supabase setup                                   |
-| **Manar**  | Frontend  | Senior · Navbar, page layout · reviews the frontend PRs     |
-| **Wassim** | Frontend  | Countdown + Registration form (the two interactive parts)   |
-| **Rayan**  | Frontend  | Hero, Footer, 404 page                                      |
-| **Salma**  | Frontend  | Schedule, Register page                                     |
+| Person     | Side      | Role                                                                 |
+| ---------- | --------- | -------------------------------------------------------------------- |
+| **Fadi**   | Backend   | Senior · Supabase project, database, `.env.local` keys · reviews backend + the registration page |
+| **Moufdi** | Backend   | `registerUser()`: the function that saves a sign-up                  |
+| **Manar**  | Frontend  | Senior · Navbar, page layout · reviews the frontend PRs              |
+| **Wassim** | Frontend  | Countdown + the whole Registration page (page + form)                |
+| **Rayan**  | Frontend  | Hero, Footer, 404 page                                               |
+| **Salma**  | Frontend  | Schedule + the real event text, date and schedule                    |
 
 ### Tasks
 
-| File                                                   | Branch                       | Owner      | Reviewer |
-| ------------------------------------------------------ | ---------------------------- | ---------- | -------- |
-| `supabase/schema.sql` + `lib/supabase.ts`              | `feature/database`           | **Moufdi** | Fadi     |
-| `lib/registration.ts` (`registerUser`)                 | `feature/register-user`      | **Fadi**   | Moufdi   |
-| `components/Navbar.tsx`                                | `feature/navbar`             | **Manar**  | Wassim   |
-| `app/layout.tsx` + `app/page.tsx`                      | `feature/layout`             | **Manar**  | Wassim   |
-| `components/Countdown.tsx`                             | `feature/countdown`          | **Wassim** | Manar    |
-| `components/RegistrationForm.tsx`                      | `feature/registration-form`  | **Wassim** | Fadi     |
-| `components/Hero.tsx`                                  | `feature/hero`               | **Rayan**  | Manar    |
-| `components/Footer.tsx`                                | `feature/footer`             | **Rayan**  | Manar    |
-| `app/not-found.tsx`                                    | `feature/not-found`          | **Rayan**  | Manar    |
-| `components/Schedule.tsx`                              | `feature/schedule`           | **Salma**  | Manar    |
-| `app/register/page.tsx`                                | `feature/register-page`      | **Salma**  | Manar    |
-| `lib/event.ts` (real texts, date, schedule)            | `content/event-info`         | **Salma**  | Manar    |
+| File                                                    | Branch                   | Owner      | Reviewer |
+| ------------------------------------------------------- | ------------------------ | ---------- | -------- |
+| Supabase project + `.env.local` keys (not in Git)       | none                     | **Fadi**   | -        |
+| `supabase/schema.sql` + `lib/supabase.ts`               | `feature/database`       | **Fadi**   | Moufdi   |
+| `lib/registration.ts` (`registerUser`)                  | `feature/register-user`  | **Moufdi** | Fadi     |
+| `components/Navbar.tsx`                                 | `feature/navbar`         | **Manar**  | Wassim   |
+| `app/layout.tsx` + `app/page.tsx`                       | `feature/layout`         | **Manar**  | Wassim   |
+| `components/Countdown.tsx`                              | `feature/countdown`      | **Wassim** | Manar    |
+| `app/register/page.tsx` + `components/RegistrationForm.tsx` | `feature/register-page` | **Wassim** | Fadi   |
+| `components/Hero.tsx`                                   | `feature/hero`           | **Rayan**  | Manar    |
+| `components/Footer.tsx`                                 | `feature/footer`         | **Rayan**  | Manar    |
+| `app/not-found.tsx`                                     | `feature/not-found`      | **Rayan**  | Manar    |
+| `components/Schedule.tsx`                               | `feature/schedule`       | **Salma**  | Manar    |
+| `lib/event.ts` (real texts, date, schedule)             | `content/event-info`     | **Salma**  | Manar    |
 
-The owner is also written at the top of each file (**OWNER** line).
+The owner is also written at the top of each file (**OWNER** line). Your branch already exists on GitHub: just check it out.
 
 ### Order and who waits for whom
 
-1. **Day 1:** Moufdi creates the Supabase project, runs `schema.sql`, and sends the keys to the team **privately** (not in the group chat, never on GitHub).
+1. **Day 1:** Fadi creates the Supabase project, runs `schema.sql`, and sends the keys **privately** to the people who need to test sign-ups (Moufdi, Wassim). Never in the group chat, never on GitHub.
 2. Everyone else can start right away: the site already runs without Supabase.
-3. Wassim's form calls Fadi's `registerUser()`. Wassim builds the whole form first (the placeholder already returns an error, so the error message can be tested). Fadi and Wassim test the full sign-up together once both branches are merged.
-4. Rayan and Salma: start with **Hero** and **Schedule**. Stuck for more than 30 minutes? Ask Manar.
+3. Wassim's form calls Moufdi's `registerUser()`. Wassim builds the whole page and form first (the placeholder already returns an error, so the error message can be tested). Moufdi and Wassim test the full sign-up together once both branches are merged.
+4. Rayan and Salma: start with **Hero** and **Schedule**. Stuck for more than 30 minutes? Ask Manar (frontend) or Fadi (backend).
 
 ## 4. Git rules (read before your first commit)
 
 1. **Never work on `main`.** `main` is the live, working version. Nobody pushes to it directly.
-2. **One branch per component**, named exactly as in the table above.
+2. **Work only on your own branch** from the table above (they already exist on GitHub).
 3. **Only edit your own files.** Need a change in someone else's file (or in `lib/event.ts`)? Ask them first.
 4. **Start every day by updating:**
    ```bash
@@ -148,7 +149,8 @@ The owner is also written at the top of each file (**OWNER** line).
 ```bash
 git checkout main
 git pull
-git checkout -b feature/hero          # use YOUR branch name from the table
+git checkout feature/hero             # YOUR branch from the table (it already exists)
+git merge main
 # ... edit components/Hero.tsx, save, check http://localhost:3000 ...
 git add components/Hero.tsx
 git commit -m "feat(hero): add title and register button"

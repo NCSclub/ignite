@@ -1,6 +1,6 @@
 /*
  * LIB: supabase.ts
- * OWNER: Moufdi
+ * OWNER: Fadi (also the only one who manages .env.local and the Supabase project)
  * BRANCH: feature/database
  * PURPOSE: Creates ONE Supabase client that the whole app shares.
  *
