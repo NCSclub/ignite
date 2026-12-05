@@ -1,7 +1,7 @@
 /*
  * LIB: registration.ts
- * OWNER: (write your name here)
- * BRANCH: feature/supabase
+ * OWNER: Fadi
+ * BRANCH: feature/register-user
  * PURPOSE: The ONE function that sends a registration to Supabase.
  *          The form calls registerUser(data) and shows the result.
  *

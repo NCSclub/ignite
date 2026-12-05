@@ -1,6 +1,6 @@
 /*
  * COMPONENT: Countdown
- * OWNER: (write your name here)
+ * OWNER: Wassim
  * BRANCH: feature/countdown
  * PURPOSE: Shows how much time is left before the event starts, updating every second.
  *

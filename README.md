@@ -33,7 +33,7 @@ cd ignite
 npm install @supabase/supabase-js
 ```
 
-### Supabase setup (done once, by the Supabase owner)
+### Supabase setup (done once, by Moufdi)
 
 1. Create a free project on [supabase.com](https://supabase.com).
 2. **SQL Editor → New query** → paste [`supabase/schema.sql`](supabase/schema.sql) → **Run**. This creates the `registrations` table and its security rules.
@@ -87,25 +87,42 @@ Every stub file starts with a comment block: **PURPOSE, PROPS, WHAT IT SHOULD DI
 
 ## 3. Who does what (component → branch)
 
-Write your name in the **OWNER** line at the top of your file too.
+### The team
 
-| File                              | Branch                       | Owner | Level      |
-| --------------------------------- | ---------------------------- | ----- | ---------- |
-| `components/Navbar.tsx`           | `feature/navbar`             |       | ⭐⭐        |
-| `components/Hero.tsx`             | `feature/hero`               |       | ⭐ beginner |
-| `components/Countdown.tsx`        | `feature/countdown`          |       | ⭐⭐⭐       |
-| `components/Schedule.tsx`         | `feature/schedule`           |       | ⭐ beginner |
-| `components/Footer.tsx`           | `feature/footer`             |       | ⭐ beginner |
-| `components/RegistrationForm.tsx` | `feature/registration-form`  |       | ⭐⭐⭐       |
-| `app/register/page.tsx`           | `feature/register-page`      |       | ⭐          |
-| `app/not-found.tsx`               | `feature/not-found`          |       | ⭐          |
-| `app/page.tsx` + `app/layout.tsx` | `feature/layout`             |       | ⭐⭐        |
-| `lib/supabase.ts`, `lib/registration.ts`, `supabase/schema.sql` | `feature/supabase` | | ⭐⭐⭐ |
-| `lib/event.ts` (real texts/dates) | `content/event-info`         |       | ⭐          |
+| Person     | Side      | Role                                                        |
+| ---------- | --------- | ----------------------------------------------------------- |
+| **Fadi**   | Backend   | Senior · `registerUser()` · reviews backend + Wassim's PRs   |
+| **Moufdi** | Backend   | Database + Supabase setup                                   |
+| **Manar**  | Frontend  | Senior · Navbar, page layout · reviews the frontend PRs     |
+| **Wassim** | Frontend  | Countdown + Registration form (the two interactive parts)   |
+| **Rayan**  | Frontend  | Hero, Footer, 404 page                                      |
+| **Salma**  | Frontend  | Schedule, Register page                                     |
 
-**Suggested order:** the two beginners start with **Hero**, **Schedule** and **Footer**. `feature/supabase` must be merged before `feature/registration-form` can be tested for real.
+### Tasks
 
----
+| File                                                   | Branch                       | Owner      | Reviewer |
+| ------------------------------------------------------ | ---------------------------- | ---------- | -------- |
+| `supabase/schema.sql` + `lib/supabase.ts`              | `feature/database`           | **Moufdi** | Fadi     |
+| `lib/registration.ts` (`registerUser`)                 | `feature/register-user`      | **Fadi**   | Moufdi   |
+| `components/Navbar.tsx`                                | `feature/navbar`             | **Manar**  | Wassim   |
+| `app/layout.tsx` + `app/page.tsx`                      | `feature/layout`             | **Manar**  | Wassim   |
+| `components/Countdown.tsx`                             | `feature/countdown`          | **Wassim** | Manar    |
+| `components/RegistrationForm.tsx`                      | `feature/registration-form`  | **Wassim** | Fadi     |
+| `components/Hero.tsx`                                  | `feature/hero`               | **Rayan**  | Manar    |
+| `components/Footer.tsx`                                | `feature/footer`             | **Rayan**  | Manar    |
+| `app/not-found.tsx`                                    | `feature/not-found`          | **Rayan**  | Manar    |
+| `components/Schedule.tsx`                              | `feature/schedule`           | **Salma**  | Manar    |
+| `app/register/page.tsx`                                | `feature/register-page`      | **Salma**  | Manar    |
+| `lib/event.ts` (real texts, date, schedule)            | `content/event-info`         | **Salma**  | Manar    |
+
+The owner is also written at the top of each file (**OWNER** line).
+
+### Order and who waits for whom
+
+1. **Day 1:** Moufdi creates the Supabase project, runs `schema.sql`, and sends the keys to the team **privately** (not in the group chat, never on GitHub).
+2. Everyone else can start right away: the site already runs without Supabase.
+3. Wassim's form calls Fadi's `registerUser()`. Wassim builds the whole form first (the placeholder already returns an error, so the error message can be tested). Fadi and Wassim test the full sign-up together once both branches are merged.
+4. Rayan and Salma: start with **Hero** and **Schedule**. Stuck for more than 30 minutes? Ask Manar.
 
 ## 4. Git rules (read before your first commit)
 
@@ -122,16 +139,16 @@ Write your name in the **OWNER** line at the top of your file too.
 5. **Commit small and often**, with a clear message that says what changed:
    `feat(hero): add register button` · `fix(countdown): stop negative numbers` · `style(footer): stack on phones`
 6. **Before opening a Pull Request:** `npm run lint` and `npm run build` must both pass, and you checked your page on a phone-size screen (browser DevTools → toggle device).
-7. **Pull Request into `main`**, fill in the checklist, and get **1 approval** from a teammate. The reviewer merges, not the author.
-8. **Never commit `.env.local`** or any key. If you did by mistake, tell the team lead right away (the key must be changed).
-9. Merge conflict and you're unsure? **Stop and ask.** Don't delete other people's code to make it go away.
+7. **Pull Request into `main`**, fill in the checklist, and get **1 approval** from the reviewer in the table above. The reviewer merges, not the author.
+8. **Never commit `.env.local`** or any key. If you did by mistake, tell Fadi right away (the key must be changed).
+9. Merge conflict and you're unsure? **Stop and ask** Manar (frontend) or Fadi (backend). Don't delete other people's code to make it go away.
 
 ### Your first branch, step by step
 
 ```bash
 git checkout main
 git pull
-git checkout -b feature/hero          # use YOUR branch name
+git checkout -b feature/hero          # use YOUR branch name from the table
 # ... edit components/Hero.tsx, save, check http://localhost:3000 ...
 git add components/Hero.tsx
 git commit -m "feat(hero): add title and register button"

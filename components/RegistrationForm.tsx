@@ -1,6 +1,6 @@
 /*
  * COMPONENT: RegistrationForm
- * OWNER: (write your name here)
+ * OWNER: Wassim
  * BRANCH: feature/registration-form
  * PURPOSE: The form attendees fill in. On submit it calls registerUser() from lib/registration.ts.
  *
@@ -25,7 +25,9 @@
  * - Keep all fields in ONE state object of type RegistrationData (types/registration.ts).
  * - One handler for every input: setForm({ ...form, [e.target.name]: e.target.value })
  * - const result = await registerUser(form); then check result.success.
- * - Ask the person who owns lib/registration.ts before changing registerUser.
+ * - registerUser() is built by Fadi (lib/registration.ts). Build the whole form first; it already
+ *   returns a fake error, so you can test your red error message before Fadi is done.
+ * - Need a change in registerUser? Ask Fadi, don't edit his file.
  */
 "use client"; // Forms need state and click handlers, which only work in the browser.
 

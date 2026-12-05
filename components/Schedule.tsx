@@ -1,6 +1,6 @@
 /*
  * COMPONENT: Schedule
- * OWNER: (write your name here)
+ * OWNER: Salma
  * BRANCH: feature/schedule
  * PURPOSE: The day's programme: a list of time slots with a title (and maybe a speaker).
  *

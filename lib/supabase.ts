@@ -1,7 +1,7 @@
 /*
  * LIB: supabase.ts
- * OWNER: (write your name here)
- * BRANCH: feature/supabase
+ * OWNER: Moufdi
+ * BRANCH: feature/database
  * PURPOSE: Creates ONE Supabase client that the whole app shares.
  *
  * HOW IT WORKS

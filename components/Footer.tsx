@@ -1,6 +1,6 @@
 /*
  * COMPONENT: Footer
- * OWNER: (write your name here)
+ * OWNER: Rayan
  * BRANCH: feature/footer
  * PURPOSE: The bar at the bottom of EVERY page (it is placed in app/layout.tsx).
  *

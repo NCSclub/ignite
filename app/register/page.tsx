@@ -1,6 +1,6 @@
 /*
  * PAGE: Registration page (app/register/page.tsx), URL: "/register"
- * OWNER: (write your name here)
+ * OWNER: Salma
  * BRANCH: feature/register-page
  * PURPOSE: The page that holds the registration form.
  *          In Next.js the FOLDER name is the URL: app/register/page.tsx → /register.

@@ -1,6 +1,6 @@
 /*
  * LAYOUT: app/layout.tsx (the "shared layout")
- * OWNER: (write your name here)
+ * OWNER: Manar
  * BRANCH: feature/layout
  * PURPOSE: The frame around EVERY page: <html>, <body>, the Navbar on top and the Footer at the bottom.
  *          Next.js puts the current page (app/page.tsx or app/register/page.tsx) where {children} is.

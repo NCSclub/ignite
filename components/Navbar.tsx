@@ -1,6 +1,6 @@
 /*
  * COMPONENT: Navbar
- * OWNER: (write your name here)
+ * OWNER: Manar
  * BRANCH: feature/navbar
  * PURPOSE: The bar at the top of EVERY page (it is placed in app/layout.tsx).
  *

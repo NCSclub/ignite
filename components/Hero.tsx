@@ -1,6 +1,6 @@
 /*
  * COMPONENT: Hero
- * OWNER: (write your name here)
+ * OWNER: Rayan
  * BRANCH: feature/hero
  * PURPOSE: The big first section of the landing page: what, when, where, and a "Register Now" button.
  *

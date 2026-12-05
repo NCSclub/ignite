@@ -1,6 +1,6 @@
 /*
  * PAGE: Not found (app/not-found.tsx), shown for any URL that doesn't exist (e.g. /abc)
- * OWNER: (write your name here)
+ * OWNER: Rayan
  * BRANCH: feature/not-found
  * PURPOSE: A friendly "page not found" message with a way back home, instead of the default error.
  *
