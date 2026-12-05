@@ -1,36 +1,149 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ignite 2027 – Tech Club Event Website
 
-## Getting Started
+A small website for our club's event: a **landing page** (Hero, Countdown, Schedule) and a **registration page** that saves attendees in **Supabase**.
 
-First, run the development server:
+Built with **Next.js (App Router) + React + TypeScript + Tailwind CSS + Supabase**.
+
+> Right now every component is a **stub**: a coloured dashed box that shows where it goes.
+> Your job is to replace your stub with the real thing. The site runs from day one.
+
+---
+
+## 1. Install (first time only)
+
+You need: [Node.js 20.9 or newer](https://nodejs.org) (LTS), [Git](https://git-scm.com), and [VS Code](https://code.visualstudio.com).
 
 ```bash
+git clone <REPO-URL>
+cd ignite
+npm install
+cp .env.example .env.local      # PowerShell: Copy-Item .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open **http://localhost:3000**. Edit a file, save, and the page updates by itself.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+VS Code will offer to install the recommended extensions (Tailwind, ESLint): say **yes**.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### How this project was created (for reference, you don't need to run this)
 
-## Learn More
+```bash
+npx create-next-app@latest ignite --ts --tailwind --eslint --app --no-src-dir --import-alias "@/*" --use-npm --turbopack
+cd ignite
+npm install @supabase/supabase-js
+```
 
-To learn more about Next.js, take a look at the following resources:
+### Supabase setup (done once, by the Supabase owner)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Create a free project on [supabase.com](https://supabase.com).
+2. **SQL Editor → New query** → paste [`supabase/schema.sql`](supabase/schema.sql) → **Run**. This creates the `registrations` table and its security rules.
+3. **Project Settings → API Keys**: copy the project URL and the **publishable** key into `.env.local`. Share them with the team privately (never on GitHub).
+4. Restart `npm run dev`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The site works without Supabase too; only the "Register" submit will say it's not configured.
 
-## Deploy on Vercel
+### Useful commands
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Command         | What it does                                         |
+| --------------- | ---------------------------------------------------- |
+| `npm run dev`   | Start the site at http://localhost:3000              |
+| `npm run lint`  | Check the code for mistakes                          |
+| `npm run build` | Build like the real server does. **Must pass before every PR.** |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## 2. Folder structure
+
+```
+ignite/
+├── app/                      ← PAGES. The folder name is the URL.
+│   ├── layout.tsx            ← Shared frame: Navbar + page + Footer (on every page)
+│   ├── page.tsx              ← Landing page  "/"  (Hero → Countdown → Schedule)
+│   ├── register/page.tsx     ← Registration page  "/register"
+│   ├── not-found.tsx         ← Friendly 404 page
+│   └── globals.css           ← Site-wide styles (Tailwind is loaded here)
+├── components/               ← One file per section. This is where you work.
+│   ├── Navbar.tsx
+│   ├── Hero.tsx
+│   ├── Countdown.tsx
+│   ├── Schedule.tsx
+│   ├── Footer.tsx
+│   └── RegistrationForm.tsx
+├── lib/                      ← Non-visual code
+│   ├── event.ts              ← ALL event text, date and schedule (edit here, not in components)
+│   ├── supabase.ts           ← The Supabase connection
+│   └── registration.ts       ← registerUser(): sends a registration to Supabase
+├── types/                    ← TypeScript "shapes" of our data
+│   ├── event.ts
+│   └── registration.ts
+├── supabase/schema.sql       ← Database table + security rules
+├── .env.example              ← Template for your secret .env.local
+└── .github/pull_request_template.md
+```
+
+Every stub file starts with a comment block: **PURPOSE, PROPS, WHAT IT SHOULD DISPLAY, CONCEPTS YOU'LL PRACTISE, DONE WHEN, HINTS**. Read it before you start.
+
+---
+
+## 3. Who does what (component → branch)
+
+Write your name in the **OWNER** line at the top of your file too.
+
+| File                              | Branch                       | Owner | Level      |
+| --------------------------------- | ---------------------------- | ----- | ---------- |
+| `components/Navbar.tsx`           | `feature/navbar`             |       | ⭐⭐        |
+| `components/Hero.tsx`             | `feature/hero`               |       | ⭐ beginner |
+| `components/Countdown.tsx`        | `feature/countdown`          |       | ⭐⭐⭐       |
+| `components/Schedule.tsx`         | `feature/schedule`           |       | ⭐ beginner |
+| `components/Footer.tsx`           | `feature/footer`             |       | ⭐ beginner |
+| `components/RegistrationForm.tsx` | `feature/registration-form`  |       | ⭐⭐⭐       |
+| `app/register/page.tsx`           | `feature/register-page`      |       | ⭐          |
+| `app/not-found.tsx`               | `feature/not-found`          |       | ⭐          |
+| `app/page.tsx` + `app/layout.tsx` | `feature/layout`             |       | ⭐⭐        |
+| `lib/supabase.ts`, `lib/registration.ts`, `supabase/schema.sql` | `feature/supabase` | | ⭐⭐⭐ |
+| `lib/event.ts` (real texts/dates) | `content/event-info`         |       | ⭐          |
+
+**Suggested order:** the two beginners start with **Hero**, **Schedule** and **Footer**. `feature/supabase` must be merged before `feature/registration-form` can be tested for real.
+
+---
+
+## 4. Git rules (read before your first commit)
+
+1. **Never work on `main`.** `main` is the live, working version. Nobody pushes to it directly.
+2. **One branch per component**, named exactly as in the table above.
+3. **Only edit your own files.** Need a change in someone else's file (or in `lib/event.ts`)? Ask them first.
+4. **Start every day by updating:**
+   ```bash
+   git checkout main
+   git pull
+   git checkout feature/your-branch
+   git merge main
+   ```
+5. **Commit small and often**, with a clear message that says what changed:
+   `feat(hero): add register button` · `fix(countdown): stop negative numbers` · `style(footer): stack on phones`
+6. **Before opening a Pull Request:** `npm run lint` and `npm run build` must both pass, and you checked your page on a phone-size screen (browser DevTools → toggle device).
+7. **Pull Request into `main`**, fill in the checklist, and get **1 approval** from a teammate. The reviewer merges, not the author.
+8. **Never commit `.env.local`** or any key. If you did by mistake, tell the team lead right away (the key must be changed).
+9. Merge conflict and you're unsure? **Stop and ask.** Don't delete other people's code to make it go away.
+
+### Your first branch, step by step
+
+```bash
+git checkout main
+git pull
+git checkout -b feature/hero          # use YOUR branch name
+# ... edit components/Hero.tsx, save, check http://localhost:3000 ...
+git add components/Hero.tsx
+git commit -m "feat(hero): add title and register button"
+git push -u origin feature/hero
+```
+
+Then open GitHub → **Compare & pull request**.
+
+---
+
+## 5. Tips for beginners
+
+- Your stub already shows on the page as a dashed box. Change something tiny, save, and watch it update: that's your feedback loop.
+- Errors show up in the browser (red overlay) and in the terminal running `npm run dev`. Read the **first** line; it usually says the file and line number.
+- Tailwind cheat sheet: https://tailwindcss.com/docs · Next.js docs: https://nextjs.org/docs

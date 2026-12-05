@@ -1,5 +1,11 @@
+/*
+ * GLOBAL STYLES: app/globals.css
+ * Loaded once in app/layout.tsx. Style components with Tailwind classes, not here.
+ * Only put things here that apply to the WHOLE site (colours, fonts).
+ */
 @import "tailwindcss";
 
+/* Site colours. Change them here and use them as bg-background / text-foreground. */
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -12,15 +18,13 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Smooth scrolling when clicking "/#schedule" in the navbar. */
+html {
+  scroll-behavior: smooth;
 }
