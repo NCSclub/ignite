@@ -33,8 +33,11 @@ export const metadata: Metadata = {
 
 export default function RegisterPage() {
   return (
-    <div className="mx-auto max-w-xl">
-      <p className="m-4 text-sm text-gray-500">[Register page] {EVENT.dateText} · {EVENT.location}</p>
+    <div className="mx-auto max-w-xl p-4">
+      <h1 className="text-3xl font-bold">Register for {EVENT.name}</h1>
+      <p className="mt-2 mb-6 text-gray-600">
+        {EVENT.dateText} · {EVENT.location} · Free entry
+      </p>
       <RegistrationForm eventName={EVENT.name} />
     </div>
   );
