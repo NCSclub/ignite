@@ -1,7 +1,7 @@
 /*
  * COMPONENT: RegistrationForm
  * OWNER: Wassim
- * BRANCH: feature/register-page   (same branch as app/register/page.tsx)
+ * BRANCH: wassim   (your own branch: all your files go here)
  * PURPOSE: The form attendees fill in. On submit it calls registerUser() from lib/registration.ts.
  *
  * PROPS

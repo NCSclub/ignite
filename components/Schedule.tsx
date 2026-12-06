@@ -1,7 +1,7 @@
 /*
  * COMPONENT: Schedule
  * OWNER: Salma
- * BRANCH: feature/schedule
+ * BRANCH: salma   (your own branch: all your files go here)
  * PURPOSE: The day's programme: a list of time slots with a title (and maybe a speaker).
  *
  * PROPS

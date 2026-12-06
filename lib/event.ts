@@ -1,5 +1,6 @@
 /*
  * DATA: event.ts
+ * OWNER: Salma · BRANCH: salma
  * PURPOSE: All the event's text and dates live HERE, in one place.
  *          Components receive this data through props, so to change the date,
  *          a schedule row or a link, you edit this file only (never the components).

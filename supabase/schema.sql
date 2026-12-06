@@ -1,4 +1,4 @@
--- OWNER: Fadi · BRANCH: feature/database
+-- OWNER: Fadi · BRANCH: fadi
 -- SUPABASE TABLE: registrations
 -- HOW TO USE: Supabase dashboard → SQL Editor → New query → paste this whole file → Run. Do it ONCE.
 -- Column names must match what lib/registration.ts sends.

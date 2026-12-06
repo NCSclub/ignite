@@ -1,7 +1,7 @@
 /*
  * COMPONENT: Countdown
  * OWNER: Wassim
- * BRANCH: feature/countdown
+ * BRANCH: wassim   (your own branch: all your files go here)
  * PURPOSE: Shows how much time is left before the event starts, updating every second.
  *
  * PROPS
