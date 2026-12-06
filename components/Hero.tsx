@@ -1,7 +1,7 @@
 /*
  * COMPONENT: Hero
  * OWNER: Rayan
- * BRANCH: feature/hero
+ * BRANCH: rayan   (your own branch: all your files go here)
  * PURPOSE: The big first section of the landing page: what, when, where, and a "Register Now" button.
  *
  * PROPS

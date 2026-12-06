@@ -1,7 +1,7 @@
 /*
  * LIB: registration.ts
  * OWNER: Moufdi (reviewed by Fadi)
- * BRANCH: feature/register-user
+ * BRANCH: moufdi   (your own branch: all your files go here)
  * PURPOSE: The ONE function that sends a registration to Supabase.
  *          The form calls registerUser(data) and shows the result.
  *
