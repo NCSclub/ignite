@@ -21,6 +21,8 @@ export type RegistrationRow = {
   major: string;
   year_of_study: string;
   discord: string | null;
+  team_name?: string | null;
+  team_members?: string | null;
 };
 
 export type SubmissionRow = {

@@ -35,6 +35,8 @@ const FIELD_ERRORS: Record<string, string> = {
   registrations_major_check: "Please enter your major.",
   registrations_year_of_study_check: "Please choose your year of study.",
   registrations_discord_check: "Your Discord username looks too short or too long.",
+  registrations_team_name_check: "Please enter your team name (2 to 60 characters).",
+  registrations_team_members_check: "Please enter your teammates' names.",
 };
 
 export async function registerUser(data: RegistrationData): Promise<RegisterResult> {
@@ -43,6 +45,8 @@ export async function registerUser(data: RegistrationData): Promise<RegisterResu
   }
 
   const discord = data.discord?.trim();
+  const teamName = data.teamName?.trim();
+  const teamMembers = data.teamMembers?.trim();
 
   try {
     // No .select() after .insert(): the website is not allowed to read the table back.
@@ -55,6 +59,8 @@ export async function registerUser(data: RegistrationData): Promise<RegisterResu
       major: data.major.trim(),
       year_of_study: data.yearOfStudy.trim(),
       discord: discord ? discord : null,
+      // Team columns are only sent by people who have a team.
+      ...(teamName ? { team_name: teamName, team_members: teamMembers || null } : {}),
     });
 
     if (!error) return { success: true };

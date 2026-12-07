@@ -21,6 +21,9 @@ create table if not exists public.registrations (
 alter table public.registrations add column if not exists phone      text;
 alter table public.registrations add column if not exists university text;
 alter table public.registrations add column if not exists discord    text;
+-- Team (empty when the person registers alone). Every member writes the same team name.
+alter table public.registrations add column if not exists team_name    text;
+alter table public.registrations add column if not exists team_members text;
 
 -- RULES ON THE DATA (the database refuses bad rows even if the website has a bug).
 -- Dropped and re-created so this file can be run again after a change.
@@ -33,6 +36,8 @@ alter table public.registrations drop constraint if exists registrations_student
 alter table public.registrations drop constraint if exists registrations_major_check;
 alter table public.registrations drop constraint if exists registrations_year_of_study_check;
 alter table public.registrations drop constraint if exists registrations_discord_check;
+alter table public.registrations drop constraint if exists registrations_team_name_check;
+alter table public.registrations drop constraint if exists registrations_team_members_check;
 
 alter table public.registrations
   add constraint registrations_full_name_check     check (char_length(full_name) between 2 and 100),
@@ -43,7 +48,9 @@ alter table public.registrations
   add constraint registrations_student_id_check    check (char_length(student_id) between 1 and 50),
   add constraint registrations_major_check         check (char_length(major) between 1 and 100),
   add constraint registrations_year_of_study_check check (char_length(year_of_study) between 1 and 30),
-  add constraint registrations_discord_check       check (discord is null or char_length(discord) between 2 and 50);
+  add constraint registrations_discord_check       check (discord is null or char_length(discord) between 2 and 50),
+  add constraint registrations_team_name_check     check (team_name is null or char_length(team_name) between 2 and 60),
+  add constraint registrations_team_members_check  check (team_members is null or char_length(team_members) between 2 and 320);
 
 -- One registration per email, whatever the capitals (Ali@X.com = ali@x.com).
 -- If someone registers twice, Supabase returns error code "23505".

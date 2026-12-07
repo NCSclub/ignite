@@ -7,7 +7,7 @@
  *
  * Text taken from the club's design (landing page mockup). The design is the reference.
  * Words between *stars* are shown in orange (like in the design).
- * STILL TO CONFIRM (search for "TODO" below): the real date, the full phone number,
+ * STILL TO CONFIRM (search for "TODO" below): the full phone number,
  * the social links, and the Day 2 / Day 3 programme.
  */
 import type { EventInfo, ScheduleDay } from "@/types/event";
@@ -43,10 +43,11 @@ export const EVENT: EventInfo = {
   kind: "Ideathon",
   clubName: "Numidia Computer Society",
   location: "Numidia Institute of Technology, Algeria",
-  // TODO: real start date. ISO date WITH timezone (+01:00 = Algeria), so the countdown is right on every computer.
-  startDate: "2027-03-15T17:00:00+01:00",
-  // The same date written for humans (keep both in sync when you change the date).
-  dateText: "Monday 15 March 2027, 17:00",
+  // ISO date WITH timezone (+01:00 = Algeria), so the countdown is right on every computer.
+  // 17:00 = check-in time (Day 1 of the schedule).
+  startDate: "2026-12-17T17:00:00+01:00",
+  // The same date written for humans (keep both in sync when you change the date). No time on purpose.
+  dateText: "Thursday 17 December 2026",
 
   contact: {
     email: "numidiacomputersociety@gmail.com",

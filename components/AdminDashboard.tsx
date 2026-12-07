@@ -152,7 +152,7 @@ function Dashboard({ userEmail, onSignOut }: { userEmail: string; onSignOut: () 
 
   const q = search.trim().toLowerCase();
   const shownRegs = registrations.filter((r) =>
-    !q || [r.full_name, r.email, r.phone, r.university, r.major, r.student_id, r.discord ?? ""].join(" ").toLowerCase().includes(q)
+    !q || [r.full_name, r.email, r.phone, r.university, r.major, r.student_id, r.discord ?? "", r.team_name ?? "", r.team_members ?? ""].join(" ").toLowerCase().includes(q)
   );
   const shownSubs = submissions.filter((s) =>
     !q || [s.team_name, s.lead_email, s.members, s.project_title].join(" ").toLowerCase().includes(q)
@@ -208,8 +208,16 @@ function Dashboard({ userEmail, onSignOut }: { userEmail: string; onSignOut: () 
           {tab === "registrations" ? (
             <Table
               empty="No registrations yet."
-              headers={["Date", "Name", "Email", "Phone", "University", "Major", "Year", "Student ID", "Discord"]}
-              rows={shownRegs.map((r) => [formatDate(r.created_at), r.full_name, r.email, r.phone, r.university, r.major, r.year_of_study, r.student_id, r.discord ?? "-"])}
+              headers={["Date", "Name", "Email", "Phone", "University", "Major", "Year", "Student ID", "Discord", "Team"]}
+              rows={shownRegs.map((r) => [
+                formatDate(r.created_at), r.full_name, r.email, r.phone, r.university, r.major, r.year_of_study, r.student_id, r.discord ?? "-",
+                r.team_name ? (
+                  <span key="team" className="block max-w-xs whitespace-normal">
+                    <span className="font-bold text-white">{r.team_name}</span>
+                    {r.team_members && <span className="block text-neutral-400">{r.team_members}</span>}
+                  </span>
+                ) : "-",
+              ])}
             />
           ) : (
             <Table

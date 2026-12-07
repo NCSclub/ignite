@@ -14,6 +14,8 @@
  *          major               →   major
  *          yearOfStudy         →   year_of_study
  *          discord             →   discord        (optional: send null if empty)
+ *          teamName            →   team_name      (optional: only when they have a team)
+ *          teamMembers         →   team_members   (optional: teammates' names, comma separated)
  */
 
 /** What the registration form collects. */
@@ -28,6 +30,10 @@ export type RegistrationData = {
   yearOfStudy: string;
   /** Discord username. Optional: the "?" means it can be missing. */
   discord?: string;
+  /** Team name, written the same way by every member. Missing = registering alone. */
+  teamName?: string;
+  /** The teammates' full names, e.g. "Amel Hadj, Yacine Bouzid". */
+  teamMembers?: string;
 };
 
 /** What registerUser() returns: either it worked, or it failed with a message. */
