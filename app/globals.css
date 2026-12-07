@@ -1,30 +1,83 @@
 /*
  * GLOBAL STYLES: app/globals.css
  * Loaded once in app/layout.tsx. Style components with Tailwind classes, not here.
- * Only put things here that apply to the WHOLE site (colours, fonts).
+ * Only put things here that apply to the WHOLE site (colours, fonts, background).
  */
 @import "tailwindcss";
 
-/* Site colours. Change them here and use them as bg-background / text-foreground. */
+/* Site colours. Use them as bg-background / text-foreground / text-ignite. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0b0b0b;
+  --foreground: #ffffff;
+  --ignite: #e8601c; /* the orange of the logo and the "Register Now" link */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-ignite: var(--ignite);
+  --font-sans: var(--font-archivo);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  /* Dust texture, darkened by a near-black layer on top of it. */
+  background-color: var(--background);
+  background-image:
+    linear-gradient(rgb(11 11 11 / 0.55), rgb(11 11 11 / 0.55)),
+    url("/bg-texture.webp");
+  background-size: cover;
+  background-position: center top;
+  background-attachment: fixed;
 }
 
 /* Smooth scrolling when clicking "/#schedule" in the navbar. */
 html {
   scroll-behavior: smooth;
+}
+
+/* Navbar links: bold uppercase, thin underline that grows on hover. */
+.nav-link,
+.register-link {
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1;
+  text-transform: uppercase;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.nav-link {
+  color: var(--foreground);
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+}
+.nav-link:hover {
+  text-decoration-color: var(--ignite);
+}
+
+.register-link {
+  color: var(--ignite);
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+}
+.register-link:hover {
+  color: #ff7a33;
+}
+
+.nav-link:focus-visible,
+.register-link:focus-visible {
+  outline: 2px solid var(--ignite);
+  outline-offset: 6px;
+  border-radius: 2px;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .nav-link,
+  .register-link {
+    font-size: 0.9375rem;
+  }
 }
