@@ -35,7 +35,7 @@ export default function RegisterPage() {
   return (
     <div className="bg-[#0a0a0a] px-4 py-16">
       <div className="mx-auto max-w-4xl">
-        <h1 className="text-center text-5xl font-black uppercase tracking-tight text-white sm:text-6xl">
+        <h1 className="text-center text-4xl font-black uppercase tracking-tight text-white sm:text-6xl">
           <span className="text-orange-500">Ignite</span> Registrations
         </h1>
         <p className="mt-3 mb-10 text-center text-neutral-400">

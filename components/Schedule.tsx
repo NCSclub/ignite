@@ -20,7 +20,7 @@
  * - The navbar link "/#schedule" scrolls to this section (keep id="schedule").
  *
  * HINTS
- * - Use the time as the key: key={item.time}.
+ * - Two rows can share a time (or have none), so the key uses the position + title.
  * - A vertical timeline look: "border-l-2 pl-4" on each row.
  */
 import type { ScheduleItem } from "@/types/event";
@@ -35,8 +35,8 @@ export default function Schedule({ items }: ScheduleProps) {
     <section id="schedule" className="mx-auto max-w-2xl p-6">
       <h2 className="mb-6 text-2xl font-bold">Schedule</h2>
       <ol className="space-y-4">
-        {items.map((item) => (
-          <li key={item.time} className="flex gap-6 border-l-2 border-purple-400 pl-4">
+        {items.map((item, index) => (
+          <li key={`${index}-${item.title}`} className="flex gap-6 border-l-2 border-purple-400 pl-4">
             <span className="w-16 shrink-0 font-mono font-bold text-purple-700">
             {item.time}
           </span>

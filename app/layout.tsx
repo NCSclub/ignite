@@ -39,11 +39,10 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Navbar menu. The sections (#schedule, #about, #sponsoring) are built by teammates on their branches.
+// Navbar menu. Add "About" / "Sponsoring" back here once those sections exist on the page.
 const NAV_LINKS = [
   { label: "Schedule", href: "/#schedule" },
-  { label: "About", href: "/#about" },
-  { label: "Sponsoring", href: "/#sponsoring" },
+  { label: "Submit project", href: "/submit" },
 ];
 
 // Text for the browser tab and for link previews (WhatsApp, Discord, Google...).
@@ -57,12 +56,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${archivo.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <Navbar clubName={EVENT.clubName} links={NAV_LINKS} />
-        {/* "hidden" = page content not shown while the navbar is being built (teammates build the pages on their branches).
-            REMOVE "hidden" BEFORE MERGING into main. */}
-        <main className="flex-1" hidden>
+        <main className="flex-1">
           {children}
         </main>
-        {/* Footer hidden for now. Put it back with:
+        {/* Footer hidden until Rayan's design is ready (components/Footer.tsx). Put it back with:
         <Footer clubName={EVENT.clubName} location={EVENT.location} year={new Date(EVENT.startDate).getFullYear()} /> */}
       </body>
     </html>

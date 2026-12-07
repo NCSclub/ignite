@@ -101,10 +101,10 @@ Every stub file starts with a comment block: **PURPOSE, PROPS, WHAT IT SHOULD DI
 | Person     | Side      | Your branch | Your tasks                                                    | Your reviewer |
 | ---------- | --------- | ----------- | ------------------------------------------------------------- | ------------- |
 | **Fadi**   | Backend   | `fadi`      | Supabase project, `.env.local` keys, `supabase/schema.sql`, `lib/supabase.ts`, `/submit`, `/dashboard`, `components/Hero.tsx`, `app/not-found.tsx` | Moufdi |
-| **Moufdi** | Backend   | `moufdi`    | `lib/registration.ts` (`registerUser`: saves a sign-up)       | Fadi          |
+| **Moufdi** | Backend   | `moufdi`    | `lib/registration.ts` (`registerUser`: saves a sign-up; first version written by Fadi, read it and improve) | Fadi |
 | **Manar**  | Frontend  | `manar`     | `components/Navbar.tsx`, `app/layout.tsx`, `app/page.tsx`     | Fadi          |
 | **Wassim** | Frontend  | `wassim`    | `components/Countdown.tsx`, `app/register/page.tsx`, `components/RegistrationForm.tsx` | Manar |
-| **Rayan**  | Frontend  | `rayan`     | `components/Footer.tsx` | Manar   |
+| **Rayan**  | Frontend  | `rayan`     | `components/Footer.tsx` (hidden in `app/layout.tsx` until it is ready) | Manar   |
 | **Salma**  | Frontend  | `salma`     | `components/Schedule.tsx`, `lib/event.ts` (real text, date, schedule) | Manar |
 
 Essam oversees the project (no tasks). The owner and branch are also written at the top of each file.
