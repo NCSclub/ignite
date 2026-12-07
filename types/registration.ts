@@ -9,6 +9,9 @@
 export type RegistrationData = {
   fullName: string;
   email: string;
+  phone: string;
+  discordTag: string;
+  university: string;
   studentId: string;
   major: string;
   yearOfStudy: string;
