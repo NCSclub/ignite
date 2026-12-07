@@ -59,7 +59,7 @@ function calculateTimeLeft(targetDate: string): TimeLeft {
 
 function FlipTile({ digit }: { digit: string }) {
   return (
-    <span className="relative flex h-20 w-12 items-center justify-center rounded-lg border border-white/10 bg-gradient-to-b from-neutral-800 to-neutral-900 text-5xl font-bold text-neutral-200 shadow-inner sm:h-28 sm:w-16 sm:text-7xl">
+    <span className="relative flex h-20 w-12 items-center justify-center rounded-lg border border-white/10 bg-linear-to-b from-neutral-800 to-neutral-900 text-5xl font-bold text-neutral-200 shadow-inner sm:h-28 sm:w-16 sm:text-7xl">
       {digit}
       <span className="absolute inset-x-0 top-1/2 h-px bg-neutral-400/60" />
     </span>
