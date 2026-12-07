@@ -62,6 +62,8 @@ ignite/
 │   ├── layout.tsx            ← Shared frame: Navbar + page + Footer (on every page)
 │   ├── page.tsx              ← Landing page  "/"  (Hero → Countdown → Schedule)
 │   ├── register/page.tsx     ← Registration page  "/register"
+│   ├── submit/page.tsx       ← Project submission page  "/submit" (team lead must be registered)
+│   ├── dashboard/page.tsx    ← Organizers only  "/dashboard" (sign-ups + projects, CSV export)
 │   ├── not-found.tsx         ← Friendly 404 page
 │   └── globals.css           ← Site-wide styles (Tailwind is loaded here)
 ├── components/               ← One file per section. This is where you work.
@@ -70,14 +72,19 @@ ignite/
 │   ├── Countdown.tsx
 │   ├── Schedule.tsx
 │   ├── Footer.tsx
-│   └── RegistrationForm.tsx
+│   ├── RegistrationForm.tsx
+│   ├── SubmissionForm.tsx
+│   └── AdminDashboard.tsx
 ├── lib/                      ← Non-visual code
 │   ├── event.ts              ← ALL event text, date and schedule (edit here, not in components)
 │   ├── supabase.ts           ← The Supabase connection
-│   └── registration.ts       ← registerUser(): sends a registration to Supabase
+│   ├── registration.ts       ← registerUser(): sends a registration to Supabase
+│   ├── submissions.ts        ← submitProject(): sends a team's project to Supabase
+│   └── admin.ts              ← Dashboard: organizer login link, load data, CSV
 ├── types/                    ← TypeScript "shapes" of our data
 │   ├── event.ts
-│   └── registration.ts
+│   ├── registration.ts
+│   └── submission.ts
 ├── supabase/schema.sql       ← Database table + security rules
 ├── .env.example              ← Template for your secret .env.local
 └── .github/pull_request_template.md
@@ -93,11 +100,11 @@ Every stub file starts with a comment block: **PURPOSE, PROPS, WHAT IT SHOULD DI
 
 | Person     | Side      | Your branch | Your tasks                                                    | Your reviewer |
 | ---------- | --------- | ----------- | ------------------------------------------------------------- | ------------- |
-| **Fadi**   | Backend   | `fadi`      | Supabase project, `.env.local` keys, `supabase/schema.sql`, `lib/supabase.ts` | Moufdi |
+| **Fadi**   | Backend   | `fadi`      | Supabase project, `.env.local` keys, `supabase/schema.sql`, `lib/supabase.ts`, `/submit`, `/dashboard`, `components/Hero.tsx`, `app/not-found.tsx` | Moufdi |
 | **Moufdi** | Backend   | `moufdi`    | `lib/registration.ts` (`registerUser`: saves a sign-up)       | Fadi          |
 | **Manar**  | Frontend  | `manar`     | `components/Navbar.tsx`, `app/layout.tsx`, `app/page.tsx`     | Fadi          |
 | **Wassim** | Frontend  | `wassim`    | `components/Countdown.tsx`, `app/register/page.tsx`, `components/RegistrationForm.tsx` | Manar |
-| **Rayan**  | Frontend  | `rayan`     | `components/Hero.tsx`, `components/Footer.tsx`, `app/not-found.tsx` | Manar   |
+| **Rayan**  | Frontend  | `rayan`     | `components/Footer.tsx` | Manar   |
 | **Salma**  | Frontend  | `salma`     | `components/Schedule.tsx`, `lib/event.ts` (real text, date, schedule) | Manar |
 
 Essam oversees the project (no tasks). The owner and branch are also written at the top of each file.
@@ -108,7 +115,19 @@ Your branch already exists on GitHub: just check it out (see "Your first day" be
 1. **Day 1:** Fadi creates the Supabase project, runs `schema.sql`, and sends the keys **privately** to the people who need to test sign-ups (Moufdi, Wassim). Never in the group chat, never on GitHub.
 2. Everyone else can start right away: the site already runs without Supabase.
 3. Wassim's form calls Moufdi's `registerUser()`. Wassim builds the whole page and form first (the placeholder already returns an error, so the error message can be tested). Moufdi and Wassim test the full sign-up together once both branches are merged.
-4. Rayan and Salma: start with **Hero** and **Schedule**. Stuck for more than 30 minutes? Ask Manar (frontend) or Fadi (backend).
+4. Rayan: **Footer**. Salma: **Schedule**. Stuck for more than 30 minutes? Ask Manar (frontend) or Fadi (backend).
+
+### Organizers and the dashboard
+
+`/dashboard` shows every sign-up and every submitted project (search + CSV download). Login = a link sent by email, no password.
+Only emails in the `admins` table can log in. To add an organizer, Fadi runs this in Supabase → SQL Editor:
+
+```sql
+insert into public.admins (email) values ('their.email@gmail.com');
+```
+
+Note: Supabase's free email service only sends login links to members of the Supabase organization, so new organizers must also be invited there (or we set up our own email sender).
+Before going live: add the real website address to Supabase → Authentication → URL Configuration.
 
 ## 4. Git rules (read before your first commit)
 
