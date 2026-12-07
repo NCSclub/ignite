@@ -22,14 +22,15 @@
  * - "flex min-h-full flex-col" on <body> + "flex-1" on <main> pushes the footer to the bottom.
  */
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo, Geist_Mono } from "next/font/google";
 import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+// import Footer from "@/components/Footer"; // hidden for now
 import { EVENT } from "@/lib/event";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Bold grotesque used by the navbar (and the rest of the site).
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
 });
 
@@ -37,6 +38,13 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+// Navbar menu. The sections (#schedule, #about, #sponsoring) are built by teammates on their branches.
+const NAV_LINKS = [
+  { label: "Schedule", href: "/#schedule" },
+  { label: "About", href: "/#about" },
+  { label: "Sponsoring", href: "/#sponsoring" },
+];
 
 // Text for the browser tab and for link previews (WhatsApp, Discord, Google...).
 export const metadata: Metadata = {
@@ -46,12 +54,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en" className={`${archivo.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <Navbar clubName={EVENT.clubName} links={EVENT.navLinks} />
-        <main className="flex-1">{children}</main>
-        {/* The event's year, from a FIXED date. Next.js 16 refuses "new Date()" (today) in pre-built pages. */}
-        <Footer clubName={EVENT.clubName} location={EVENT.location} year={new Date(EVENT.startDate).getFullYear()} />
+        <Navbar clubName={EVENT.clubName} links={NAV_LINKS} />
+        {/* "hidden" = page content not shown while the navbar is being built (teammates build the pages on their branches).
+            REMOVE "hidden" BEFORE MERGING into main. */}
+        <main className="flex-1" hidden>
+          {children}
+        </main>
+        {/* Footer hidden for now. Put it back with:
+        <Footer clubName={EVENT.clubName} location={EVENT.location} year={new Date(EVENT.startDate).getFullYear()} /> */}
       </body>
     </html>
   );
