@@ -13,7 +13,7 @@ const sql = readFileSync(new URL("../supabase/schema.sql", import.meta.url), "ut
 const db = new PGlite();
 await db.exec(`create role anon nologin; create role authenticated nologin; grant usage on schema public to anon, authenticated;`);
 let pass = 0, fail = 0;
-const ok = (name, cond, extra="") => { cond ? pass++ : fail++; console.log(`${cond ? "PASS" : "FAIL"}  ${name} ${extra}`); };
+const ok = (name, cond, extra="") => { if (cond) pass++; else fail++; console.log(`${cond ? "PASS" : "FAIL"}  ${name} ${extra}`); };
 await db.exec(sql); await db.exec(sql); ok("schema runs twice without error", true);
 // simulate a table made by the OLD version of the file, then upgrade
 const db2 = new PGlite();
