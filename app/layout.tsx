@@ -1,7 +1,7 @@
 /*
  * LAYOUT: app/layout.tsx (the "shared layout")
  * OWNER: Manar
- * BRANCH: feature/layout
+ * BRANCH: manar   (your own branch: all your files go here)
  * PURPOSE: The frame around EVERY page: <html>, <body>, the Navbar on top and the Footer at the bottom.
  *          Next.js puts the current page (app/page.tsx or app/register/page.tsx) where {children} is.
  *          So Navbar and Footer are written ONCE here, and appear on both pages automatically.

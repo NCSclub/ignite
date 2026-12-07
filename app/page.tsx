@@ -1,7 +1,7 @@
 /*
  * PAGE: Landing page (app/page.tsx), URL: "/"
  * OWNER: Manar
- * BRANCH: feature/layout
+ * BRANCH: manar   (your own branch: all your files go here)
  * PURPOSE: Puts the landing sections together, in order: Hero, Countdown, Schedule.
  *          (Navbar and Footer are NOT here: they come from app/layout.tsx and wrap every page.)
  *

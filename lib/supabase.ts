@@ -1,7 +1,7 @@
 /*
  * LIB: supabase.ts
  * OWNER: Fadi (also the only one who manages .env.local and the Supabase project)
- * BRANCH: feature/database
+ * BRANCH: fadi   (your own branch: all your files go here)
  * PURPOSE: Creates ONE Supabase client that the whole app shares.
  *
  * HOW IT WORKS

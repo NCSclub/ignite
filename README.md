@@ -86,37 +86,21 @@ Every stub file starts with a comment block: **PURPOSE, PROPS, WHAT IT SHOULD DI
 
 ---
 
-## 3. Who does what (component → branch)
+## 3. Who does what
 
-### The team
+### The team: everyone has ONE branch, named after them
 
-| Person     | Side      | Role                                                                 |
-| ---------- | --------- | -------------------------------------------------------------------- |
-| **Fadi**   | Backend   | Senior · Supabase project, database, `.env.local` keys · reviews backend + the registration page |
-| **Moufdi** | Backend   | `registerUser()`: the function that saves a sign-up                  |
-| **Manar**  | Frontend  | Senior · Navbar, page layout · reviews the frontend PRs              |
-| **Wassim** | Frontend  | Countdown + the whole Registration page (page + form)                |
-| **Rayan**  | Frontend  | Hero, Footer, 404 page                                               |
-| **Salma**  | Frontend  | Schedule + the real event text, date and schedule                    |
+| Person     | Side      | Your branch | Your tasks                                                    | Your reviewer |
+| ---------- | --------- | ----------- | ------------------------------------------------------------- | ------------- |
+| **Fadi**   | Backend   | `fadi`      | Supabase project, `.env.local` keys, `supabase/schema.sql`, `lib/supabase.ts` | Moufdi |
+| **Moufdi** | Backend   | `moufdi`    | `lib/registration.ts` (`registerUser`: saves a sign-up)       | Fadi          |
+| **Manar**  | Frontend  | `manar`     | `components/Navbar.tsx`, `app/layout.tsx`, `app/page.tsx`     | Fadi          |
+| **Wassim** | Frontend  | `wassim`    | `components/Countdown.tsx`, `app/register/page.tsx`, `components/RegistrationForm.tsx` | Manar |
+| **Rayan**  | Frontend  | `rayan`     | `components/Hero.tsx`, `components/Footer.tsx`, `app/not-found.tsx` | Manar   |
+| **Salma**  | Frontend  | `salma`     | `components/Schedule.tsx`, `lib/event.ts` (real text, date, schedule) | Manar |
 
-### Tasks
-
-| File                                                    | Branch                   | Owner      | Reviewer |
-| ------------------------------------------------------- | ------------------------ | ---------- | -------- |
-| Supabase project + `.env.local` keys (not in Git)       | none                     | **Fadi**   | -        |
-| `supabase/schema.sql` + `lib/supabase.ts`               | `feature/database`       | **Fadi**   | Moufdi   |
-| `lib/registration.ts` (`registerUser`)                  | `feature/register-user`  | **Moufdi** | Fadi     |
-| `components/Navbar.tsx`                                 | `feature/navbar`         | **Manar**  | Wassim   |
-| `app/layout.tsx` + `app/page.tsx`                       | `feature/layout`         | **Manar**  | Wassim   |
-| `components/Countdown.tsx`                              | `feature/countdown`      | **Wassim** | Manar    |
-| `app/register/page.tsx` + `components/RegistrationForm.tsx` | `feature/register-page` | **Wassim** | Fadi   |
-| `components/Hero.tsx`                                   | `feature/hero`           | **Rayan**  | Manar    |
-| `components/Footer.tsx`                                 | `feature/footer`         | **Rayan**  | Manar    |
-| `app/not-found.tsx`                                     | `feature/not-found`      | **Rayan**  | Manar    |
-| `components/Schedule.tsx`                               | `feature/schedule`       | **Salma**  | Manar    |
-| `lib/event.ts` (real texts, date, schedule)             | `content/event-info`     | **Salma**  | Manar    |
-
-The owner is also written at the top of each file (**OWNER** line). Your branch already exists on GitHub: just check it out.
+Essam oversees the project (no tasks). The owner and branch are also written at the top of each file.
+Your branch already exists on GitHub: just check it out (see "Your first day" below).
 
 ### Order and who waits for whom
 
@@ -128,35 +112,37 @@ The owner is also written at the top of each file (**OWNER** line). Your branch 
 ## 4. Git rules (read before your first commit)
 
 1. **Never work on `main`.** `main` is the live, working version. Nobody pushes to it directly.
-2. **Work only on your own branch** from the table above (they already exist on GitHub).
+2. **Work only on your own branch** (your name, from the table above). It already exists on GitHub.
 3. **Only edit your own files.** Need a change in someone else's file (or in `lib/event.ts`)? Ask them first.
 4. **Start every day by updating:**
    ```bash
    git checkout main
    git pull
-   git checkout feature/your-branch
+   git checkout your-name
    git merge main
    ```
 5. **Commit small and often**, with a clear message that says what changed:
    `feat(hero): add register button` · `fix(countdown): stop negative numbers` · `style(footer): stack on phones`
 6. **Before opening a Pull Request:** `npm run lint` and `npm run build` must both pass, and you checked your page on a phone-size screen (browser DevTools → toggle device).
-7. **Pull Request into `main`**, fill in the checklist, and get **1 approval** from the reviewer in the table above. The reviewer merges, not the author.
+7. **Pull Request into `main`**, fill in the checklist, and get **1 approval** from your reviewer in the table above. The reviewer merges, not the author.
 8. **Never commit `.env.local`** or any key. If you did by mistake, tell Fadi right away (the key must be changed).
 9. Merge conflict and you're unsure? **Stop and ask** Manar (frontend) or Fadi (backend). Don't delete other people's code to make it go away.
 
-### Your first branch, step by step
+### Your first day, step by step (example for Rayan: use YOUR name)
 
 ```bash
-git checkout main
-git pull
-git checkout feature/hero             # YOUR branch from the table (it already exists)
-git merge main
-# ... edit components/Hero.tsx, save, check http://localhost:3000 ...
+git clone https://github.com/NCSclub/ignite.git
+cd ignite
+npm install
+git checkout rayan                    # YOUR branch = your name
+npm run dev                           # open http://localhost:3000
+# ... edit components/Hero.tsx, save, check the page ...
 git add components/Hero.tsx
 git commit -m "feat(hero): add title and register button"
-git push -u origin feature/hero
+git push
 ```
 
+You can open one Pull Request per finished task (e.g. "Hero done"), then keep working on the same branch.
 Then open GitHub → **Compare & pull request**.
 
 ---
