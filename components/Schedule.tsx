@@ -32,14 +32,22 @@ type ScheduleProps = {
 export default function Schedule({ items }: ScheduleProps) {
   // PLACEHOLDER: replace everything inside return (...) with the real schedule.
   return (
-    <section id="schedule" className="m-4 border-2 border-dashed border-purple-400 bg-purple-50 p-8 text-purple-900">
-      <p className="text-sm font-bold">[Schedule]</p>
-      <ol className="mt-2 list-inside list-decimal text-sm">
+    <section id="schedule" className="mx-auto max-w-2xl p-6">
+      <h2 className="mb-6 text-2xl font-bold">Schedule</h2>
+      <ol className="space-y-4">
         {items.map((item) => (
-          <li key={item.time}>
-            {item.time} - {item.title}
-          </li>
-        ))}
+          <li key={item.time} className="flex gap-6 border-l-2 border-purple-400 pl-4">
+            <span className="w-16 shrink-0 font-mono font-bold text-purple-700">
+            {item.time}
+          </span>
+          <div>
+            <p className="text-lg font-medium">{item.title}</p>
+            {item.speaker && (
+              <p className="text-sm text-gray-600">{item.speaker}</p>
+            )}
+          </div>
+        </li>
+          ))}
       </ol>
     </section>
   );
