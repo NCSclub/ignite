@@ -44,3 +44,6 @@ next-env.d.ts
 # local tooling / session notes (not for the team)
 /.claude/
 HANDOFF.md
+
+# supabase CLI cache
+/supabase/.temp/
