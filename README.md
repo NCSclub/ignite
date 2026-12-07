@@ -50,6 +50,7 @@ The site works without Supabase too; only the "Register" submit will say it's no
 | `npm run dev`   | Start the site at http://localhost:3000              |
 | `npm run lint`  | Check the code for mistakes                          |
 | `npm run build` | Build like the real server does. **Must pass before every PR.** |
+| `npm run test:db` | Test the database rules (`supabase/schema.sql`) offline. Must say "0 failed". |
 
 ---
 
