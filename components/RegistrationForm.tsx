@@ -43,7 +43,7 @@ const emptyForm: RegistrationData = {
   fullName: "",
   email: "",
   phone: "",
-  discordTag: "",
+  discord: "",
   university: "",
   studentId: "",
   major: "",
@@ -113,7 +113,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
         <div>
           <label htmlFor="fullName" className={labelClass}>Full name :</label>
           <input
-            id="fullName" name="fullName" type="text" required minLength={2}
+            id="fullName" name="fullName" type="text" required minLength={2} maxLength={100}
             autoComplete="name" placeholder="Enter your full name"
             value={form.fullName} onChange={handleChange} className={inputClass}
           />
@@ -130,18 +130,19 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
         <div>
           <label htmlFor="email" className={labelClass}>Email :</label>
           <input
-            id="email" name="email" type="email" required
+            id="email" name="email" type="email" required maxLength={254}
+            pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="An email like name@example.com"
             autoComplete="email" placeholder="Enter your email"
             value={form.email} onChange={handleChange} className={inputClass}
           />
         </div>
         <div>
-          <label htmlFor="discordTag" className={labelClass}>Discord tag :</label>
+          <label htmlFor="discord" className={labelClass}>Discord tag :</label>
           <input
-            id="discordTag" name="discordTag" type="text" required
+            id="discord" name="discord" type="text" required
             pattern="@?[A-Za-z0-9_.]{2,32}" title="Your Discord username, 2 to 32 letters, numbers, _ or ."
             autoCapitalize="none" spellCheck={false} placeholder="@discordname"
-            value={form.discordTag} onChange={handleChange} className={inputClass}
+            value={form.discord} onChange={handleChange} className={inputClass}
           />
         </div>
       </div>
@@ -151,7 +152,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
         <div>
           <label htmlFor="university" className={labelClass}>University :</label>
           <input
-            id="university" name="university" type="text" required minLength={2}
+            id="university" name="university" type="text" required minLength={2} maxLength={150}
             placeholder="Enter your uni"
             value={form.university} onChange={handleChange} className={inputClass}
           />
@@ -184,7 +185,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
         <div>
           <label htmlFor="major" className={labelClass}>Major :</label>
           <input
-            id="major" name="major" type="text" required
+            id="major" name="major" type="text" required maxLength={100}
             placeholder="Enter your major"
             value={form.major} onChange={handleChange} className={inputClass}
           />
@@ -192,7 +193,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
         <div>
           <label htmlFor="studentId" className={labelClass}>Student ID :</label>
           <input
-            id="studentId" name="studentId" type="text" required
+            id="studentId" name="studentId" type="text" required maxLength={50}
             placeholder="Enter your student ID"
             value={form.studentId} onChange={handleChange} className={inputClass}
           />
