@@ -97,7 +97,7 @@ export default function Countdown({ targetDate }: CountdownProps) {
 
   return (
     <section className="p-8">
-      <div className="flex flex-wrap items-start justify-center gap-x-6 gap-y-6">
+      <div className="mx-auto grid max-w-3xl grid-cols-2 justify-items-center gap-x-6 gap-y-8 sm:grid-cols-4">
         {units.map(({ label, value }) => {
           const text = value === undefined ? "--" : String(value).padStart(2, "0");
           return (
