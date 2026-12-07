@@ -54,12 +54,8 @@ export default function Hero({
   secondaryLabel = "Submit your project",
 }: HeroProps) {
   return (
-    <section className="relative isolate overflow-hidden px-5 pt-16 pb-20 sm:pt-24 sm:pb-28">
-      {/* Orange glow behind the title. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-600/20 blur-[120px] sm:h-[720px] sm:w-[720px]"
-      />
+    // The orange glow is a radial gradient that fades to transparent, so it never shows a hard edge.
+    <section className="relative px-5 pt-16 pb-20 [background:radial-gradient(ellipse_55%_50%_at_50%_45%,rgba(232,96,28,0.22),transparent_70%)] sm:pt-24 sm:pb-28">
 
       <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
         <p className="rounded-full border border-orange-700/60 bg-[#2a1008]/70 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-orange-400 sm:text-sm">

@@ -7,11 +7,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <section className="relative isolate flex flex-col items-center px-5 py-24 text-center sm:py-32">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-600/15 blur-[110px]"
-      />
+    <section className="flex flex-col items-center px-5 py-24 text-center [background:radial-gradient(ellipse_50%_50%_at_50%_40%,rgba(232,96,28,0.18),transparent_70%)] sm:py-32">
       <p className="bg-linear-to-b from-[#ffb36b] via-orange-500 to-[#b8340c] bg-clip-text text-8xl font-black leading-none text-transparent sm:text-9xl">
         404
       </p>
