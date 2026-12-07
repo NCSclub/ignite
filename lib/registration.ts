@@ -29,7 +29,7 @@ import type { RegisterResult, RegistrationData } from "@/types/registration";
 const FIELD_ERRORS: Record<string, string> = {
   registrations_full_name_check: "Please enter your full name (2 to 100 characters).",
   registrations_email_check: "Please enter a valid email address.",
-  registrations_phone_check: "Please enter a valid phone number, e.g. 0555 12 34 56.",
+  registrations_phone_check: "Please enter a valid Algerian phone number, e.g. 0555 12 34 56.",
   registrations_university_check: "Please enter your university name.",
   registrations_student_id_check: "Please enter your student ID.",
   registrations_major_check: "Please enter your major.",

@@ -11,11 +11,12 @@
  * LOOK
  * - Transparent bar on top of the dark textured background (set in app/globals.css).
  * - Logo left, links in the middle, orange "Register Now" on the right.
- * - On phones: a menu button opens a full-width panel under the bar.
+ * - On phones: a menu button opens a full-screen menu (big numbered links + Register Now button).
+ *   It locks the page scroll and closes with Escape, a link tap, or when the screen gets wider.
  */
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { NavLink } from "@/types/event";
@@ -32,11 +33,29 @@ export default function Navbar({ clubName, links }: NavbarProps) {
 
   const close = () => setOpen(false);
 
+  // While the phone menu is open: no page scroll behind it, Escape closes it,
+  // and it closes itself if the window becomes desktop-wide (the menu is phone-only).
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const onWide = () => desktop.matches && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", onWide);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onWide);
+    };
+  }, [open]);
+
   return (
     <header className="relative z-50">
       <nav
         aria-label="Main"
-        className="relative mx-auto flex max-w-[1440px] items-center justify-between px-5 py-4 sm:px-10 md:py-10 lg:px-[62px]"
+        className="relative z-10 mx-auto flex max-w-[1440px] items-center justify-between px-5 py-4 sm:px-10 md:py-10 lg:px-[62px]"
       >
         <Link href="/" onClick={close} className="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite">
           <Image
@@ -90,21 +109,44 @@ export default function Navbar({ clubName, links }: NavbarProps) {
       </nav>
 
       {open && (
-        <div id="mobile-menu" className="absolute inset-x-0 top-full border-t border-white/10 bg-[#0b0b0b]/95 backdrop-blur md:hidden">
-          <ul className="flex flex-col px-5 py-4 sm:px-10">
-            {links.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} onClick={close} className="nav-link block py-3 text-lg">
-                  {link.label}
+        <div
+          id="mobile-menu"
+          className="fixed inset-0 flex flex-col bg-[#0b0b0b] bg-[radial-gradient(120%_60%_at_50%_110%,rgba(232,96,28,0.22),transparent_60%)] px-5 pt-24 pb-[max(2rem,env(safe-area-inset-bottom))] motion-safe:animate-[reveal_220ms_ease-out] sm:px-10 md:hidden"
+        >
+          <ul className="border-t border-white/10">
+            {links.map((link, i) => (
+              <li key={link.href} className="border-b border-white/10">
+                <Link
+                  href={link.href}
+                  onClick={close}
+                  className="group flex items-center gap-4 py-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ignite"
+                >
+                  <span aria-hidden="true" className="w-6 text-xs font-black text-ignite">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="display flex-1 text-[2.5rem] text-white transition-colors group-hover:text-ignite group-active:text-ignite">
+                    {link.label}
+                  </span>
+                  {/* Lucide "arrow-up-right" */}
+                  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-neutral-600 transition-colors group-hover:text-ignite">
+                    <path d="M7 7h10v10" />
+                    <path d="M7 17 17 7" />
+                  </svg>
                 </Link>
               </li>
             ))}
-            <li className="mt-2 border-t border-white/10 pt-4">
-              <Link href={REGISTER_HREF} onClick={close} className="register-link text-lg">
-                Register Now
-              </Link>
-            </li>
           </ul>
+
+          <div className="mt-auto">
+            <Link
+              href={REGISTER_HREF}
+              onClick={close}
+              className="block w-full rounded-full border border-[#6b1a10] bg-[#3a0f0a] px-10 py-4 text-center text-base font-bold uppercase tracking-wide text-[#ff4a1c] shadow-[0_0_30px_rgba(232,60,28,0.2)] transition hover:bg-[#4d140c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite"
+            >
+              Register Now
+            </Link>
+            <p className="mt-4 text-center text-xs font-bold uppercase tracking-wide text-neutral-500">{clubName}</p>
+          </div>
         </div>
       )}
     </header>

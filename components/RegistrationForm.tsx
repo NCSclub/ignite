@@ -64,7 +64,26 @@ const fieldClass =
 const inputClass = `${fieldClass} text-white`;
 const labelClass =
   "mb-2 ml-5 block text-sm font-extrabold uppercase tracking-wide text-white sm:ml-6 sm:text-base";
-const optionalClass = "ml-1 text-xs font-semibold normal-case tracking-normal text-neutral-500";
+const errorClass = "mt-2 ml-5 text-sm text-red-400 sm:ml-6";
+const invalidClass = "border-red-500/80 focus:border-red-500 focus:ring-red-500/30";
+
+/**
+ * Algerian mobile number: 05, 06 or 07 + 8 digits (0555 12 34 56),
+ * or the same with +213 / 00213 instead of the first 0 (+213 555 12 34 56). Spaces and dashes are fine.
+ */
+function phoneError(value: string): string | null {
+  if (!value.trim()) return null; // empty is handled by "required"
+  const digits = value.replace(/[\s-]/g, "");
+  if (/^(0|\+213|00213)[567]\d{8}$/.test(digits)) return null;
+  return "Please enter a valid Algerian phone number: 10 digits starting with 05, 06 or 07 (e.g. 0555 12 34 56 or +213 555 12 34 56).";
+}
+
+/** name@domain.tld, no spaces. */
+function emailError(value: string): string | null {
+  if (!value.trim()) return null;
+  if (/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(value.trim())) return null;
+  return "Please enter a valid email address, e.g. name@gmail.com.";
+}
 
 /** Section title with its step number: "01  PERSONAL INFORMATION ─────". */
 function Section({ step, title, className = "", children }: { step: string; title: string; className?: string; children: ReactNode }) {
@@ -91,11 +110,25 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  // A field's message is shown once the person has left it (or tried to send the form).
+  const [touched, setTouched] = useState({ phone: false, email: false });
+
+  const errors = { phone: phoneError(form.phone), email: emailError(form.email) };
+  const showPhoneError = touched.phone && errors.phone;
+  const showEmailError = touched.email && errors.email;
 
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm({ ...form, [name]: value });
+    // Our message replaces the browser's default one in its "please fix this" bubble.
+    if (name === "phone" && e.target instanceof HTMLInputElement) e.target.setCustomValidity(phoneError(value) ?? "");
+    if (name === "email" && e.target instanceof HTMLInputElement) e.target.setCustomValidity(emailError(value) ?? "");
+  }
+
+  function markTouched(name: "phone" | "email") {
+    setTouched((t) => ({ ...t, [name]: true }));
   }
 
   function handleMember(index: number, value: string) {
@@ -126,6 +159,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
         setHasTeam("");
         setTeamName("");
         setMembers(emptyMembers());
+        setTouched({ phone: false, email: false });
       } else {
         setError(result.error ?? "Something went wrong. Please try again.");
       }
@@ -171,20 +205,28 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
           <div>
             <label htmlFor="phone" className={labelClass}>Phone number :</label>
             <input
-              id="phone" name="phone" type="tel" required inputMode="tel"
-              pattern="[+]?[0-9 ]{9,15}" title="Digits only, for example 0555 12 34 56 or +213 555 12 34 56"
+              id="phone" name="phone" type="tel" required inputMode="tel" maxLength={20}
               autoComplete="tel" placeholder="0555 12 34 56"
-              value={form.phone} onChange={handleChange} className={inputClass}
+              aria-invalid={showPhoneError ? true : undefined}
+              aria-describedby={showPhoneError ? "phone-error" : undefined}
+              value={form.phone} onChange={handleChange}
+              onBlur={() => markTouched("phone")} onInvalid={() => markTouched("phone")}
+              className={`${inputClass} ${showPhoneError ? invalidClass : ""}`}
             />
+            {showPhoneError && <p id="phone-error" className={errorClass}>{errors.phone}</p>}
           </div>
           <div>
             <label htmlFor="email" className={labelClass}>Email :</label>
             <input
               id="email" name="email" type="email" required maxLength={254}
-              pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="An email like name@example.com"
               autoComplete="email" placeholder="name@example.com"
-              value={form.email} onChange={handleChange} className={inputClass}
+              aria-invalid={showEmailError ? true : undefined}
+              aria-describedby={showEmailError ? "email-error" : undefined}
+              value={form.email} onChange={handleChange}
+              onBlur={() => markTouched("email")} onInvalid={() => markTouched("email")}
+              className={`${inputClass} ${showEmailError ? invalidClass : ""}`}
             />
+            {showEmailError && <p id="email-error" className={errorClass}>{errors.email}</p>}
           </div>
           <div>
             <label htmlFor="discord" className={labelClass}>Discord tag :</label>
@@ -299,10 +341,10 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
               {members.map((member, i) => (
                 <div key={i}>
                   <label htmlFor={`member${i + 1}`} className={labelClass}>
-                    Member {i + 1} :{i > 0 && <span className={optionalClass}>optional</span>}
+                    Member {i + 1} :
                   </label>
                   <input
-                    id={`member${i + 1}`} type="text" required={i === 0} minLength={2} maxLength={100}
+                    id={`member${i + 1}`} type="text" required minLength={2} maxLength={100}
                     autoComplete="off" placeholder="Full name"
                     value={member} onChange={(e) => handleMember(i, e.target.value)} className={inputClass}
                   />
