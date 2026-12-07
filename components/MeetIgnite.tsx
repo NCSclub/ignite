@@ -23,15 +23,15 @@ export default function MeetIgnite({ stats }: MeetIgniteProps) {
           {stats.map((stat, i) => (
             <div
               key={stat.label}
-              className="rounded-xl border border-white/10 bg-white/[0.04] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-sm"
+              className="rounded-xl sm:min-h-56 border border-white/10 bg-linear-to-b from-white/[0.07] to-white/[0.02] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_40px_rgba(0,0,0,0.4)] backdrop-blur-sm"
             >
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#7a160c] text-[#ff5a3a]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#2a2a2a] text-[#e0281c]">
                   {ICONS[i % ICONS.length]}
                 </span>
-                <span className="text-base font-black uppercase text-white">{stat.label}</span>
+                <span className="text-lg font-black uppercase text-white">{stat.label}</span>
               </div>
-              <p className="display mt-4 text-4xl text-ignite">{stat.value}</p>
+              <p className="display mt-5 text-5xl text-ignite">{stat.value}</p>
               <p className="mt-3 text-xs font-bold uppercase leading-snug text-white">
                 <Highlight text={stat.text} />
               </p>
@@ -46,30 +46,31 @@ export default function MeetIgnite({ stats }: MeetIgniteProps) {
 const iconProps = {
   "aria-hidden": true,
   viewBox: "0 0 24 24",
-  className: "h-5 w-5",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 2,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
+  className: "h-6 w-6",
+  fill: "currentColor",
 };
 
 const ICONS = [
-  // people (participants)
+  // a group of people (participants)
   <svg key="people" {...iconProps}>
-    <circle cx="9" cy="8" r="3" />
-    <circle cx="17" cy="9" r="2.5" />
-    <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c2.9 0 5 2.2 5 5" />
+    <circle cx="12" cy="6.5" r="3" />
+    <circle cx="5" cy="9" r="2.3" />
+    <circle cx="19" cy="9" r="2.3" />
+    <path d="M6.5 20a5.5 5.5 0 0 1 11 0Z" />
+    <path d="M1 19.5a4 4 0 0 1 5.6-3.7A7 7 0 0 0 5 19.5ZM23 19.5a4 4 0 0 0-5.6-3.7 7 7 0 0 1 1.6 3.7Z" />
   </svg>,
   // two people (mentors)
   <svg key="mentors" {...iconProps}>
-    <circle cx="8" cy="8" r="3" />
+    <circle cx="8.5" cy="8" r="3.3" />
     <circle cx="16" cy="8" r="3" />
-    <path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14 14h2c3.3 0 6 2.7 6 6" />
+    <path d="M2 20a6.5 6.5 0 0 1 13 0Z" />
+    <path d="M16.5 13.2A6 6 0 0 1 22 20h-5.2a8 8 0 0 0-2.4-6.3 5.5 5.5 0 0 1 2.1-.5Z" />
   </svg>,
   // calendar (days)
   <svg key="days" {...iconProps}>
-    <rect x="3" y="4" width="18" height="18" rx="2" />
-    <path d="M16 2v4M8 2v4M3 10h18" />
+    <rect x="7" y="2" width="2" height="4" rx="1" />
+    <rect x="15" y="2" width="2" height="4" rx="1" />
+    <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2H3Z" />
+    <path fillRule="evenodd" d="M3 10.5h18V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm3 2.5h2.5v2.5H6Zm4.75 0h2.5v2.5h-2.5Zm4.75 0H18v2.5h-2.5ZM6 17.5h2.5V20H6Zm4.75 0h2.5V20h-2.5Z" />
   </svg>,
 ];

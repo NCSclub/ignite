@@ -68,7 +68,7 @@ export const EVENT: EventInfo = {
   stats: [
     { label: "Participants", value: "+70", text: "Expected *attendees* from various *universities*." },
     { label: "Mentors", value: "+10", text: "Expert *mentors* guiding *participants*." },
-    { label: "Days", value: "2", text: "Action-packed *days* of *innovation*." },
+    { label: "Days", value: "3", text: "Action-packed *days* of *innovation*." },
   ],
 
   // The navbar menu, as in the design. ("Register Now" is its own button on the right.)

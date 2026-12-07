@@ -29,12 +29,12 @@ export default function Schedule({ days }: ScheduleProps) {
 
   return (
     <section id="schedule" className="scroll-mt-24 px-5 py-20">
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-4xl">
         <h2 className="display text-center text-4xl text-white sm:text-5xl">
           Event <span className="text-ignite">Schedule</span>
         </h2>
 
-        <div role="tablist" aria-label="Days" className="mt-10 grid grid-cols-3 gap-3 sm:gap-8">
+        <div role="tablist" aria-label="Days" className="mt-10 grid grid-cols-3 gap-3 sm:gap-12">
           {days.map((d, i) => (
             <button
               key={d.label}
@@ -44,10 +44,10 @@ export default function Schedule({ days }: ScheduleProps) {
               aria-selected={i === active}
               aria-controls="day-panel"
               onClick={() => setActive(i)}
-              className={`rounded-full border px-4 py-2.5 text-sm font-black uppercase tracking-wide transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:text-base ${
+              className={`rounded-full border px-3 py-3 text-base font-black uppercase transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:text-2xl ${
                 i === active
-                  ? "border-[#b3200f] bg-[#5a140b] text-[#ff4a1c] shadow-[0_0_24px_rgba(232,60,28,0.25)]"
-                  : "border-[#4a140c] bg-[#2a0d08] text-[#b3200f] hover:text-[#ff4a1c]"
+                  ? "border-[#8a2410] bg-[#4a170c] text-[#ff3a1c] shadow-[0_0_28px_rgba(232,60,28,0.3)]"
+                  : "border-[#5a1a0e] bg-[#2e0f08] text-[#d42a18] hover:text-[#ff3a1c]"
               }`}
             >
               {d.label}
@@ -55,18 +55,19 @@ export default function Schedule({ days }: ScheduleProps) {
           ))}
         </div>
 
+        {/* Times on the left, an orange line, titles on the right (like the design). */}
         <div
           id="day-panel"
           role="tabpanel"
           aria-labelledby={`day-tab-${active}`}
-          className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-8"
+          className="mt-12 rounded-2xl border border-white/10 bg-linear-to-b from-white/[0.06] to-white/[0.02] px-4 py-10 sm:px-16 sm:py-16"
         >
-          <ol className="space-y-5">
+          <ol className="relative space-y-6 before:absolute before:inset-y-0 before:left-[4.5rem] before:w-0.5 before:bg-ignite/80 sm:before:left-[6.5rem]">
             {day.items.map((item, index) => (
-              <li key={`${index}-${item.title}`} className="flex gap-5 border-l-2 border-ignite/60 pl-4">
-                <span className="w-14 shrink-0 font-mono text-base font-bold text-ignite">{item.time}</span>
-                <div>
-                  <p className="text-base font-bold uppercase text-white sm:text-lg">{item.title}</p>
+              <li key={`${index}-${item.title}`} className="flex items-baseline gap-6 sm:gap-10">
+                <span className="w-12 shrink-0 text-right text-lg font-bold text-ignite sm:w-16 sm:text-2xl">{item.time}</span>
+                <div className="pl-4 sm:pl-8">
+                  <p className="display text-lg text-white sm:text-2xl">{item.title}</p>
                   {item.speaker && <p className="text-sm text-neutral-400">{item.speaker}</p>}
                   {item.description && <p className="mt-1 text-sm text-neutral-400">{item.description}</p>}
                 </div>
