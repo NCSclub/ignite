@@ -6,7 +6,7 @@
  *
  * PROPS (all come from lib/event.ts through app/page.tsx)
  * - title, tagline, dateText, location, ctaHref, ctaLabel: same as before, so app/page.tsx doesn't change.
- * - kind, organizer: optional small line above the title ("3-day hackathon · Numidia Computer Society").
+ * - kind, organizer: optional small line above the title ("Ideathon · Numidia Computer Society").
  * - secondaryHref, secondaryLabel: optional second button.
  */
 import Link from "next/link";

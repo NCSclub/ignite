@@ -1,7 +1,7 @@
 /*
  * PAGE: Project submission (app/submit/page.tsx), URL: "/submit"
  * OWNER: Fadi · BRANCH: fadi
- * PURPOSE: Where each team submits its hackathon project. The form is components/SubmissionForm.tsx.
+ * PURPOSE: Where each team submits its ideathon project. The form is components/SubmissionForm.tsx.
  */
 import type { Metadata } from "next";
 import SubmissionForm from "@/components/SubmissionForm";

@@ -5,8 +5,9 @@
  *          Components receive this data through props, so to change the date,
  *          a schedule row or a link, you edit this file only (never the components).
  *
+ * Text taken from the club's design (landing page mockup).
  * STILL TO CONFIRM (search for "TODO" below): the real date, the full phone number,
- * the social links, and the Day 2 / Day 3 programme.
+ * the social links, the Day 2 / Day 3 programme, and 2 or 3 days (the design shows both).
  */
 import type { EventInfo, ScheduleDay } from "@/types/event";
 
@@ -37,7 +38,8 @@ const DAYS: ScheduleDay[] = [
 export const EVENT: EventInfo = {
   name: "Ignite",
   tagline: "Where ideas ignite innovation",
-  kind: "3-day hackathon",
+  subtitle: "Ignite - Spark your ideas, light up tomorrow",
+  kind: "Ideathon",
   clubName: "Numidia Computer Society",
   location: "Numidia Institute of Technology, Algeria",
   // TODO: real start date. ISO date WITH timezone (+01:00 = Algeria), so the countdown is right on every computer.
@@ -52,6 +54,22 @@ export const EVENT: EventInfo = {
     linkedin: "", // TODO: https://linkedin.com/company/...
     discord: "", // TODO: https://discord.gg/...
   },
+
+  about: {
+    intro: "A high-impact ideathon experience that brings creative minds together to innovate, collaborate, and shape new ideas.",
+    pillars: [
+      { title: "Think", text: "Think without limits. Innovate without boundaries." },
+      { title: "Imagine", text: "Imagine the future. Build it today." },
+      { title: "Innovate", text: "Challenge ideas. Engineer solutions." },
+    ],
+  },
+
+  stats: [
+    { label: "Participants", value: "+70", text: "Expected attendees from various universities." },
+    { label: "Mentors", value: "+10", text: "Expert mentors guiding participants." },
+    // TODO: the design says 2 days here but shows Day 1 / Day 2 / Day 3 tabs in the schedule. Confirm.
+    { label: "Days", value: "2", text: "Action-packed days of innovation." },
+  ],
 
   navLinks: [
     { label: "Schedule", href: "/#schedule" },

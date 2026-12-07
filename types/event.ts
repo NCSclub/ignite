@@ -20,7 +20,7 @@ export type ScheduleItem = {
   description?: string;
 };
 
-/** One day of the hackathon (the "Day 1 / Day 2 / Day 3" tabs). */
+/** One day of the ideathon (the "Day 1 / Day 2 / Day 3" tabs). */
 export type ScheduleDay = {
   label: string;
   items: ScheduleItem[];
@@ -35,12 +35,27 @@ export type EventContact = {
   discord: string;
 };
 
+/** One of the "Think / Imagine / Innovate" blocks in the About section. */
+export type AboutPillar = {
+  title: string;
+  text: string;
+};
+
+/** One card in the "Meet Ignite" section, e.g. { label: "Participants", value: "+70", text: "..." } */
+export type EventStat = {
+  label: string;
+  value: string;
+  text: string;
+};
+
 /** Everything about the event in one object (see lib/event.ts). */
 export type EventInfo = {
   name: string;
   /** Short line under the logo, e.g. "Where ideas ignite innovation". */
   tagline: string;
-  /** What kind of event, e.g. "48h hackathon". */
+  /** Second line under the title, e.g. "Ignite - Spark your ideas, light up tomorrow". */
+  subtitle: string;
+  /** What kind of event, e.g. "Ideathon". */
   kind: string;
   /** Who organises it (footer: "Organized by ..."). */
   clubName: string;
@@ -50,6 +65,10 @@ export type EventInfo = {
   /** The same date written for humans, e.g. "Monday 15 March 2027, 17:00" */
   dateText: string;
   contact: EventContact;
+  /** The "About Ignite" section: one intro sentence + the Think / Imagine / Innovate blocks. */
+  about: { intro: string; pillars: AboutPillar[] };
+  /** The "Meet Ignite" cards (participants, mentors, days). */
+  stats: EventStat[];
   navLinks: NavLink[];
   /** The 3 days of the programme. */
   days: ScheduleDay[];

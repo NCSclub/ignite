@@ -1,7 +1,7 @@
 /*
  * COMPONENT: SubmissionForm
  * OWNER: Fadi · BRANCH: fadi
- * PURPOSE: The form a team uses to submit its hackathon project (page /submit).
+ * PURPOSE: The form a team uses to submit its ideathon project (page /submit).
  *          Same look as the registration form. Sends the data with submitProject() (lib/submissions.ts).
  */
 "use client";
