@@ -2,7 +2,7 @@
  * PAGE: Landing page (app/page.tsx), URL: "/"
  * OWNER: Manar
  * BRANCH: manar   (your own branch: all your files go here)
- * PURPOSE: Puts the landing sections together, in order: Hero, Countdown, Schedule.
+ * PURPOSE: Puts the landing sections together, in the order of the club's design.
  *          (Navbar and Footer are NOT here: they come from app/layout.tsx and wrap every page.)
  *
  * PROPS
@@ -23,24 +23,31 @@
  */
 import Hero from "@/components/Hero";
 import Countdown from "@/components/Countdown";
+import About from "@/components/About";
+import MeetIgnite from "@/components/MeetIgnite";
 import Schedule from "@/components/Schedule";
+import Sponsoring from "@/components/Sponsoring";
 import { EVENT } from "@/lib/event";
 
 export type HomePageProps = PageProps<"/">;
 
+// Order = the club's design: Hero (with the countdown inside) → About → Meet Ignite → Schedule → Sponsoring.
 export default function HomePage() {
   return (
     <>
       <Hero
         title={EVENT.name}
         tagline={EVENT.tagline}
-        dateText={EVENT.dateText}
-        location={EVENT.location}
+        subtitle={EVENT.subtitle}
         ctaHref="/register"
         ctaLabel="Register Now"
-      />
-      <Countdown targetDate={EVENT.startDate} />
-      <Schedule items={EVENT.schedule} />
+      >
+        <Countdown targetDate={EVENT.startDate} />
+      </Hero>
+      <About intro={EVENT.about.intro} pillars={EVENT.about.pillars} />
+      <MeetIgnite stats={EVENT.stats} />
+      <Schedule days={EVENT.days} />
+      <Sponsoring email={EVENT.contact.email} />
     </>
   );
 }

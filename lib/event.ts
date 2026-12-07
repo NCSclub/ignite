@@ -5,9 +5,10 @@
  *          Components receive this data through props, so to change the date,
  *          a schedule row or a link, you edit this file only (never the components).
  *
- * Text taken from the club's design (landing page mockup).
+ * Text taken from the club's design (landing page mockup). The design is the reference.
+ * Words between *stars* are shown in orange (like in the design).
  * STILL TO CONFIRM (search for "TODO" below): the real date, the full phone number,
- * the social links, the Day 2 / Day 3 programme, and 2 or 3 days (the design shows both).
+ * the social links, and the Day 2 / Day 3 programme.
  */
 import type { EventInfo, ScheduleDay } from "@/types/event";
 
@@ -56,25 +57,25 @@ export const EVENT: EventInfo = {
   },
 
   about: {
-    intro: "A high-impact ideathon experience that brings creative minds together to innovate, collaborate, and shape new ideas.",
+    intro: "A high-impact *ideathon* experience that brings *creative* minds together to innovate, collaborate, and shape new ideas.",
     pillars: [
-      { title: "Think", text: "Think without limits. Innovate without boundaries." },
-      { title: "Imagine", text: "Imagine the future. Build it today." },
-      { title: "Innovate", text: "Challenge ideas. Engineer solutions." },
+      { title: "Think", text: "Think without *limits*. Innovate without *boundaries*." },
+      { title: "Imagine", text: "Imagine the *future*. Build it *today*." },
+      { title: "Innovate", text: "Challenge *ideas*. Engineer *solutions*." },
     ],
   },
 
   stats: [
-    { label: "Participants", value: "+70", text: "Expected attendees from various universities." },
-    { label: "Mentors", value: "+10", text: "Expert mentors guiding participants." },
-    // TODO: the design says 2 days here but shows Day 1 / Day 2 / Day 3 tabs in the schedule. Confirm.
-    { label: "Days", value: "2", text: "Action-packed days of innovation." },
+    { label: "Participants", value: "+70", text: "Expected *attendees* from various *universities*." },
+    { label: "Mentors", value: "+10", text: "Expert *mentors* guiding *participants*." },
+    { label: "Days", value: "2", text: "Action-packed *days* of *innovation*." },
   ],
 
+  // The navbar menu, as in the design. ("Register Now" is its own button on the right.)
   navLinks: [
     { label: "Schedule", href: "/#schedule" },
-    { label: "Submit project", href: "/submit" },
-    { label: "Register", href: "/register" },
+    { label: "About", href: "/#about" },
+    { label: "Sponsoring", href: "/#sponsoring" },
   ],
 
   days: DAYS,

@@ -33,6 +33,15 @@ body {
   background-attachment: fixed;
 }
 
+/* Big section titles ("ABOUT IGNITE", "MEET IGNITE"...): heavy, narrow, uppercase, like the design. */
+.display {
+  font-weight: 900;
+  font-stretch: 70%;
+  text-transform: uppercase;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+
 /* Smooth scrolling when clicking "/#schedule" in the navbar. */
 html {
   scroll-behavior: smooth;

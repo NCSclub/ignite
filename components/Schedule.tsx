@@ -1,54 +1,80 @@
 /*
  * COMPONENT: Schedule
- * OWNER: Salma
- * BRANCH: salma   (your own branch: all your files go here)
- * PURPOSE: The day's programme: a list of time slots with a title (and maybe a speaker).
+ * OWNER: Salma · BRANCH: salma   (Day tabs + design look added by Fadi to match the club's design)
+ * PURPOSE: "Event Schedule": one tab per day (Day 1 / Day 2 / Day 3), and the selected day's programme.
  *
  * PROPS
- * - items: the list of sessions, from lib/event.ts (type ScheduleItem in types/event.ts).
- *
- * WHAT IT SHOULD DISPLAY
- * - A heading "Schedule".
- * - One row (or card) per item: time on the left, title + speaker on the right.
- * - The speaker line only appears when the item has a speaker.
- *
- * CONCEPTS YOU'LL PRACTISE: .map() with a key, optional fields (speaker?), conditional
- *                           rendering ({item.speaker && ...}), lists (<ol>/<li>), Tailwind borders.
+ * - days: the days from lib/event.ts (type ScheduleDay in types/event.ts).
  *
  * DONE WHEN
- * - Adding a new item in lib/event.ts shows up on the page without touching this file.
+ * - Adding a row or a day in lib/event.ts shows up here without touching this file.
  * - The navbar link "/#schedule" scrolls to this section (keep id="schedule").
  *
  * HINTS
  * - Two rows can share a time (or have none), so the key uses the position + title.
- * - A vertical timeline look: "border-l-2 pl-4" on each row.
+ * - "use client" is needed because clicking a tab changes state (useState).
  */
-import type { ScheduleItem } from "@/types/event";
+"use client";
+
+import { useState } from "react";
+import type { ScheduleDay } from "@/types/event";
 
 type ScheduleProps = {
-  items: ScheduleItem[];
+  days: ScheduleDay[];
 };
 
-export default function Schedule({ items }: ScheduleProps) {
-  // PLACEHOLDER: replace everything inside return (...) with the real schedule.
+export default function Schedule({ days }: ScheduleProps) {
+  const [active, setActive] = useState(0);
+  const day = days[active];
+
   return (
-    <section id="schedule" className="mx-auto max-w-2xl p-6">
-      <h2 className="mb-6 text-2xl font-bold">Schedule</h2>
-      <ol className="space-y-4">
-        {items.map((item, index) => (
-          <li key={`${index}-${item.title}`} className="flex gap-6 border-l-2 border-purple-400 pl-4">
-            <span className="w-16 shrink-0 font-mono font-bold text-purple-700">
-            {item.time}
-          </span>
-          <div>
-            <p className="text-lg font-medium">{item.title}</p>
-            {item.speaker && (
-              <p className="text-sm text-gray-600">{item.speaker}</p>
-            )}
-          </div>
-        </li>
+    <section id="schedule" className="scroll-mt-24 px-5 py-20">
+      <div className="mx-auto max-w-3xl">
+        <h2 className="display text-center text-4xl text-white sm:text-5xl">
+          Event <span className="text-ignite">Schedule</span>
+        </h2>
+
+        <div role="tablist" aria-label="Days" className="mt-10 grid grid-cols-3 gap-3 sm:gap-8">
+          {days.map((d, i) => (
+            <button
+              key={d.label}
+              type="button"
+              role="tab"
+              id={`day-tab-${i}`}
+              aria-selected={i === active}
+              aria-controls="day-panel"
+              onClick={() => setActive(i)}
+              className={`rounded-full border px-4 py-2.5 text-sm font-black uppercase tracking-wide transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:text-base ${
+                i === active
+                  ? "border-[#b3200f] bg-[#5a140b] text-[#ff4a1c] shadow-[0_0_24px_rgba(232,60,28,0.25)]"
+                  : "border-[#4a140c] bg-[#2a0d08] text-[#b3200f] hover:text-[#ff4a1c]"
+              }`}
+            >
+              {d.label}
+            </button>
           ))}
-      </ol>
+        </div>
+
+        <div
+          id="day-panel"
+          role="tabpanel"
+          aria-labelledby={`day-tab-${active}`}
+          className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-8"
+        >
+          <ol className="space-y-5">
+            {day.items.map((item, index) => (
+              <li key={`${index}-${item.title}`} className="flex gap-5 border-l-2 border-ignite/60 pl-4">
+                <span className="w-14 shrink-0 font-mono text-base font-bold text-ignite">{item.time}</span>
+                <div>
+                  <p className="text-base font-bold uppercase text-white sm:text-lg">{item.title}</p>
+                  {item.speaker && <p className="text-sm text-neutral-400">{item.speaker}</p>}
+                  {item.description && <p className="mt-1 text-sm text-neutral-400">{item.description}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
     </section>
   );
 }

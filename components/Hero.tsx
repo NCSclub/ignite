@@ -1,42 +1,42 @@
 /*
  * COMPONENT: Hero
- * OWNER: Fadi (was Rayan; Rayan now owns the Footer only) · BRANCH: fadi
- * PURPOSE: The big first section of the landing page: what it is, when, where,
- *          and the two main buttons (Register Now, Submit your project).
+ * OWNER: Fadi · BRANCH: fadi   (was Rayan's task)
+ * PURPOSE: The first thing visitors see, built like the club's design:
+ *          logo, "Where ideas IGNITE innovation", the subtitle, the countdown, and 2 buttons.
  *
- * PROPS (all come from lib/event.ts through app/page.tsx)
- * - title, tagline, dateText, location, ctaHref, ctaLabel: same as before, so app/page.tsx doesn't change.
- * - kind, organizer: optional small line above the title ("Ideathon · Numidia Computer Society").
- * - secondaryHref, secondaryLabel: optional second button.
+ * PROPS
+ * - tagline:  "Where ideas ignite innovation" (the word "ignite" is shown in orange on its own line)
+ * - subtitle: the small line under it
+ * - ctaHref / ctaLabel: the main button ("Register Now")
+ * - secondaryHref / secondaryLabel: the grey button ("View Schedule")
+ * - children: what goes between the subtitle and the buttons (the countdown)
  */
+import Image from "next/image";
 import Link from "next/link";
-import { EVENT } from "@/lib/event";
+import type { ReactNode } from "react";
 
 type HeroProps = {
   title: string;
   tagline: string;
-  dateText: string;
-  location: string;
+  subtitle: string;
   ctaHref: string;
   ctaLabel: string;
-  kind?: string;
-  organizer?: string;
   secondaryHref?: string;
   secondaryLabel?: string;
+  children?: ReactNode;
 };
 
-/** Puts the word "ignite" of the tagline in orange: "Where ideas IGNITE innovation". */
+/** "Where ideas ignite innovation" → "WHERE IDEAS" / "IGNITE INNOVATION", with IGNITE in orange. */
 function Tagline({ text }: { text: string }) {
-  const parts = text.split(/(ignite)/i);
+  const match = text.match(/^(.*?)\s*(ignite)\s*(.*)$/i);
+  if (!match) return <>{text}</>;
+  const [, before, word, after] = match;
   return (
     <>
-      {parts.map((part, i) =>
-        part.toLowerCase() === "ignite" ? (
-          <span key={i} className="text-orange-500">{part}</span>
-        ) : (
-          <span key={i}>{part}</span>
-        )
-      )}
+      <span className="block">{before}</span>
+      <span className="block">
+        <span className="text-ignite">{word}</span> {after}
+      </span>
     </>
   );
 }
@@ -44,74 +44,48 @@ function Tagline({ text }: { text: string }) {
 export default function Hero({
   title,
   tagline,
-  dateText,
-  location,
+  subtitle,
   ctaHref,
   ctaLabel,
-  kind = EVENT.kind,
-  organizer = EVENT.clubName,
-  secondaryHref = "/submit",
-  secondaryLabel = "Submit your project",
+  secondaryHref = "/#schedule",
+  secondaryLabel = "View Schedule",
+  children,
 }: HeroProps) {
   return (
-    // The orange glow is a radial gradient that fades to transparent, so it never shows a hard edge.
-    <section className="relative px-5 pt-16 pb-20 [background:radial-gradient(ellipse_55%_50%_at_50%_45%,rgba(232,96,28,0.22),transparent_70%)] sm:pt-24 sm:pb-28">
-
+    <section className="relative px-5 pt-14 pb-16 sm:pt-20">
       <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
-        <p className="rounded-full border border-orange-700/60 bg-[#2a1008]/70 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-orange-400 sm:text-sm">
-          {kind} · {organizer}
-        </p>
+        <Image
+          src="/ignite-logo.svg"
+          alt={title}
+          width={148}
+          height={73}
+          priority
+          className="h-auto w-56 drop-shadow-[0_6px_30px_rgba(232,96,28,0.35)] sm:w-72"
+        />
 
-        <h1 className="mt-6 bg-linear-to-b from-[#ffb36b] via-orange-500 to-[#b8340c] bg-clip-text text-7xl font-black uppercase leading-none tracking-tight text-transparent drop-shadow-[0_8px_40px_rgba(232,96,28,0.35)] sm:text-8xl md:text-9xl">
-          {title}
+        <h1 className="display mt-6 text-5xl text-white sm:text-7xl">
+          <Tagline text={tagline} />
         </h1>
 
-        <p className="mt-5 text-2xl font-extrabold uppercase tracking-wide text-white sm:text-3xl">
-          <Tagline text={tagline} />
-        </p>
+        <p className="mt-5 text-xs font-bold uppercase tracking-wide text-white sm:text-sm">{subtitle}</p>
 
-        <div className="mt-6 flex flex-col items-center gap-2 text-base text-neutral-300 sm:flex-row sm:gap-6 sm:text-lg">
-          <span className="flex items-center gap-2">
-            <CalendarIcon /> {dateText}
-          </span>
-          <span className="flex items-center gap-2">
-            <PinIcon /> {location}
-          </span>
-        </div>
+        {children && <div className="mt-6 w-full">{children}</div>}
 
-        <div className="mt-10 flex w-full flex-col items-center justify-center gap-4 sm:w-auto sm:flex-row">
+        <div className="mt-6 flex w-full flex-col items-center justify-center gap-4 sm:w-auto sm:flex-row sm:gap-10">
           <Link
             href={ctaHref}
-            className="w-full rounded-full bg-linear-to-r from-orange-500 to-[#d9480f] px-10 py-4 text-lg font-black uppercase tracking-wide text-white shadow-[0_10px_40px_rgba(232,96,28,0.45)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 sm:w-auto"
+            className="w-full rounded-full border border-[#6b1a10] bg-[#3a0f0a] px-10 py-3.5 text-sm font-bold uppercase tracking-wide text-[#ff4a1c] shadow-[0_0_30px_rgba(232,60,28,0.15)] transition hover:bg-[#4d140c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:w-auto"
           >
             {ctaLabel}
           </Link>
           <Link
             href={secondaryHref}
-            className="w-full rounded-full border border-orange-700 bg-[#2a1008]/70 px-10 py-4 text-lg font-bold uppercase tracking-wide text-orange-400 transition hover:bg-[#3a160b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 sm:w-auto"
+            className="w-full rounded-full border border-white/10 bg-[#262626] px-10 py-3.5 text-sm font-bold uppercase tracking-wide text-neutral-400 transition hover:bg-[#303030] hover:text-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:w-auto"
           >
             {secondaryLabel}
           </Link>
         </div>
       </div>
     </section>
-  );
-}
-
-function CalendarIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 text-orange-500" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="4" width="18" height="18" rx="2" />
-      <path d="M16 2v4M8 2v4M3 10h18" />
-    </svg>
-  );
-}
-
-function PinIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 text-orange-500" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-      <circle cx="12" cy="10" r="3" />
-    </svg>
   );
 }

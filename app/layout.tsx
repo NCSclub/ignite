@@ -29,8 +29,10 @@ import { EVENT } from "@/lib/event";
 import "./globals.css";
 
 // Bold grotesque used by the navbar (and the rest of the site).
+// "wdth" lets titles use the narrow (condensed) version of the font, like the design.
 const archivo = Archivo({
   variable: "--font-archivo",
+  axes: ["wdth"],
   subsets: ["latin"],
 });
 
@@ -38,12 +40,6 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
-
-// Navbar menu. Add "About" / "Sponsoring" back here once those sections exist on the page.
-const NAV_LINKS = [
-  { label: "Schedule", href: "/#schedule" },
-  { label: "Submit project", href: "/submit" },
-];
 
 // Text for the browser tab and for link previews (WhatsApp, Discord, Google...).
 export const metadata: Metadata = {
@@ -55,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${archivo.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <Navbar clubName={EVENT.clubName} links={NAV_LINKS} />
+        <Navbar clubName={EVENT.clubName} links={EVENT.navLinks} />
         <main className="flex-1">
           {children}
         </main>
