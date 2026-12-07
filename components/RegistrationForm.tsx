@@ -29,28 +29,194 @@
  *   returns a fake error, so you can test your red error message before Moufdi is done.
  * - Need a change in registerUser? Ask Moufdi, don't edit his file.
  */
-"use client"; // Forms need state and click handlers, which only work in the browser.
+"use client";
+
+import { useState } from "react";
+import type { RegistrationData } from "@/types/registration";
+import { registerUser } from "@/lib/registration";
 
 type RegistrationFormProps = {
   eventName: string;
 };
 
+const emptyForm: RegistrationData = {
+  fullName: "",
+  email: "",
+  phone: "",
+  discordTag: "",
+  university: "",
+  studentId: "",
+  major: "",
+  yearOfStudy: "",
+};
+
+const fieldClass =
+  "w-full rounded-full border border-[#6b3a26]/60 bg-linear-to-r from-[#3d2118] to-[#2b1711] px-6 py-4 tracking-wide shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] placeholder:uppercase placeholder:text-[#bfa79c] focus:border-orange-500 focus:outline-none";
+const inputClass = `${fieldClass} text-white`;
+const labelClass = "mb-2 ml-6 block text-lg font-extrabold uppercase tracking-wide text-white";
+const sectionClass =
+  "border-b border-orange-700 pb-3 text-3xl font-black uppercase tracking-tight text-orange-600";
+
 export default function RegistrationForm({ eventName }: RegistrationFormProps) {
-  // PLACEHOLDER: replace everything inside return (...) with the real form.
+  const [form, setForm] = useState<RegistrationData>(emptyForm);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
+
+  function handleChange(
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    try {
+      const result = await registerUser(form);
+
+      if (result.success) {
+        setSuccess(true);
+        setForm(emptyForm);
+      } else {
+        setError(result.error ?? "Something went wrong. Please try again.");
+      }
+    } catch {
+      setError("Could not reach the server. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (success) {
+    return (
+      <div
+        role="status"
+        className="rounded-2xl border border-green-500/40 bg-green-950/50 p-8 text-green-300"
+      >
+        <p className="text-2xl font-bold uppercase">You&apos;re registered!</p>
+        <p className="mt-2">See you at {eventName}.</p>
+      </div>
+    );
+  }
+
   return (
-    <section className="m-4 border-2 border-dashed border-pink-400 bg-pink-50 p-8 text-pink-900">
-      <p className="text-sm font-bold">[RegistrationForm]</p>
-      <p>Register for {eventName}</p>
-      <ul className="mt-2 list-inside list-disc text-sm">
-        <li>Full name</li>
-        <li>Email</li>
-        <li>Student ID</li>
-        <li>Major</li>
-        <li>Year of study</li>
-      </ul>
-      <button type="button" disabled className="mt-4 rounded bg-pink-300 px-4 py-2 text-white">
-        Register (not built yet)
-      </button>
-    </section>
+    <form
+      onSubmit={handleSubmit}
+      aria-label={`Register for ${eventName}`}
+      className="rounded-2xl border border-white/10 bg-linear-to-br from-[#222] via-[#1a1a1a] to-[#141414] p-6 shadow-[0_20px_80px_rgba(0,0,0,0.6)] sm:p-10"
+    >
+      <h2 className={sectionClass}>Personal information</h2>
+      <div className="mt-6 grid gap-6 sm:grid-cols-2">
+        <div>
+          <label htmlFor="fullName" className={labelClass}>Full name :</label>
+          <input
+            id="fullName" name="fullName" type="text" required minLength={2}
+            autoComplete="name" placeholder="Enter your full name"
+            value={form.fullName} onChange={handleChange} className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="phone" className={labelClass}>Phone number :</label>
+          <input
+            id="phone" name="phone" type="tel" required inputMode="tel"
+            pattern="[+]?[0-9 ]{9,15}" title="Digits only, for example 0555 12 34 56 or +213 555 12 34 56"
+            autoComplete="tel" placeholder="Enter your phone number"
+            value={form.phone} onChange={handleChange} className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="email" className={labelClass}>Email :</label>
+          <input
+            id="email" name="email" type="email" required
+            autoComplete="email" placeholder="Enter your email"
+            value={form.email} onChange={handleChange} className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="discordTag" className={labelClass}>Discord tag :</label>
+          <input
+            id="discordTag" name="discordTag" type="text" required
+            pattern="@?[A-Za-z0-9_.]{2,32}" title="Your Discord username, 2 to 32 letters, numbers, _ or ."
+            autoCapitalize="none" spellCheck={false} placeholder="@discordname"
+            value={form.discordTag} onChange={handleChange} className={inputClass}
+          />
+        </div>
+      </div>
+
+      <h2 className={`${sectionClass} mt-10`}>Academic information</h2>
+      <div className="mt-6 grid gap-6 sm:grid-cols-2">
+        <div>
+          <label htmlFor="university" className={labelClass}>University :</label>
+          <input
+            id="university" name="university" type="text" required minLength={2}
+            placeholder="Enter your uni"
+            value={form.university} onChange={handleChange} className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="yearOfStudy" className={labelClass}>Year of study :</label>
+          <div className="relative">
+            <select
+            id="yearOfStudy" name="yearOfStudy" required
+            value={form.yearOfStudy} onChange={handleChange}
+            className={`${fieldClass} appearance-none pr-14 uppercase ${form.yearOfStudy ? "text-white" : "text-red-500"}`}
+            >
+            <option value="">Select your year</option>
+            <option value="1st">1st year</option>
+            <option value="2nd">2nd year</option>
+            <option value="3rd">3rd year</option>
+            <option value="4th">4th year</option>
+            <option value="5th">5th year</option>
+            <option value="Master">Master</option>
+            <option value="PhD">PhD</option>
+            </select>
+            <svg
+              aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={2}
+              className="pointer-events-none absolute right-6 top-1/2 h-5 w-5 -translate-y-1/2 text-red-500"
+            >
+              <path d="M5 8l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <label htmlFor="major" className={labelClass}>Major :</label>
+          <input
+            id="major" name="major" type="text" required
+            placeholder="Enter your major"
+            value={form.major} onChange={handleChange} className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="studentId" className={labelClass}>Student ID :</label>
+          <input
+            id="studentId" name="studentId" type="text" required
+            placeholder="Enter your student ID"
+            value={form.studentId} onChange={handleChange} className={inputClass}
+          />
+        </div>
+      </div>
+
+      {error && (
+        <p
+          role="alert"
+          className="mt-8 rounded-2xl border border-red-500/40 bg-red-950/60 p-4 text-red-300"
+        >
+          {error}
+        </p>
+      )}
+
+      <div className="mt-8 flex justify-center">
+        <button
+          type="submit"
+          disabled={loading}
+          className="rounded-full border border-orange-800 bg-[#2a1008] px-12 py-4 text-lg font-bold uppercase text-red-500 hover:bg-[#3a160b] disabled:opacity-50"
+        >
+          {loading ? "Sending..." : "Register"}
+        </button>
+      </div>
+    </form>
   );
 }
