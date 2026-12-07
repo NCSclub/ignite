@@ -7,6 +7,8 @@
  *
  * CONCEPTS YOU'LL PRACTISE: async/await, try/catch, the Supabase insert API.
  *
+ * STATUS: built by Fadi on 2026-12-07 so the team could merge. Moufdi: read it, it's yours to improve.
+ *
  * DONE WHEN
  * - Submitting the form adds a new row in the "registrations" table (check it in the Supabase dashboard).
  * - Registering twice with the same email returns { success: false, error: "..." } with a friendly message.
@@ -20,10 +22,55 @@
  * - Duplicate email error code is "23505".
  * - Do NOT add .select() after .insert(): the database rules block reading on purpose, so it would fail.
  */
+import { supabase } from "@/lib/supabase";
 import type { RegisterResult, RegistrationData } from "@/types/registration";
 
+/** Which check failed in the database → which field the attendee should fix. */
+const FIELD_ERRORS: Record<string, string> = {
+  registrations_full_name_check: "Please enter your full name (2 to 100 characters).",
+  registrations_email_check: "Please enter a valid email address.",
+  registrations_phone_check: "Please enter a valid phone number, e.g. 0555 12 34 56.",
+  registrations_university_check: "Please enter your university name.",
+  registrations_student_id_check: "Please enter your student ID.",
+  registrations_major_check: "Please enter your major.",
+  registrations_year_of_study_check: "Please choose your year of study.",
+  registrations_discord_check: "Your Discord username looks too short or too long.",
+};
+
 export async function registerUser(data: RegistrationData): Promise<RegisterResult> {
-  // PLACEHOLDER: no real logic yet. Replace this with the Supabase insert.
-  console.log("registerUser called with:", data);
-  return { success: false, error: "Registration is not built yet (see lib/registration.ts)." };
+  if (!supabase) {
+    return { success: false, error: "Registration is not open yet (the website is not connected to the database)." };
+  }
+
+  const discord = data.discord?.trim();
+
+  try {
+    // No .select() after .insert(): the website is not allowed to read the table back.
+    const { error } = await supabase.from("registrations").insert({
+      full_name: data.fullName.trim(),
+      email: data.email.trim().toLowerCase(),
+      phone: data.phone.trim(),
+      university: data.university.trim(),
+      student_id: data.studentId.trim(),
+      major: data.major.trim(),
+      year_of_study: data.yearOfStudy.trim(),
+      discord: discord ? discord : null,
+    });
+
+    if (!error) return { success: true };
+
+    if (error.code === "23505") {
+      return { success: false, error: "This email is already registered. You're on the list!" };
+    }
+    if (error.code === "23514") {
+      const field = Object.keys(FIELD_ERRORS).find((name) => error.message.includes(name));
+      return { success: false, error: field ? FIELD_ERRORS[field] : "Some fields look wrong. Please check them." };
+    }
+    if (error.code === "23502") {
+      return { success: false, error: "Please fill in all the required fields." };
+    }
+    return { success: false, error: "Could not register. Check your internet and try again." };
+  } catch {
+    return { success: false, error: "Could not register. Check your internet and try again." };
+  }
 }
