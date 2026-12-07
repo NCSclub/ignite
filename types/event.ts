@@ -11,24 +11,48 @@ export type NavLink = {
   href: string;
 };
 
-/** One row of the event schedule. Example: { time: "10:00", title: "Opening talk", speaker: "Dr. X" } */
+/** One row of the event schedule. Example: { time: "18:30", title: "Workshop" } */
 export type ScheduleItem = {
+  /** "" when the row has no time of its own (it follows the row above). */
   time: string;
   title: string;
   speaker?: string; // the "?" means this field is optional
   description?: string;
 };
 
+/** One day of the hackathon (the "Day 1 / Day 2 / Day 3" tabs). */
+export type ScheduleDay = {
+  label: string;
+  items: ScheduleItem[];
+};
+
+/** Contact info and social links (used by the footer). "" = not known yet. */
+export type EventContact = {
+  email: string;
+  phone: string;
+  instagram: string;
+  linkedin: string;
+  discord: string;
+};
+
 /** Everything about the event in one object (see lib/event.ts). */
 export type EventInfo = {
   name: string;
+  /** Short line under the logo, e.g. "Where ideas ignite innovation". */
   tagline: string;
+  /** What kind of event, e.g. "48h hackathon". */
+  kind: string;
+  /** Who organises it (footer: "Organized by ..."). */
   clubName: string;
   location: string;
-  /** Start date in ISO format, e.g. "2027-03-15T09:00:00+01:00" */
+  /** Start date in ISO format WITH timezone, e.g. "2027-03-15T17:00:00+01:00" (the countdown uses it). */
   startDate: string;
-  /** The same date written for humans, e.g. "Monday 15 March 2027, 9:00" */
+  /** The same date written for humans, e.g. "Monday 15 March 2027, 17:00" */
   dateText: string;
+  contact: EventContact;
   navLinks: NavLink[];
+  /** The 3 days of the programme. */
+  days: ScheduleDay[];
+  /** OLD: the Day 1 rows only. Kept so older components still work. Use `days` instead. */
   schedule: ScheduleItem[];
 };

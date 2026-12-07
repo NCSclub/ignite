@@ -63,3 +63,110 @@ create policy "Anyone can register"
   for insert
   to anon, authenticated
   with check (true);
+
+
+-- =====================================================================================
+-- ORGANIZERS (who can open the /dashboard page)
+-- Add an organizer:    insert into public.admins (email) values ('name@gmail.com') on conflict do nothing;
+-- Remove an organizer: delete from public.admins where email = 'name@gmail.com';
+-- Nobody can read this table from the website. Only the dashboard's checks below use it.
+-- =====================================================================================
+create table if not exists public.admins (
+  email      text primary key check (email = lower(email)),
+  created_at timestamptz not null default now()
+);
+alter table public.admins enable row level security;
+
+-- Personal organizer emails are added directly in the Supabase SQL editor (not written here, the repo is shared).
+insert into public.admins (email) values ('numidiacomputersociety@gmail.com') on conflict do nothing;
+
+-- true when the person logged in to the dashboard is an organizer.
+create or replace function public.is_admin()
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select exists (
+    select 1 from public.admins
+    where email = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$;
+
+-- Lets the dashboard login screen say "this email is not an organizer" before sending a login link.
+create or replace function public.is_admin_email(check_email text)
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select exists (select 1 from public.admins where email = lower(trim(check_email)));
+$$;
+
+revoke all on function public.is_admin() from public;
+revoke all on function public.is_admin_email(text) from public;
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.is_admin_email(text) to anon, authenticated;
+
+-- Organizers can READ the registrations (from the dashboard). Nobody else can.
+grant select on public.registrations to authenticated;
+drop policy if exists "Organizers can read registrations" on public.registrations;
+create policy "Organizers can read registrations"
+  on public.registrations
+  for select
+  to authenticated
+  using (public.is_admin());
+
+
+-- =====================================================================================
+-- PROJECT SUBMISSIONS (the /submit page): one per team, sent by a REGISTERED team lead.
+-- =====================================================================================
+create table if not exists public.submissions (
+  id            uuid primary key default gen_random_uuid(),
+  created_at    timestamptz not null default now(),
+  team_name     text not null check (char_length(team_name) between 2 and 60),
+  lead_email    text not null check (lead_email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' and char_length(lead_email) <= 254),
+  members       text not null check (char_length(members) between 2 and 500),
+  project_title text not null check (char_length(project_title) between 2 and 100),
+  description   text not null check (char_length(description) between 10 and 2000),
+  repo_url      text not null check (repo_url ~* '^https?://[^\s]+$' and char_length(repo_url) <= 300),
+  demo_url      text check (demo_url is null or (demo_url ~* '^https?://[^\s]+$' and char_length(demo_url) <= 300)),
+  slides_url    text check (slides_url is null or (slides_url ~* '^https?://[^\s]+$' and char_length(slides_url) <= 300))
+);
+
+-- One submission per team name, whatever the capitals. Twice = error code "23505".
+create unique index if not exists submissions_team_unique on public.submissions (lower(team_name));
+
+-- The team lead must have registered first (same email as on /register).
+-- If not, the database refuses with the message "lead_not_registered".
+create or replace function public.check_submission_lead()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+begin
+  if not exists (select 1 from public.registrations where lower(email) = lower(new.lead_email)) then
+    raise exception 'lead_not_registered' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists submissions_lead_must_be_registered on public.submissions;
+create trigger submissions_lead_must_be_registered
+  before insert on public.submissions
+  for each row execute function public.check_submission_lead();
+
+alter table public.submissions enable row level security;
+
+grant insert on public.submissions to anon, authenticated;
+grant select on public.submissions to authenticated;
+
+drop policy if exists "Anyone can submit a project" on public.submissions;
+create policy "Anyone can submit a project"
+  on public.submissions
+  for insert
+  to anon, authenticated
+  with check (true);
+
+drop policy if exists "Organizers can read submissions" on public.submissions;
+create policy "Organizers can read submissions"
+  on public.submissions
+  for select
+  to authenticated
+  using (public.is_admin());
