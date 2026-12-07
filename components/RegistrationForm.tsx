@@ -51,7 +51,7 @@ const emptyForm: RegistrationData = {
 };
 
 const fieldClass =
-  "w-full rounded-full border border-[#6b3a26]/60 bg-gradient-to-r from-[#3d2118] to-[#2b1711] px-6 py-4 tracking-wide shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] placeholder:uppercase placeholder:text-[#bfa79c] focus:border-orange-500 focus:outline-none";
+  "w-full rounded-full border border-[#6b3a26]/60 bg-linear-to-r from-[#3d2118] to-[#2b1711] px-6 py-4 tracking-wide shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] placeholder:uppercase placeholder:text-[#bfa79c] focus:border-orange-500 focus:outline-none";
 const inputClass = `${fieldClass} text-white`;
 const labelClass = "mb-2 ml-6 block text-lg font-extrabold uppercase tracking-wide text-white";
 const sectionClass =
@@ -106,7 +106,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
     <form
       onSubmit={handleSubmit}
       aria-label={`Register for ${eventName}`}
-      className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#222] via-[#1a1a1a] to-[#141414] p-6 shadow-[0_20px_80px_rgba(0,0,0,0.6)] sm:p-10"
+      className="rounded-2xl border border-white/10 bg-linear-to-br from-[#222] via-[#1a1a1a] to-[#141414] p-6 shadow-[0_20px_80px_rgba(0,0,0,0.6)] sm:p-10"
     >
       <h2 className={sectionClass}>Personal information</h2>
       <div className="mt-6 grid gap-6 sm:grid-cols-2">
