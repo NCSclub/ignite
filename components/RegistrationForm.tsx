@@ -50,12 +50,15 @@ const emptyForm: RegistrationData = {
   yearOfStudy: "",
 };
 
+// text-base (16px) on every field so iPhones don't zoom in when a field is tapped.
+// The autofill: classes stop Chrome from painting saved values on a white/yellow box.
 const fieldClass =
-  "w-full rounded-full border border-[#6b3a26]/60 bg-linear-to-r from-[#3d2118] to-[#2b1711] px-6 py-4 tracking-wide shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] placeholder:uppercase placeholder:text-[#bfa79c] focus:border-orange-500 focus:outline-none";
+  "w-full min-h-[52px] rounded-full border border-[#6b3a26]/60 bg-linear-to-r from-[#3d2118] to-[#2b1711] px-5 py-3 text-base shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors placeholder:text-[#a8918a] hover:border-[#8a4a2e] focus:border-ignite focus:ring-2 focus:ring-ignite/30 focus:outline-none autofill:shadow-[inset_0_0_0_1000px_#2f1912] autofill:[-webkit-text-fill-color:#fff] sm:min-h-14 sm:px-6";
 const inputClass = `${fieldClass} text-white`;
-const labelClass = "mb-2 ml-6 block text-lg font-extrabold uppercase tracking-wide text-white";
+const labelClass =
+  "mb-2 ml-5 block text-sm font-extrabold uppercase tracking-wide text-white sm:ml-6 sm:text-base";
 const sectionClass =
-  "border-b border-orange-700 pb-3 text-3xl font-black uppercase tracking-tight text-orange-600";
+  "display border-b border-ignite/50 pb-3 text-[1.75rem] text-ignite sm:text-4xl";
 
 export default function RegistrationForm({ eventName }: RegistrationFormProps) {
   const [form, setForm] = useState<RegistrationData>(emptyForm);
@@ -94,9 +97,9 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
     return (
       <div
         role="status"
-        className="rounded-2xl border border-green-500/40 bg-green-950/50 p-8 text-green-300"
+        className="rounded-2xl border border-green-500/40 bg-green-950/50 p-6 text-center text-green-300 sm:p-10"
       >
-        <p className="text-2xl font-bold uppercase">You&apos;re registered!</p>
+        <p className="display text-4xl text-white sm:text-5xl">You&apos;re registered!</p>
         <p className="mt-2">See you at {eventName}.</p>
       </div>
     );
@@ -106,10 +109,10 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
     <form
       onSubmit={handleSubmit}
       aria-label={`Register for ${eventName}`}
-      className="rounded-2xl border border-white/10 bg-linear-to-br from-[#222] via-[#1a1a1a] to-[#141414] p-6 shadow-[0_20px_80px_rgba(0,0,0,0.6)] sm:p-10"
+      className="rounded-2xl border border-white/10 bg-linear-to-br from-[#222]/95 via-[#1a1a1a]/95 to-[#141414]/95 p-5 shadow-[0_20px_80px_rgba(0,0,0,0.6)] sm:p-10"
     >
       <h2 className={sectionClass}>Personal information</h2>
-      <div className="mt-6 grid gap-6 sm:grid-cols-2">
+      <div className="mt-6 grid gap-5 sm:grid-cols-2 sm:gap-6">
         <div>
           <label htmlFor="fullName" className={labelClass}>Full name :</label>
           <input
@@ -147,8 +150,8 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
         </div>
       </div>
 
-      <h2 className={`${sectionClass} mt-10`}>Academic information</h2>
-      <div className="mt-6 grid gap-6 sm:grid-cols-2">
+      <h2 className={`${sectionClass} mt-10 sm:mt-12`}>Academic information</h2>
+      <div className="mt-6 grid gap-5 sm:grid-cols-2 sm:gap-6">
         <div>
           <label htmlFor="university" className={labelClass}>University :</label>
           <input
@@ -163,7 +166,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
             <select
             id="yearOfStudy" name="yearOfStudy" required
             value={form.yearOfStudy} onChange={handleChange}
-            className={`${fieldClass} appearance-none pr-14 uppercase ${form.yearOfStudy ? "text-white" : "text-red-500"}`}
+            className={`${fieldClass} cursor-pointer appearance-none pr-14 [&>option]:bg-[#1a1a1a] [&>option]:text-white ${form.yearOfStudy ? "text-white" : "text-[#a8918a]"}`}
             >
             <option value="">Select your year</option>
             <option value="1st">1st year</option>
@@ -176,7 +179,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
             </select>
             <svg
               aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={2}
-              className="pointer-events-none absolute right-6 top-1/2 h-5 w-5 -translate-y-1/2 text-red-500"
+              className="pointer-events-none absolute right-5 top-1/2 h-5 w-5 -translate-y-1/2 text-ignite sm:right-6"
             >
               <path d="M5 8l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -203,17 +206,17 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
       {error && (
         <p
           role="alert"
-          className="mt-8 rounded-2xl border border-red-500/40 bg-red-950/60 p-4 text-red-300"
+          className="mt-8 rounded-2xl border border-red-500/40 bg-red-950/60 p-4 text-sm text-red-300 sm:text-base"
         >
           {error}
         </p>
       )}
 
-      <div className="mt-8 flex justify-center">
+      <div className="mt-8 flex justify-center sm:mt-10">
         <button
           type="submit"
           disabled={loading}
-          className="rounded-full border border-orange-800 bg-[#2a1008] px-12 py-4 text-lg font-bold uppercase text-red-500 hover:bg-[#3a160b] disabled:opacity-50"
+          className="w-full rounded-full border border-[#6b1a10] bg-[#3a0f0a] px-12 py-4 text-base font-bold uppercase tracking-wide text-[#ff4a1c] shadow-[0_0_30px_rgba(232,60,28,0.15)] transition hover:bg-[#4d140c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite disabled:cursor-wait disabled:opacity-50 sm:w-auto sm:min-w-60 sm:text-lg"
         >
           {loading ? "Sending..." : "Register"}
         </button>

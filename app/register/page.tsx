@@ -33,13 +33,17 @@ export const metadata: Metadata = {
 
 export default function RegisterPage() {
   return (
-    <div className="bg-[#0a0a0a] px-4 py-16">
+    <div className="px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-24">
       <div className="mx-auto max-w-4xl">
-        <h1 className="text-center text-4xl font-black uppercase tracking-tight text-white sm:text-6xl">
-          <span className="text-orange-500">Ignite</span> Registrations
+        <h1 className="display text-center text-[clamp(2.25rem,12.5vw,3rem)] text-white sm:text-7xl">
+          <span className="text-ignite">Ignite</span> Registrations
         </h1>
-        <p className="mt-3 mb-10 text-center text-neutral-400">
-          {EVENT.dateText} · {EVENT.location} · Free entry
+        <p className="mt-4 mb-8 flex flex-col items-center gap-1 text-center text-sm text-neutral-400 sm:mb-12 sm:flex-row sm:justify-center sm:gap-2 sm:text-base">
+          <span>{EVENT.dateText}</span>
+          <span aria-hidden="true" className="hidden text-ignite sm:inline">·</span>
+          <span>
+            {EVENT.location} <span aria-hidden="true" className="text-ignite">·</span> Free entry
+          </span>
         </p>
         <RegistrationForm eventName={EVENT.name} />
       </div>
