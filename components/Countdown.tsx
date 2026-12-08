@@ -42,7 +42,10 @@ type TimeLeft = {
 };
 
 function calculateTimeLeft(targetDate: string): TimeLeft {
-  const msLeft = new Date(targetDate).getTime() - Date.now();
+  return fromMs(new Date(targetDate).getTime() - Date.now());
+}
+
+function fromMs(msLeft: number): TimeLeft {
 
   if (msLeft <= 0) {
     return { finished: true, days: 0, hours: 0, minutes: 0, seconds: 0 };
@@ -60,7 +63,7 @@ function calculateTimeLeft(targetDate: string): TimeLeft {
 /** One digit on a "flip clock" card: lighter top half, darker bottom half, hinge line in the middle. */
 function FlipTile({ digit }: { digit: string }) {
   return (
-    <span className="relative flex h-[calc(var(--tile)*1.4)] w-(--tile) items-center justify-center overflow-hidden rounded-md border border-white/10 bg-linear-to-b from-[#2a2a2a] from-50% to-[#1a1a1a] to-50% text-[calc(var(--tile)*0.78)] leading-none font-bold tabular-nums text-neutral-100 shadow-[0_6px_16px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)] sm:h-24 sm:w-16 sm:rounded-lg sm:text-6xl lg:h-28 lg:w-[72px] lg:text-7xl">
+    <span className="flip-tile relative flex h-[calc(var(--tile)*1.4)] w-(--tile) items-center justify-center overflow-hidden rounded-md border border-white/10 bg-linear-to-b from-[#2a2a2a] from-50% to-[#1a1a1a] to-50% text-[calc(var(--tile)*0.78)] leading-none font-bold tabular-nums text-neutral-100 shadow-[0_6px_16px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)] sm:h-24 sm:w-16 sm:rounded-lg sm:text-6xl lg:h-28 lg:w-[72px] lg:text-7xl">
       {/* key={digit}: a new digit = a new element, so the flip animation plays again. */}
       <span key={digit} className="flip-digit">{digit}</span>
       {/* hinge */}
@@ -83,11 +86,49 @@ export default function Countdown({ targetDate }: CountdownProps) {
     return () => clearInterval(id);
   }, [targetDate]);
 
+  // First visit only: when the intro's paper burns away, the clock catches fire, races down
+  // from ~47 days too many to the real time in 1.7 s, then bursts. (components/IntroBurn.tsx)
+  const [spin, setSpin] = useState<TimeLeft | null>(null);
+  const [heat, setHeat] = useState<"hot" | "burst" | null>(null);
+  useEffect(() => {
+    if (document.documentElement.dataset.intro !== "playing") return;
+    let frame = 0;
+    let cool: ReturnType<typeof setTimeout> | undefined;
+    const run = () => {
+      const target = new Date(targetDate).getTime();
+      const extra = (47 * 24 + 13) * 3600 * 1000 + 41 * 60 * 1000;
+      const DURATION = 1700;
+      const t0 = performance.now();
+      setHeat("hot");
+      const tick = (now: number) => {
+        const t = Math.min((now - t0) / DURATION, 1);
+        const eased = 1 - Math.pow(1 - t, 4); // very fast first, then brakes onto the real time
+        setSpin(fromMs(target - Date.now() + extra * (1 - eased)));
+        if (t < 1) {
+          frame = requestAnimationFrame(tick);
+        } else {
+          setSpin(null);
+          setHeat("burst");
+          cool = setTimeout(() => setHeat(null), 1000);
+        }
+      };
+      frame = requestAnimationFrame(tick);
+    };
+    window.addEventListener("ignite:intro-reveal", run, { once: true });
+    return () => {
+      window.removeEventListener("ignite:intro-reveal", run);
+      cancelAnimationFrame(frame);
+      clearTimeout(cool);
+    };
+  }, [targetDate]);
+
+  // spin = the fast "flaming" count right after the first-visit intro (null the rest of the time).
+  const shown = spin ?? timeLeft;
   const units = [
-    { label: "Days", value: timeLeft?.days },
-    { label: "Hours", value: timeLeft?.hours },
-    { label: "Min", value: timeLeft?.minutes },
-    { label: "Sec", value: timeLeft?.seconds },
+    { label: "Days", value: shown?.days },
+    { label: "Hours", value: shown?.hours },
+    { label: "Min", value: shown?.minutes },
+    { label: "Sec", value: shown?.seconds },
   ];
 
   if (timeLeft?.finished) {
@@ -104,7 +145,8 @@ export default function Countdown({ targetDate }: CountdownProps) {
     : "Countdown loading";
 
   return (
-    <section aria-label="Countdown to the event" className="py-6 sm:py-8">
+    <section aria-label="Countdown to the event" className={`relative py-6 sm:py-8 ${heat === "hot" ? "cd-hot" : ""} ${heat === "burst" ? "cd-burst" : ""}`}>
+      {heat === "burst" && <span aria-hidden="true" className="cd-ring" />}
       <p className="sr-only">{spoken}</p>
       {/* One row on every screen: DD : HH : MM : SS */}
       {/* --tile = digit card width: shrinks with the phone screen so the 4 units always fit on one line. */}

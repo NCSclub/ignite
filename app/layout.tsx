@@ -24,6 +24,8 @@
 import type { Metadata } from "next";
 import { Archivo, Geist_Mono } from "next/font/google";
 import Navbar from "@/components/Navbar";
+import IntroBurn from "@/components/IntroBurn";
+import { INTRO_BOOT_SCRIPT } from "@/lib/intro";
 // import Footer from "@/components/Footer"; // hidden for now
 import { EVENT } from "@/lib/event";
 import "./globals.css";
@@ -49,8 +51,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${archivo.variable} ${geistMono.variable} h-full antialiased`}>
+    // suppressHydrationWarning: the intro script below adds data-intro to <html> before React starts.
+    <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${geistMono.variable} h-full antialiased`}>
+      <head>
+        {/* Decides before the first paint if the burning-paper intro plays (lib/intro.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
+        {/* First-visit intro: burning paper (only on the home page, once per visit). */}
+        <IntroBurn />
         <Navbar clubName={EVENT.clubName} links={EVENT.navLinks} />
         <main className="flex-1">
           {children}
