@@ -90,7 +90,7 @@ export default function SubmissionForm() {
           <label htmlFor="members" className={labelClass}>Team members :</label>
           <input
             id="members" name="members" type="text" required minLength={2} maxLength={500}
-            placeholder="Full names, separated by commas" value={form.members} onChange={handleChange} className={inputClass}
+            placeholder="Up to 4 full names, separated by commas" value={form.members} onChange={handleChange} className={inputClass}
           />
         </div>
       </div>

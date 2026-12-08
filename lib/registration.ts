@@ -36,7 +36,7 @@ const FIELD_ERRORS: Record<string, string> = {
   registrations_year_of_study_check: "Please choose your year of study.",
   registrations_discord_check: "Your Discord username looks too short or too long.",
   registrations_team_name_check: "Please enter your team name (2 to 60 characters).",
-  registrations_team_members_check: "Please enter your teammates' names.",
+  registrations_team_members_check: "A team is 4 people max: enter up to 3 teammates' names.",
 };
 
 export async function registerUser(data: RegistrationData): Promise<RegisterResult> {
@@ -65,6 +65,12 @@ export async function registerUser(data: RegistrationData): Promise<RegisterResu
 
     if (!error) return { success: true };
 
+    if (error.message.includes("team_full")) {
+      return {
+        success: false,
+        error: "This team already has 4 members (the maximum). Check the team name with your teammates, or join another team.",
+      };
+    }
     if (error.code === "23505") {
       return { success: false, error: "This email is already registered. You're on the list!" };
     }
