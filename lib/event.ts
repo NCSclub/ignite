@@ -8,13 +8,14 @@
  * Text taken from the club's design (landing page mockup). The design is the reference.
  * Words between *stars* are shown in orange (like in the design).
  * STILL TO CONFIRM (search for "TODO" below): the full phone number,
- * the social links, and the Day 2 / Day 3 programme.
+ * the social links.
  */
 import type { EventInfo, ScheduleDay } from "@/types/event";
 
 const DAYS: ScheduleDay[] = [
   {
     label: "Day 1",
+    date: "Thursday 17 December 2026",
     items: [
       { time: "17:00", title: "Check-in and registration" },
       { time: "", title: "Opening ceremony and challenge presentation" },
@@ -26,13 +27,32 @@ const DAYS: ScheduleDay[] = [
   },
   {
     label: "Day 2",
-    // TODO: real Day 2 programme.
-    items: [{ time: "", title: "Programme coming soon" }],
+    date: "Friday 18 December 2026",
+    items: [
+      { time: "00:00", end: "02:00", title: "Snacks available during overnight project work" },
+      { time: "08:00", end: "09:00", title: "Breakfast" },
+      { time: "09:00", end: "12:00", title: "Project work and mentoring" },
+      { time: "12:00", end: "14:00", title: "Lunch and Friday prayer break" },
+      { time: "14:00", end: "20:00", title: "Project development, mentoring, and pitch preparation" },
+      { time: "20:00", end: "21:00", title: "Dinner" },
+      { time: "21:00", end: "00:00", title: "Project refinement and pitch rehearsal" },
+    ],
   },
   {
     label: "Day 3",
-    // TODO: real Day 3 programme (project submission deadline, demos, jury, prizes).
-    items: [{ time: "", title: "Programme coming soon" }],
+    date: "Saturday 19 December 2026",
+    items: [
+      { time: "00:00", end: "02:00", title: "Snacks available during overnight project work" },
+      { time: "07:30", end: "08:30", title: "Breakfast" },
+      { time: "08:30", end: "09:00", title: "Final project adjustments" },
+      { time: "09:00", end: "09:30", title: "Project submissions" },
+      { time: "09:30", end: "10:00", title: "Pitch setup and technical checks" },
+      { time: "10:00", end: "11:30", title: "Final pitches" },
+      { time: "11:30", end: "12:00", title: "Jury deliberation and participant break" },
+      { time: "12:00", end: "13:00", title: "Lunch break" },
+      { time: "13:00", end: "14:00", title: "Closing ceremony, winner announcements, and awards" },
+      { time: "14:00", title: "Event concludes" },
+    ],
   },
 ];
 

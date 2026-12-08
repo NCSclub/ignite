@@ -15,6 +15,8 @@ export type NavLink = {
 export type ScheduleItem = {
   /** "" when the row has no time of its own (it follows the row above). */
   time: string;
+  /** Optional end time, e.g. "02:00" for a row that runs 00:00–02:00. */
+  end?: string;
   title: string;
   speaker?: string; // the "?" means this field is optional
   description?: string;
@@ -23,6 +25,8 @@ export type ScheduleItem = {
 /** One day of the ideathon (the "Day 1 / Day 2 / Day 3" tabs). */
 export type ScheduleDay = {
   label: string;
+  /** Shown at the top of the day, e.g. "Friday 18 December 2026". */
+  date?: string;
   items: ScheduleItem[];
 };
 

@@ -52,8 +52,32 @@ export default function Hero({
   children,
 }: HeroProps) {
   return (
-    <section className="relative px-5 pt-16 pb-20 sm:pt-24 sm:pb-28">
-      <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
+    <section className="relative overflow-x-clip px-5 pt-16 pb-20 sm:pt-24 sm:pb-28">
+      {/* Decorative glass ribbons from the design (public/hero-ribbon.webp), cut by the screen edges.
+          Same picture twice: as-is on the right, mirrored on the left. They float very slowly. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 select-none">
+        <Image
+          src="/hero-ribbon.webp"
+          alt=""
+          width={451}
+          height={642}
+          sizes="(min-width: 1024px) 260px, (min-width: 640px) 190px, 100px"
+          loading="eager"
+          className="float absolute top-[1%] -right-8 w-[100px] opacity-45 sm:top-[6%] sm:right-0 sm:w-[190px] sm:opacity-90 lg:w-[260px]"
+        />
+        <Image
+          src="/hero-ribbon.webp"
+          alt=""
+          width={451}
+          height={642}
+          sizes="(min-width: 1024px) 260px, (min-width: 640px) 190px, 100px"
+          style={{ animationDelay: "-3s" }}
+          loading="eager"
+          className="float absolute top-[36%] -left-10 w-[100px] -scale-x-100 rotate-[18deg] opacity-45 sm:top-[40%] sm:left-0 sm:w-[150px] sm:opacity-90 lg:top-[48%] lg:w-[260px]"
+        />
+      </div>
+
+      <div className="relative mx-auto flex max-w-5xl flex-col items-center text-center">
         <Image
           src="/ignite-logo.svg"
           alt={title}

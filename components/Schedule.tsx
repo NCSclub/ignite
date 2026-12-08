@@ -62,10 +62,22 @@ export default function Schedule({ days }: ScheduleProps) {
           aria-labelledby={`day-tab-${active}`}
           className="mt-12 rounded-2xl border border-white/10 bg-linear-to-b from-white/[0.06] to-white/[0.02] px-4 py-10 sm:px-16 sm:py-16"
         >
+          {day.date && (
+            <p className="mb-8 text-center text-xs font-bold uppercase tracking-[0.2em] text-neutral-400 sm:mb-10 sm:text-sm">
+              {day.date}
+            </p>
+          )}
           <ol className="relative space-y-6 before:absolute before:inset-y-0 before:left-[4.5rem] before:w-0.5 before:bg-ignite/80 sm:before:left-[6.5rem]">
             {day.items.map((item, index) => (
               <li key={`${index}-${item.title}`} className="flex items-baseline gap-6 sm:gap-10">
-                <span className="w-12 shrink-0 text-right text-lg font-bold text-ignite sm:w-16 sm:text-2xl">{item.time}</span>
+                <span className="w-12 shrink-0 text-right text-lg font-bold text-ignite tabular-nums sm:w-16 sm:text-2xl">
+                  {item.time}
+                  {item.end && (
+                    <span className="block text-xs font-bold text-neutral-500 sm:text-sm">
+                      <span className="sr-only">to </span>– {item.end}
+                    </span>
+                  )}
+                </span>
                 <div className="pl-4 sm:pl-8">
                   <p className="display text-lg text-white sm:text-2xl">{item.title}</p>
                   {item.speaker && <p className="text-sm text-neutral-400">{item.speaker}</p>}
