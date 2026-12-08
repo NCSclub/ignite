@@ -7,6 +7,7 @@
  */
 import CountUp from "@/components/CountUp";
 import Highlight from "@/components/Highlight";
+import FloatingShape from "@/components/FloatingShape";
 import type { EventStat } from "@/types/event";
 
 type MeetIgniteProps = {
@@ -15,8 +16,11 @@ type MeetIgniteProps = {
 
 export default function MeetIgnite({ stats }: MeetIgniteProps) {
   return (
-    <section className="px-5 py-20">
-      <div className="mx-auto max-w-4xl">
+    <section className="relative overflow-x-clip px-5 py-20">
+      {/* 3D shapes from the Figma: glass bubbles on the left edge, pink swirl on the right edge. */}
+      <FloatingShape src="/shapes/bubbles.webp" depth={0.3} delay={1} rotate={10} className="absolute -top-16 -left-10 w-28 opacity-70 sm:-left-6 sm:w-44 sm:opacity-100 lg:w-52" />
+      <FloatingShape src="/shapes/swirl.webp" depth={0.35} delay={3} rotate={-12} className="absolute -right-12 bottom-0 w-32 opacity-70 sm:-right-8 sm:w-52 sm:opacity-100 lg:w-64" />
+      <div className="relative mx-auto max-w-4xl">
         <h2 className="display text-center text-4xl text-white sm:text-5xl">
           <span className="text-ignite">Meet</span> Ignite
         </h2>
@@ -25,7 +29,7 @@ export default function MeetIgnite({ stats }: MeetIgniteProps) {
           {stats.map((stat, i) => (
             <div
               key={stat.label}
-              className="rounded-xl sm:min-h-56 border border-white/10 bg-linear-to-b from-white/[0.07] to-white/[0.02] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_40px_rgba(0,0,0,0.4)] backdrop-blur-sm"
+              className="spotlight lift rounded-xl sm:min-h-56 border border-white/10 bg-linear-to-b from-white/[0.07] to-white/[0.02] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_40px_rgba(0,0,0,0.4)]"
             >
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#2a2a2a] text-[#e0281c]">

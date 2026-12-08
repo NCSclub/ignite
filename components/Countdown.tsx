@@ -61,7 +61,8 @@ function calculateTimeLeft(targetDate: string): TimeLeft {
 function FlipTile({ digit }: { digit: string }) {
   return (
     <span className="relative flex h-[calc(var(--tile)*1.4)] w-(--tile) items-center justify-center overflow-hidden rounded-md border border-white/10 bg-linear-to-b from-[#2a2a2a] from-50% to-[#1a1a1a] to-50% text-[calc(var(--tile)*0.78)] leading-none font-bold tabular-nums text-neutral-100 shadow-[0_6px_16px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)] sm:h-24 sm:w-16 sm:rounded-lg sm:text-6xl lg:h-28 lg:w-[72px] lg:text-7xl">
-      {digit}
+      {/* key={digit}: a new digit = a new element, so the flip animation plays again. */}
+      <span key={digit} className="flip-digit">{digit}</span>
       {/* hinge */}
       <span aria-hidden="true" className="absolute inset-x-0 top-1/2 h-px -translate-y-px bg-black/70" />
       <span aria-hidden="true" className="absolute top-1/2 -left-px h-1.5 w-1 -translate-y-1/2 rounded-r-sm bg-black/80 sm:h-2.5 sm:w-1.5" />

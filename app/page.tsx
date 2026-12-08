@@ -28,6 +28,7 @@ import MeetIgnite from "@/components/MeetIgnite";
 import Schedule from "@/components/Schedule";
 import Sponsoring from "@/components/Sponsoring";
 import Reveal from "@/components/Reveal";
+import Spotlight from "@/components/Spotlight";
 import { EVENT } from "@/lib/event";
 
 export type HomePageProps = PageProps<"/">;
@@ -36,6 +37,7 @@ export type HomePageProps = PageProps<"/">;
 export default function HomePage() {
   return (
     <>
+      <Spotlight />
       <Hero
         title={EVENT.name}
         tagline={EVENT.tagline}

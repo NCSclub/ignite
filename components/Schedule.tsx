@@ -34,7 +34,20 @@ export default function Schedule({ days }: ScheduleProps) {
           Event <span className="text-ignite">Schedule</span>
         </h2>
 
-        <div role="tablist" aria-label="Days" className="mt-10 grid grid-cols-3 gap-3 sm:gap-12">
+        {/* --gap = space between tabs. The orange "indicator" pill slides under the selected day. */}
+        <div
+          role="tablist"
+          aria-label="Days"
+          className="relative mt-10 grid grid-cols-3 gap-(--gap) [--gap:0.75rem] sm:[--gap:3rem]"
+        >
+          <span
+            aria-hidden="true"
+            className="tab-indicator absolute inset-y-0 left-0 rounded-full border border-[#8a2410] bg-[#4a170c] shadow-[0_0_28px_rgba(232,60,28,0.3)]"
+            style={{
+              width: `calc((100% - ${days.length - 1} * var(--gap)) / ${days.length})`,
+              transform: `translateX(calc(${active} * (100% + var(--gap))))`,
+            }}
+          />
           {days.map((d, i) => (
             <button
               key={d.label}
@@ -44,9 +57,9 @@ export default function Schedule({ days }: ScheduleProps) {
               aria-selected={i === active}
               aria-controls="day-panel"
               onClick={() => setActive(i)}
-              className={`rounded-full border px-3 py-3 text-base font-black uppercase transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:text-2xl ${
+              className={`relative rounded-full border px-3 py-3 text-base font-black uppercase transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:text-2xl ${
                 i === active
-                  ? "border-[#8a2410] bg-[#4a170c] text-[#ff3a1c] shadow-[0_0_28px_rgba(232,60,28,0.3)]"
+                  ? "border-transparent text-[#ff3a1c]"
                   : "border-[#5a1a0e] bg-[#2e0f08] text-[#d42a18] hover:text-[#ff3a1c]"
               }`}
             >
@@ -60,16 +73,21 @@ export default function Schedule({ days }: ScheduleProps) {
           id="day-panel"
           role="tabpanel"
           aria-labelledby={`day-tab-${active}`}
-          className="mt-12 rounded-2xl border border-white/10 bg-linear-to-b from-white/[0.06] to-white/[0.02] px-4 py-10 sm:px-16 sm:py-16"
+          className="spotlight mt-12 rounded-2xl border border-white/10 bg-linear-to-b from-white/[0.06] to-white/[0.02] px-4 py-10 sm:px-16 sm:py-16"
         >
           {day.date && (
             <p className="mb-8 text-center text-xs font-bold uppercase tracking-[0.2em] text-neutral-400 sm:mb-10 sm:text-sm">
               {day.date}
             </p>
           )}
-          <ol className="relative space-y-6 before:absolute before:inset-y-0 before:left-[4.5rem] before:w-0.5 before:bg-ignite/80 sm:before:left-[6.5rem]">
+          {/* key={active}: changing day re-plays the line + rows animation. */}
+          <ol key={active} className="line-draw relative space-y-6 before:absolute before:inset-y-0 before:left-[4.5rem] before:w-0.5 before:bg-ignite/80 sm:before:left-[6.5rem]">
             {day.items.map((item, index) => (
-              <li key={`${index}-${item.title}`} className="flex items-baseline gap-6 sm:gap-10">
+              <li
+                key={`${index}-${item.title}`}
+                className="row-in flex items-baseline gap-6 sm:gap-10"
+                style={{ animationDelay: `${index * 60}ms` }}
+              >
                 <span className="w-12 shrink-0 text-right text-lg font-bold text-ignite tabular-nums sm:w-16 sm:text-2xl">
                   {item.time}
                   {item.end && (

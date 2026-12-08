@@ -8,6 +8,7 @@
  */
 import Highlight from "@/components/Highlight";
 import Reveal from "@/components/Reveal";
+import FloatingShape from "@/components/FloatingShape";
 import type { AboutPillar } from "@/types/event";
 
 type AboutProps = {
@@ -17,8 +18,11 @@ type AboutProps = {
 
 export default function About({ intro, pillars }: AboutProps) {
   return (
-    <section id="about" className="scroll-mt-24 px-5 py-20">
-      <div className="mx-auto max-w-5xl">
+    <section id="about" className="relative scroll-mt-24 overflow-x-clip px-5 py-20">
+      {/* 3D shapes from the Figma: peach flower top right, grey blob next to "Innovate". */}
+      <FloatingShape src="/shapes/flower.webp" depth={0.25} delay={2} rotate={-8} className="absolute top-4 -right-6 w-24 opacity-80 sm:top-0 sm:right-[4%] sm:w-36 sm:opacity-100" />
+      <FloatingShape src="/shapes/blob.webp" depth={0.15} delay={4} grey className="absolute bottom-[8%] right-[2%] hidden w-28 sm:block lg:right-[14%] lg:w-32" />
+      <div className="relative mx-auto max-w-5xl">
         <h2 className="display text-center text-4xl text-white sm:text-5xl">
           About <span className="text-ignite">Ignite</span>
         </h2>

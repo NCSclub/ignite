@@ -14,6 +14,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import Embers from "@/components/Embers";
 
 type HeroProps = {
   title: string;
@@ -56,6 +57,8 @@ export default function Hero({
       {/* Decorative glass ribbons from the design (public/hero-ribbon.webp), cut by the screen edges.
           Same picture twice: as-is on the right, mirrored on the left. They float very slowly. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 select-none">
+        {/* Orange sparks rising slowly behind everything. */}
+        <Embers className="absolute inset-0 h-full w-full" />
         <Image
           src="/hero-ribbon.webp"
           alt=""
@@ -78,6 +81,8 @@ export default function Hero({
       </div>
 
       <div className="relative mx-auto flex max-w-5xl flex-col items-center text-center">
+        {/* "flame": the logo's glow breathes slowly. */}
+        <div className="flame">
         <Image
           src="/ignite-logo.svg"
           alt={title}
@@ -85,8 +90,9 @@ export default function Hero({
           height={73}
           priority
           style={{ animationDelay: "0ms" }}
-          className="enter h-auto w-56 drop-shadow-[0_6px_30px_rgba(232,96,28,0.35)] sm:w-72"
+          className="enter h-auto w-56 sm:w-72"
         />
+        </div>
 
         <h1 style={{ animationDelay: "120ms" }} className="enter display mt-14 text-5xl text-white sm:mt-16 sm:text-7xl">
           <Tagline text={tagline} />
@@ -99,7 +105,7 @@ export default function Hero({
         <div style={{ animationDelay: "420ms" }} className="enter mt-10 flex w-full max-w-sm flex-col items-center justify-center gap-3 sm:mt-12 sm:w-auto sm:max-w-none sm:flex-row sm:gap-5">
           <Link
             href={ctaHref}
-            className="w-full rounded-full border border-[#6b1a10] bg-[#3a0f0a] px-10 py-3.5 text-sm font-bold uppercase tracking-wide text-[#ff4a1c] shadow-[0_0_30px_rgba(232,60,28,0.15)] transition hover:bg-[#4d140c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:w-auto"
+            className="btn-shine w-full rounded-full border border-[#6b1a10] bg-[#3a0f0a] px-10 py-3.5 text-sm font-bold uppercase tracking-wide text-[#ff4a1c] shadow-[0_0_30px_rgba(232,60,28,0.15)] transition hover:bg-[#4d140c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:w-auto"
           >
             {ctaLabel}
           </Link>
