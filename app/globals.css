@@ -315,6 +315,19 @@ html[data-intro="playing"] .enter {
   filter: drop-shadow(0 0 24px rgb(232 96 28 / 0.35));
   animation: intro-logo-in 500ms ease-out both;
 }
+/* The moment it catches: a short hard shake. */
+html[data-intro] .intro.intro-shake {
+  animation: intro-shake 380ms cubic-bezier(0.3, 0, 0.2, 1), intro-failsafe 0s linear 4s forwards;
+}
+@keyframes intro-shake {
+  0% { transform: translate(0, 0) scale(1.02); }
+  15% { transform: translate(-7px, 4px) scale(1.02); }
+  30% { transform: translate(6px, -5px) scale(1.015); }
+  45% { transform: translate(-4px, -3px) scale(1.01); }
+  60% { transform: translate(3px, 3px) scale(1.005); }
+  80% { transform: translate(-1px, 1px); }
+  100% { transform: translate(0, 0); }
+}
 /* The spark catches: the logo flares up and burns away first. */
 .intro-logo.is-lit {
   animation: intro-logo-burn 650ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
@@ -347,49 +360,115 @@ html[data-intro="playing"] .enter {
   }
 }
 
-/* Countdown on fire (first visit): orange glowing tiles while the numbers race, then a burst. */
+/* Countdown on fire (first visit): white-hot shaking tiles while the numbers race,
+   then they slam onto the real time with a flash, two shockwaves and a spark explosion (FireBurst). */
 .cd-hot .flip-digit {
   animation: none;
 }
 .cd-hot .flip-tile {
-  color: #ffb27a;
-  border-color: rgb(232 96 28 / 0.7);
-  text-shadow: 0 0 12px rgb(255 120 40 / 0.9);
-  animation: cd-flicker 140ms steps(2) infinite;
+  color: #fff6e0;
+  background: linear-gradient(to bottom, #5c1c08 50%, #3d1104 50%);
+  border-color: #ff8a3a;
+  text-shadow: 0 0 4px #fff, 0 0 12px #ffc070, 0 0 26px #ff6a10, 0 0 44px #e8401c;
+  animation: cd-flicker 120ms steps(2) infinite, cd-jitter 90ms steps(3) infinite;
+}
+.cd-hot .cd-row > div > span,
+.cd-hot .cd-row span.text-ignite {
+  color: #ffb070;
+  text-shadow: 0 0 10px #ff6a10;
 }
 @keyframes cd-flicker {
   0% {
-    box-shadow: 0 0 18px rgb(232 96 28 / 0.55), inset 0 0 14px rgb(232 96 28 / 0.35);
+    box-shadow: 0 0 22px rgb(255 110 30 / 0.7), inset 0 0 16px rgb(255 120 40 / 0.5);
   }
   100% {
-    box-shadow: 0 0 30px rgb(255 120 40 / 0.85), inset 0 0 20px rgb(255 120 40 / 0.5);
+    box-shadow: 0 0 40px rgb(255 150 60 / 1), inset 0 0 26px rgb(255 160 70 / 0.75);
   }
 }
-.cd-burst .flip-tile {
-  animation: cd-pop 700ms cubic-bezier(0.2, 1.6, 0.4, 1);
+@keyframes cd-jitter {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-1.5px, 1px); }
+  66% { transform: translate(1.5px, -1px); }
 }
-@keyframes cd-pop {
+.cd-burst .flip-tile {
+  animation: cd-slam 800ms cubic-bezier(0.2, 1.5, 0.35, 1) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+@keyframes cd-slam {
   0% {
-    transform: scale(1.14);
-    color: #fff3e6;
-    box-shadow: 0 0 50px rgb(255 140 60 / 1);
+    transform: scale(1.5) translateY(-8px);
+    color: #fff;
+    border-color: #ffd08a;
+    background: linear-gradient(to bottom, #ff9a3a 50%, #e8601c 50%);
+    text-shadow: 0 0 6px #fff, 0 0 20px #fff2c0, 0 0 40px #ff8a20;
+    box-shadow: 0 0 70px 12px rgb(255 140 40 / 0.95);
+  }
+  30% {
+    transform: scale(0.92);
+    color: #fff6e0;
+    background: linear-gradient(to bottom, #5c1c08 50%, #3d1104 50%);
+    text-shadow: 0 0 4px #fff, 0 0 14px #ffc070, 0 0 30px #ff6a10;
+    box-shadow: 0 0 40px 4px rgb(255 110 30 / 0.8);
+  }
+  55% {
+    transform: scale(1.05);
   }
   100% {
     transform: scale(1);
   }
 }
+.cd-burst .cd-row {
+  animation: cd-shake 420ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+@keyframes cd-shake {
+  0% { transform: translate(0, 0); }
+  15% { transform: translate(-6px, 3px); }
+  30% { transform: translate(5px, -4px); }
+  50% { transform: translate(-3px, 2px); }
+  70% { transform: translate(2px, -1px); }
+  100% { transform: translate(0, 0); }
+}
+.cd-flash {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 640px;
+  height: 260px;
+  margin: -130px 0 0 -320px;
+  pointer-events: none;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgb(255 245 220 / 0.95), rgb(255 150 50 / 0.6) 45%, rgb(232 60 28 / 0) 100%);
+  mix-blend-mode: screen;
+  animation: cd-flash 650ms ease-out forwards;
+}
+@keyframes cd-flash {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
 .cd-ring {
   position: absolute;
   left: 50%;
-  top: 45%;
-  width: 120px;
-  height: 120px;
-  margin: -60px 0 0 -60px;
+  top: 42%;
+  width: 140px;
+  height: 140px;
+  margin: -70px 0 0 -70px;
   border-radius: 9999px;
   pointer-events: none;
-  border: 3px solid rgb(255 130 50 / 0.9);
-  box-shadow: 0 0 40px rgb(232 96 28 / 0.8), inset 0 0 30px rgb(232 96 28 / 0.6);
+  border: 4px solid rgb(255 170 80 / 0.95);
+  box-shadow: 0 0 50px rgb(255 110 30 / 0.9), inset 0 0 36px rgb(255 110 30 / 0.7);
   animation: cd-ring 900ms cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+.cd-ring-2 {
+  border-width: 2px;
+  animation-delay: 140ms;
+  animation-duration: 1100ms;
+  opacity: 0;
 }
 @keyframes cd-ring {
   from {
@@ -397,7 +476,7 @@ html[data-intro="playing"] .enter {
     opacity: 1;
   }
   to {
-    transform: scale(7);
+    transform: scale(8);
     opacity: 0;
   }
 }

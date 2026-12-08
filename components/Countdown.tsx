@@ -27,7 +27,9 @@
  */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+
+import FireBurst from "@/components/FireBurst";
 
 type CountdownProps = {
   targetDate: string;
@@ -61,9 +63,9 @@ function fromMs(msLeft: number): TimeLeft {
 }
 
 /** One digit on a "flip clock" card: lighter top half, darker bottom half, hinge line in the middle. */
-function FlipTile({ digit }: { digit: string }) {
+function FlipTile({ digit, index }: { digit: string; index: number }) {
   return (
-    <span className="flip-tile relative flex h-[calc(var(--tile)*1.4)] w-(--tile) items-center justify-center overflow-hidden rounded-md border border-white/10 bg-linear-to-b from-[#2a2a2a] from-50% to-[#1a1a1a] to-50% text-[calc(var(--tile)*0.78)] leading-none font-bold tabular-nums text-neutral-100 shadow-[0_6px_16px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)] sm:h-24 sm:w-16 sm:rounded-lg sm:text-6xl lg:h-28 lg:w-[72px] lg:text-7xl">
+    <span style={{ "--i": index } as CSSProperties} className="flip-tile relative flex h-[calc(var(--tile)*1.4)] w-(--tile) items-center justify-center overflow-hidden rounded-md border border-white/10 bg-linear-to-b from-[#2a2a2a] from-50% to-[#1a1a1a] to-50% text-[calc(var(--tile)*0.78)] leading-none font-bold tabular-nums text-neutral-100 shadow-[0_6px_16px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)] sm:h-24 sm:w-16 sm:rounded-lg sm:text-6xl lg:h-28 lg:w-[72px] lg:text-7xl">
       {/* key={digit}: a new digit = a new element, so the flip animation plays again. */}
       <span key={digit} className="flip-digit">{digit}</span>
       {/* hinge */}
@@ -109,7 +111,7 @@ export default function Countdown({ targetDate }: CountdownProps) {
         } else {
           setSpin(null);
           setHeat("burst");
-          cool = setTimeout(() => setHeat(null), 1000);
+          cool = setTimeout(() => setHeat(null), 1500);
         }
       };
       frame = requestAnimationFrame(tick);
@@ -145,12 +147,18 @@ export default function Countdown({ targetDate }: CountdownProps) {
     : "Countdown loading";
 
   return (
-    <section aria-label="Countdown to the event" className={`relative py-6 sm:py-8 ${heat === "hot" ? "cd-hot" : ""} ${heat === "burst" ? "cd-burst" : ""}`}>
-      {heat === "burst" && <span aria-hidden="true" className="cd-ring" />}
+    <section aria-label="Countdown to the event" className={`relative overflow-x-clip py-6 sm:py-8 ${heat === "hot" ? "cd-hot" : ""} ${heat === "burst" ? "cd-burst" : ""}`}>
+      {heat === "burst" && (
+        <>
+          <span aria-hidden="true" className="cd-flash" />
+          <span aria-hidden="true" className="cd-ring" />
+          <span aria-hidden="true" className="cd-ring cd-ring-2" />
+        </>
+      )}
       <p className="sr-only">{spoken}</p>
       {/* One row on every screen: DD : HH : MM : SS */}
       {/* --tile = digit card width: shrinks with the phone screen so the 4 units always fit on one line. */}
-      <div aria-hidden="true" className="mx-auto flex w-fit items-start justify-center gap-1 [--tile:min(2.5rem,calc((100vw-6rem)/8))] sm:gap-4 lg:gap-6">
+      <div aria-hidden="true" className="cd-row relative mx-auto flex w-fit items-start justify-center gap-1 [--tile:min(2.5rem,calc((100vw-6rem)/8))] sm:gap-4 lg:gap-6">
         {units.map(({ label, value }, i) => {
           const text = value === undefined ? "--" : String(value).padStart(2, "0");
           return (
@@ -161,7 +169,7 @@ export default function Countdown({ targetDate }: CountdownProps) {
               <div className="flex flex-col items-center gap-2 sm:gap-3">
                 <div className="flex gap-0.5 sm:gap-1">
                   {text.split("").map((digit, d) => (
-                    <FlipTile key={d} digit={digit} />
+                    <FlipTile key={d} digit={digit} index={i * 2 + d} />
                   ))}
                 </div>
                 <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-ignite sm:text-xs">
@@ -171,6 +179,7 @@ export default function Countdown({ targetDate }: CountdownProps) {
             </div>
           );
         })}
+        {heat && <FireBurst mode={heat} />}
       </div>
     </section>
   );
