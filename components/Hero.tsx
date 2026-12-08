@@ -52,7 +52,7 @@ export default function Hero({
   children,
 }: HeroProps) {
   return (
-    <section className="relative px-5 pt-14 pb-16 sm:pt-20">
+    <section className="relative px-5 pt-16 pb-20 sm:pt-24 sm:pb-28">
       <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
         <Image
           src="/ignite-logo.svg"
@@ -63,15 +63,15 @@ export default function Hero({
           className="h-auto w-56 drop-shadow-[0_6px_30px_rgba(232,96,28,0.35)] sm:w-72"
         />
 
-        <h1 className="display mt-6 text-5xl text-white sm:text-7xl">
+        <h1 className="display mt-14 text-5xl text-white sm:mt-16 sm:text-7xl">
           <Tagline text={tagline} />
         </h1>
 
-        <p className="mt-5 text-xs font-bold uppercase tracking-wide text-white sm:text-sm">{subtitle}</p>
+        <p className="mt-6 text-xs font-bold uppercase tracking-wide text-white sm:text-sm">{subtitle}</p>
 
-        {children && <div className="mt-6 w-full">{children}</div>}
+        {children && <div className="mt-12 w-full sm:mt-14">{children}</div>}
 
-        <div className="mt-6 flex w-full flex-col items-center justify-center gap-4 sm:w-auto sm:flex-row sm:gap-10">
+        <div className="mt-10 flex w-full max-w-sm flex-col items-center justify-center gap-3 sm:mt-12 sm:w-auto sm:max-w-none sm:flex-row sm:gap-5">
           <Link
             href={ctaHref}
             className="w-full rounded-full border border-[#6b1a10] bg-[#3a0f0a] px-10 py-3.5 text-sm font-bold uppercase tracking-wide text-[#ff4a1c] shadow-[0_0_30px_rgba(232,60,28,0.15)] transition hover:bg-[#4d140c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:w-auto"
@@ -80,7 +80,7 @@ export default function Hero({
           </Link>
           <Link
             href={secondaryHref}
-            className="w-full rounded-full border border-white/10 bg-[#262626] px-10 py-3.5 text-sm font-bold uppercase tracking-wide text-neutral-400 transition hover:bg-[#303030] hover:text-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:w-auto"
+            className="w-full rounded-full border border-white/20 px-10 py-3.5 text-center text-sm font-bold uppercase tracking-wide text-white transition-colors duration-150 hover:border-white/45 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:w-auto"
           >
             {secondaryLabel}
           </Link>

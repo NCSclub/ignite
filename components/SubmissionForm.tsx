@@ -146,7 +146,7 @@ export default function SubmissionForm() {
         <button
           type="submit"
           disabled={loading}
-          className="rounded-full border border-orange-800 bg-[#2a1008] px-12 py-4 text-lg font-bold uppercase text-red-500 hover:bg-[#3a160b] disabled:opacity-50"
+          className="min-h-14 w-full rounded-full border border-ignite bg-ignite/10 px-10 text-sm font-bold uppercase tracking-wider text-ignite transition-colors duration-150 hover:bg-ignite hover:text-[#0b0b0b] active:bg-[#cf5415] active:text-[#0b0b0b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:text-base disabled:cursor-wait disabled:opacity-60 sm:w-auto sm:min-w-60"
         >
           {loading ? "Sending..." : "Submit project"}
         </button>

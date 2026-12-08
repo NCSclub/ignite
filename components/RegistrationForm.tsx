@@ -368,7 +368,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-full border border-[#6b1a10] bg-[#3a0f0a] px-12 py-4 text-base font-bold uppercase tracking-wide text-[#ff4a1c] shadow-[0_0_30px_rgba(232,60,28,0.15)] transition hover:bg-[#4d140c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite disabled:cursor-wait disabled:opacity-50 sm:w-auto sm:min-w-60 sm:text-lg"
+          className="min-h-14 w-full rounded-full border border-ignite bg-ignite/10 px-10 text-sm font-bold uppercase tracking-wider text-ignite transition-colors duration-150 hover:bg-ignite hover:text-[#0b0b0b] active:bg-[#cf5415] active:text-[#0b0b0b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:text-base disabled:cursor-wait disabled:opacity-60 sm:w-auto sm:min-w-60"
         >
           {loading ? "Sending..." : "Register"}
         </button>

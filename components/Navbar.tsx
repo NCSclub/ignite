@@ -141,7 +141,7 @@ export default function Navbar({ clubName, links }: NavbarProps) {
             <Link
               href={REGISTER_HREF}
               onClick={close}
-              className="block w-full rounded-full border border-[#6b1a10] bg-[#3a0f0a] px-10 py-4 text-center text-base font-bold uppercase tracking-wide text-[#ff4a1c] shadow-[0_0_30px_rgba(232,60,28,0.2)] transition hover:bg-[#4d140c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite"
+              className="flex min-h-14 w-full items-center justify-center rounded-full border border-ignite bg-ignite/10 px-10 text-sm font-bold uppercase tracking-wider text-ignite transition-colors duration-150 hover:bg-ignite hover:text-[#0b0b0b] active:bg-[#cf5415] active:text-[#0b0b0b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:text-base"
             >
               Register Now
             </Link>

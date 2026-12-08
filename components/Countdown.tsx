@@ -57,11 +57,15 @@ function calculateTimeLeft(targetDate: string): TimeLeft {
   };
 }
 
+/** One digit on a "flip clock" card: lighter top half, darker bottom half, hinge line in the middle. */
 function FlipTile({ digit }: { digit: string }) {
   return (
-    <span className="relative flex h-20 w-12 items-center justify-center rounded-lg border border-white/10 bg-linear-to-b from-neutral-800 to-neutral-900 text-5xl font-bold text-neutral-200 shadow-inner sm:h-28 sm:w-16 sm:text-7xl">
+    <span className="relative flex h-[calc(var(--tile)*1.4)] w-(--tile) items-center justify-center overflow-hidden rounded-md border border-white/10 bg-linear-to-b from-[#2a2a2a] from-50% to-[#1a1a1a] to-50% text-[calc(var(--tile)*0.78)] leading-none font-bold tabular-nums text-neutral-100 shadow-[0_6px_16px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)] sm:h-24 sm:w-16 sm:rounded-lg sm:text-6xl lg:h-28 lg:w-[72px] lg:text-7xl">
       {digit}
-      <span className="absolute inset-x-0 top-1/2 h-px bg-neutral-400/60" />
+      {/* hinge */}
+      <span aria-hidden="true" className="absolute inset-x-0 top-1/2 h-px -translate-y-px bg-black/70" />
+      <span aria-hidden="true" className="absolute top-1/2 -left-px h-1.5 w-1 -translate-y-1/2 rounded-r-sm bg-black/80 sm:h-2.5 sm:w-1.5" />
+      <span aria-hidden="true" className="absolute top-1/2 -right-px h-1.5 w-1 -translate-y-1/2 rounded-l-sm bg-black/80 sm:h-2.5 sm:w-1.5" />
     </span>
   );
 }
@@ -88,28 +92,39 @@ export default function Countdown({ targetDate }: CountdownProps) {
   if (timeLeft?.finished) {
     return (
       <section className="p-8 text-center">
-        <p className="text-3xl font-bold uppercase text-orange-500">
-          The event has started!
-        </p>
+        <p className="display text-4xl text-ignite">The event has started!</p>
       </section>
     );
   }
 
+  // Read out once for screen readers (the ticking tiles are hidden from them).
+  const spoken = timeLeft
+    ? `${timeLeft.days} days, ${timeLeft.hours} hours and ${timeLeft.minutes} minutes left`
+    : "Countdown loading";
+
   return (
-    <section className="p-8">
-      <div className="mx-auto grid max-w-3xl grid-cols-2 justify-items-center gap-x-6 gap-y-8 sm:grid-cols-4">
-        {units.map(({ label, value }) => {
+    <section aria-label="Countdown to the event" className="py-6 sm:py-8">
+      <p className="sr-only">{spoken}</p>
+      {/* One row on every screen: DD : HH : MM : SS */}
+      {/* --tile = digit card width: shrinks with the phone screen so the 4 units always fit on one line. */}
+      <div aria-hidden="true" className="mx-auto flex w-fit items-start justify-center gap-1 [--tile:min(2.5rem,calc((100vw-6rem)/8))] sm:gap-4 lg:gap-6">
+        {units.map(({ label, value }, i) => {
           const text = value === undefined ? "--" : String(value).padStart(2, "0");
           return (
-            <div key={label} className="flex flex-col items-center gap-2">
-              <div className="flex gap-1">
-                {text.split("").map((digit, i) => (
-                  <FlipTile key={i} digit={digit} />
-                ))}
+            <div key={label} className="flex items-start gap-1 sm:gap-4 lg:gap-6">
+              {i > 0 && (
+                <span className="flex h-[calc(var(--tile)*1.4)] w-1.5 items-center justify-center text-lg font-bold text-ignite/70 sm:h-24 sm:w-auto sm:text-4xl lg:h-28">:</span>
+              )}
+              <div className="flex flex-col items-center gap-2 sm:gap-3">
+                <div className="flex gap-0.5 sm:gap-1">
+                  {text.split("").map((digit, d) => (
+                    <FlipTile key={d} digit={digit} />
+                  ))}
+                </div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-ignite sm:text-xs">
+                  {label}
+                </span>
               </div>
-              <span className="text-xs font-bold uppercase tracking-widest text-orange-500">
-                {label}
-              </span>
             </div>
           );
         })}
