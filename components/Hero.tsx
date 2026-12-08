@@ -60,18 +60,19 @@ export default function Hero({
           width={148}
           height={73}
           priority
-          className="h-auto w-56 drop-shadow-[0_6px_30px_rgba(232,96,28,0.35)] sm:w-72"
+          style={{ animationDelay: "0ms" }}
+          className="enter h-auto w-56 drop-shadow-[0_6px_30px_rgba(232,96,28,0.35)] sm:w-72"
         />
 
-        <h1 className="display mt-14 text-5xl text-white sm:mt-16 sm:text-7xl">
+        <h1 style={{ animationDelay: "120ms" }} className="enter display mt-14 text-5xl text-white sm:mt-16 sm:text-7xl">
           <Tagline text={tagline} />
         </h1>
 
-        <p className="mt-6 text-xs font-bold uppercase tracking-wide text-white sm:text-sm">{subtitle}</p>
+        <p style={{ animationDelay: "220ms" }} className="enter mt-6 text-xs font-bold uppercase tracking-wide text-white sm:text-sm">{subtitle}</p>
 
-        {children && <div className="mt-12 w-full sm:mt-14">{children}</div>}
+        {children && <div style={{ animationDelay: "320ms" }} className="enter mt-12 w-full sm:mt-14">{children}</div>}
 
-        <div className="mt-10 flex w-full max-w-sm flex-col items-center justify-center gap-3 sm:mt-12 sm:w-auto sm:max-w-none sm:flex-row sm:gap-5">
+        <div style={{ animationDelay: "420ms" }} className="enter mt-10 flex w-full max-w-sm flex-col items-center justify-center gap-3 sm:mt-12 sm:w-auto sm:max-w-none sm:flex-row sm:gap-5">
           <Link
             href={ctaHref}
             className="w-full rounded-full border border-[#6b1a10] bg-[#3a0f0a] px-10 py-3.5 text-sm font-bold uppercase tracking-wide text-[#ff4a1c] shadow-[0_0_30px_rgba(232,60,28,0.15)] transition hover:bg-[#4d140c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:w-auto"

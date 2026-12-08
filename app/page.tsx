@@ -27,6 +27,7 @@ import About from "@/components/About";
 import MeetIgnite from "@/components/MeetIgnite";
 import Schedule from "@/components/Schedule";
 import Sponsoring from "@/components/Sponsoring";
+import Reveal from "@/components/Reveal";
 import { EVENT } from "@/lib/event";
 
 export type HomePageProps = PageProps<"/">;
@@ -44,10 +45,10 @@ export default function HomePage() {
       >
         <Countdown targetDate={EVENT.startDate} />
       </Hero>
-      <About intro={EVENT.about.intro} pillars={EVENT.about.pillars} />
-      <MeetIgnite stats={EVENT.stats} />
-      <Schedule days={EVENT.days} />
-      <Sponsoring email={EVENT.contact.email} />
+      <Reveal><About intro={EVENT.about.intro} pillars={EVENT.about.pillars} /></Reveal>
+      <Reveal><MeetIgnite stats={EVENT.stats} /></Reveal>
+      <Reveal><Schedule days={EVENT.days} /></Reveal>
+      <Reveal><Sponsoring email={EVENT.contact.email} /></Reveal>
     </>
   );
 }
