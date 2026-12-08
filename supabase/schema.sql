@@ -67,7 +67,8 @@ begin
   -- Two people joining the same team at the same second wait for each other (no 5th sneaks in).
   perform pg_advisory_xact_lock(hashtext(lower(btrim(new.team_name))));
   if (select count(*) from public.registrations
-      where lower(btrim(team_name)) = lower(btrim(new.team_name))) >= 4 then
+      where lower(btrim(team_name)) = lower(btrim(new.team_name))
+        and id is distinct from new.id) >= 4 then
     raise exception 'team_full' using errcode = 'P0001';
   end if;
   return new;
@@ -76,7 +77,7 @@ $$;
 
 drop trigger if exists registrations_team_max_4 on public.registrations;
 create trigger registrations_team_max_4
-  before insert on public.registrations
+  before insert or update of team_name on public.registrations
   for each row execute function public.check_team_size();
 
 -- One registration per email, whatever the capitals (Ali@X.com = ali@x.com).
@@ -147,6 +148,28 @@ create policy "Organizers can read registrations"
   to authenticated
   using (public.is_admin());
 
+-- ADMIN TOOLS (dashboard): check-in on the day, private notes, fix a typo, remove a duplicate.
+-- Only organizers can change or delete; the team limit above also applies when they move someone.
+alter table public.registrations add column if not exists checked_in_at timestamptz;
+alter table public.registrations add column if not exists notes text;
+alter table public.registrations drop constraint if exists registrations_notes_check;
+alter table public.registrations add constraint registrations_notes_check check (notes is null or char_length(notes) <= 1000);
+
+grant update, delete on public.registrations to authenticated;
+drop policy if exists "Organizers can edit registrations" on public.registrations;
+create policy "Organizers can edit registrations"
+  on public.registrations
+  for update
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+drop policy if exists "Organizers can delete registrations" on public.registrations;
+create policy "Organizers can delete registrations"
+  on public.registrations
+  for delete
+  to authenticated
+  using (public.is_admin());
+
 
 -- =====================================================================================
 -- PROJECT SUBMISSIONS (the /submit page): one per team, sent by a REGISTERED team lead.
@@ -207,5 +230,14 @@ drop policy if exists "Organizers can read submissions" on public.submissions;
 create policy "Organizers can read submissions"
   on public.submissions
   for select
+  to authenticated
+  using (public.is_admin());
+
+-- Organizers can delete a project (e.g. a test or a duplicate) from the dashboard.
+grant delete on public.submissions to authenticated;
+drop policy if exists "Organizers can delete submissions" on public.submissions;
+create policy "Organizers can delete submissions"
+  on public.submissions
+  for delete
   to authenticated
   using (public.is_admin());

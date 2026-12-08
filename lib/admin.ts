@@ -3,11 +3,13 @@
  * OWNER: Fadi · BRANCH: fadi
  * PURPOSE: Everything the organizer dashboard (/dashboard) needs from Supabase:
  *          log in with an email link (no password), check "is this person an organizer?",
- *          and load the registrations and project submissions.
+ *          load registrations + projects, check people in, edit / delete / add people,
+ *          group people into teams, and export to Excel (CSV).
  *
  * SECURITY: the website key can't read anything. Reading only works when the logged-in
  *           email is in the "admins" table (rules in supabase/schema.sql).
  */
+import { friendlyRegistrationError } from "@/lib/registration";
 import { supabase } from "@/lib/supabase";
 
 export type RegistrationRow = {
@@ -23,7 +25,29 @@ export type RegistrationRow = {
   discord: string | null;
   team_name?: string | null;
   team_members?: string | null;
+  /** When the person was checked in at the event (null = not yet). */
+  checked_in_at?: string | null;
+  /** Private organizer notes. */
+  notes?: string | null;
 };
+
+/** The fields an organizer can change on a person. */
+export type RegistrationEdit = Pick<
+  RegistrationRow,
+  "full_name" | "email" | "phone" | "university" | "student_id" | "major" | "year_of_study" | "discord" | "team_name" | "team_members" | "notes"
+>;
+
+/** People who wrote the same team name (any capitals / spaces) = one team. */
+export type Team = {
+  key: string;
+  name: string;
+  people: RegistrationRow[];
+  /** Teammates' names people typed on their form (may include people who haven't registered yet). */
+  namedMembers: string[];
+  project: SubmissionRow | null;
+};
+
+export const TEAM_MAX = 4;
 
 export type SubmissionRow = {
   id: string;
@@ -86,11 +110,76 @@ export async function loadSubmissions(): Promise<SubmissionRow[]> {
   return data as SubmissionRow[];
 }
 
+/** Result of a change: null = it worked, otherwise a sentence to show. */
+type Problem = string | null;
+
+export async function updateRegistration(id: string, edit: Partial<RegistrationEdit>): Promise<Problem> {
+  if (!supabase) return "Not connected to the database.";
+  const { error } = await supabase.from("registrations").update(edit).eq("id", id);
+  return error ? friendlyRegistrationError(error) : null;
+}
+
+export async function setCheckedIn(id: string, checkedIn: boolean): Promise<Problem> {
+  if (!supabase) return "Not connected to the database.";
+  const { error } = await supabase
+    .from("registrations")
+    .update({ checked_in_at: checkedIn ? new Date().toISOString() : null })
+    .eq("id", id);
+  return error ? "Could not save the check-in. Try again." : null;
+}
+
+export async function deleteRegistration(id: string): Promise<Problem> {
+  if (!supabase) return "Not connected to the database.";
+  const { error } = await supabase.from("registrations").delete().eq("id", id);
+  return error ? "Could not delete. Try again." : null;
+}
+
+/** Adds someone by hand (e.g. registered on paper at the door). Same rules as the public form. */
+export async function addRegistration(edit: RegistrationEdit): Promise<Problem> {
+  if (!supabase) return "Not connected to the database.";
+  const { error } = await supabase.from("registrations").insert({ ...edit, email: edit.email.trim().toLowerCase() });
+  return error ? friendlyRegistrationError(error) : null;
+}
+
+export async function deleteSubmission(id: string): Promise<Problem> {
+  if (!supabase) return "Not connected to the database.";
+  const { error } = await supabase.from("submissions").delete().eq("id", id);
+  return error ? "Could not delete. Try again." : null;
+}
+
+const teamKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, " ");
+
+/** Groups registrations into teams (biggest first) and finds each team's project. */
+export function groupTeams(registrations: RegistrationRow[], submissions: SubmissionRow[]): Team[] {
+  const teams = new Map<string, Team>();
+  for (const r of registrations) {
+    if (!r.team_name?.trim()) continue;
+    const key = teamKey(r.team_name);
+    const team = teams.get(key) ?? { key, name: r.team_name.trim(), people: [], namedMembers: [], project: null };
+    team.people.push(r);
+    for (const n of (r.team_members ?? "").split(",")) {
+      const name = n.trim();
+      if (name && !team.namedMembers.some((m) => m.toLowerCase() === name.toLowerCase())) team.namedMembers.push(name);
+    }
+    teams.set(key, team);
+  }
+  for (const s of submissions) {
+    const team = teams.get(teamKey(s.team_name));
+    if (team) team.project = s;
+  }
+  return [...teams.values()].sort((a, b) => b.people.length - a.people.length || a.name.localeCompare(b.name));
+}
+
 /** Turns rows into a CSV file (opens in Excel / Google Sheets) and downloads it. */
 export function downloadCsv(filename: string, rows: Record<string, unknown>[]) {
   if (rows.length === 0) return;
   const headers = Object.keys(rows[0]);
-  const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  // A cell starting with = + - @ would run as a formula in Excel: a leading ' keeps it plain text.
+  const cell = (v: unknown) => {
+    let text = String(v ?? "");
+    if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+    return `"${text.replace(/"/g, '""')}"`;
+  };
   const csv = [headers.join(","), ...rows.map((r) => headers.map((h) => cell(r[h])).join(","))].join("\r\n");
   // "﻿" makes Excel read accents and Arabic letters correctly.
   const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });

@@ -9,7 +9,8 @@
  *
  * WHAT IT SHOULD DISPLAY
  * - Inputs: Full name, Email, Student ID, Major, Year of study (a <select>: 1st..5th, Master, PhD).
- * - Team: "Do you have a team?" Yes / No. Yes shows the team name + 3 teammates' names
+ * - Team: "Do you have a team?" Yes / No. Yes shows the team name + 4 member boxes: Member 1 is
+ *   the person themself (read-only), Member 2 is required, Members 3 and 4 are optional (max 4 people)
  *   (the team name must be written the same way by every member). No shows nothing more.
  * - A "Register" button that shows "Sending..." and is disabled while waiting.
  * - A green success message after it worked, or a red error message if it failed.
@@ -337,14 +338,24 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
               />
             </div>
 
-            <div className="mt-5 grid gap-5 sm:mt-6 sm:grid-cols-3 sm:gap-6">
+            {/* 4 people max: you (Member 1, your own name from above) + up to 3 teammates. */}
+            <p className="mt-6 text-sm text-neutral-400">A team is 2 to 4 people, you included.</p>
+            <div className="mt-4 grid gap-5 sm:grid-cols-2 sm:gap-6">
+              <div>
+                <label htmlFor="member0" className={labelClass}>Member 1 (you) :</label>
+                <input
+                  id="member0" type="text" readOnly tabIndex={-1}
+                  placeholder="Your full name (filled from above)"
+                  value={form.fullName} className={`${inputClass} cursor-default opacity-70`}
+                />
+              </div>
               {members.map((member, i) => (
                 <div key={i}>
                   <label htmlFor={`member${i + 1}`} className={labelClass}>
-                    Member {i + 1} :
+                    Member {i + 2} :{i > 0 && <span className="ml-1 normal-case text-neutral-500">(optional)</span>}
                   </label>
                   <input
-                    id={`member${i + 1}`} type="text" required minLength={2} maxLength={100}
+                    id={`member${i + 1}`} type="text" required={i === 0} minLength={2} maxLength={100}
                     autoComplete="off" placeholder="Full name"
                     value={member} onChange={(e) => handleMember(i, e.target.value)} className={inputClass}
                   />
