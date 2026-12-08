@@ -3,7 +3,9 @@
  * OWNER: Fadi
  * PURPOSE: The "Meet Ignite" cards of the design (participants, mentors, days).
  *          The numbers and text come from lib/event.ts (EVENT.stats).
+ *          The numbers count up from 0 when the cards scroll into view (components/CountUp.tsx).
  */
+import CountUp from "@/components/CountUp";
 import Highlight from "@/components/Highlight";
 import type { EventStat } from "@/types/event";
 
@@ -31,7 +33,9 @@ export default function MeetIgnite({ stats }: MeetIgniteProps) {
                 </span>
                 <span className="text-lg font-black uppercase text-white">{stat.label}</span>
               </div>
-              <p className="display mt-5 text-5xl text-ignite">{stat.value}</p>
+              <p className="display mt-5 text-5xl text-ignite">
+                <CountUp value={stat.value} />
+              </p>
               <p className="mt-3 text-xs font-bold uppercase leading-snug text-white">
                 <Highlight text={stat.text} />
               </p>
