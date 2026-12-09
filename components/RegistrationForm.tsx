@@ -132,7 +132,10 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
   }
 
   function handleMember(index: number, value: string) {
-    setMembers(members.map((m, i) => (i === index ? value : m)));
+    // No commas: names are sent as "A, B, C" and the database counts teammates by commas,
+    // so "Doe, John" would count as 2 people and could wrongly hit the 4-person limit.
+    const name = value.replace(/,/g, "");
+    setMembers(members.map((m, i) => (i === index ? name : m)));
   }
 
   async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
