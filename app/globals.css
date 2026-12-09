@@ -23,14 +23,23 @@
 body {
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
-  /* Dust texture, darkened by a near-black layer on top of it. */
   background-color: var(--background);
+}
+
+/* Dust texture, darkened by a near-black layer on top of it.
+   It sits on a fixed layer the size of the screen (not "background-attachment: fixed"):
+   phones ignore "fixed" and would stretch the image over the whole page height, making it blurry. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image:
     linear-gradient(rgb(11 11 11 / 0.55), rgb(11 11 11 / 0.55)),
     url("/bg-texture.webp");
   background-size: cover;
   background-position: center top;
-  background-attachment: fixed;
 }
 
 /* Big section titles ("ABOUT IGNITE", "MEET IGNITE"...): heavy, narrow, uppercase, like the design. */
