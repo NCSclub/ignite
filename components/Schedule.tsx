@@ -36,8 +36,10 @@ export default function Schedule({ days }: ScheduleProps) {
   const day = days[active];
 
   return (
-    <section id="schedule" className="scroll-mt-24 px-5 py-20 sm:py-24">
-      <div className="mx-auto max-w-4xl">
+    <section id="schedule" className="relative scroll-mt-24 px-5 py-20 sm:py-24">
+      {/* The design's gradient, mirrored: orange on the left → red on the right (".glow-schedule" in app/globals.css). */}
+      <div aria-hidden="true" className="sec-glow glow-schedule" />
+      <div className="relative mx-auto max-w-4xl">
         <h2 className="display text-center text-4xl text-white sm:text-5xl">
           Event <span className="text-[#f5a83c]">Schedule</span>
         </h2>

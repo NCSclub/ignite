@@ -19,6 +19,8 @@ type MeetIgniteProps = {
 export default function MeetIgnite({ intro, stats }: MeetIgniteProps) {
   return (
     <section className="relative overflow-x-clip px-5 pt-16 pb-20 sm:pt-20">
+      {/* The design's gradient: red on the left → orange on the right (".glow-numbers" in app/globals.css). */}
+      <div aria-hidden="true" className="sec-glow glow-numbers" />
       <div className="relative mx-auto max-w-4xl">
         <h2 className="display text-center text-4xl text-white sm:text-5xl">
           <span className="text-[#f5a83c]">Ignite</span> by the numbers

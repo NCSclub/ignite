@@ -54,8 +54,9 @@ export default function Hero({
 }: HeroProps) {
   return (
     <section className="relative overflow-x-clip px-5 pt-10 pb-20 sm:pt-12 sm:pb-28">
-      {/* Little flames rising slowly. (The glow behind the hero is painted by app/page.tsx,
-          as one layer shared with the About section, so there is no line between them.) */}
+      {/* The design's hero gradient: gold on the left → red on the right (".glow-hero" in app/globals.css). */}
+      <div aria-hidden="true" className="sec-glow glow-hero -top-40" />
+      {/* Little flames rising slowly. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-40 bottom-0 [mask-image:linear-gradient(to_bottom,black_80%,transparent)]">
         <Embers className="absolute inset-0 h-full w-full" />
       </div>

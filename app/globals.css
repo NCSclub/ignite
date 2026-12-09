@@ -26,7 +26,7 @@ body {
   background-color: var(--background);
 }
 
-/* Site background: black with the hero's gold → red glow (gradients only, no texture).
+/* Site background: plain black (each section adds its own gradient from the design, see .sec-glow).
    It sits on a fixed layer the size of the screen, so it stays put while the page scrolls
    (not "background-attachment: fixed", which phones ignore). A faint grain on top (::after)
    keeps the dark gradient smooth, with no visible colour steps. */
@@ -40,7 +40,6 @@ body::after {
 }
 body::before {
   background-color: #000;
-  background-image: var(--glow-hero);
 }
 body::after {
   opacity: 0.07;
@@ -531,55 +530,74 @@ div:focus-within > .form-label {
   color: #f5a83c;
 }
 
-/* The hero glow: black with a gold light on the left and a red one on the right (the design's background).
-   Drawn with CSS gradients, not a picture, so it stays perfectly smooth on any screen, even a tall phone. */
+/* A very faint grain (used by body::after) so the dark gradients have no visible colour steps ("banding"). */
 :root {
-  --glow-hero:
-    radial-gradient(ellipse 46% 58% at 0% 46%, rgb(104 78 42 / 0.95), rgb(78 56 30 / 0.55) 40%, transparent 72%),
-    radial-gradient(ellipse 40% 62% at 100% 42%, rgb(158 36 18 / 0.95), rgb(110 26 14 / 0.55) 40%, transparent 72%),
-    radial-gradient(ellipse 70% 34% at 45% 55%, rgb(60 38 20 / 0.55), transparent 75%);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-/* On a tall phone screen: gold high on the left, red lower on the right, both a bit wider. */
-@media (max-width: 640px) {
-  :root {
-    --glow-hero:
-      radial-gradient(ellipse 75% 30% at 0% 30%, rgb(104 78 42 / 0.9), rgb(78 56 30 / 0.5) 40%, transparent 72%),
-      radial-gradient(ellipse 75% 32% at 100% 62%, rgb(158 36 18 / 0.9), rgb(110 26 14 / 0.5) 40%, transparent 72%);
+
+/* ===== Section gradients from the design (one per section, ~50% strength like the Figma) =====
+   Transparent everywhere except the light itself, so neighbouring sections melt into each other
+   with no line. Put <div class="sec-glow glow-xxx" /> as the first child of a section.
+   Phones get their own layout of the same colours (tall screen), alternating sides so they flow. */
+@layer components {
+  .sec-glow {
+    position: absolute;
+    inset: -5rem 0;
+    z-index: -1;
+    pointer-events: none;
+    background-repeat: no-repeat;
   }
 }
-.glow-bg {
-  background-color: #000;
-  background-image: var(--glow-hero);
-}
-/* A very faint grain on top so the dark gradient has no visible colour steps ("banding"). */
-.glow-bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0.07;
-  background-image: var(--grain);
-}
-
-/* Home page: ONE background for the hero + About (app/page.tsx), so there is no line between them.
-   Top half (hero): gold on the left, red on the right. Bottom half (About): red on the left, gold on the right.
-   Use with .glow-bg (black + grain): "glow-bg glow-home". */
-.glow-home {
+/* Hero (Rectangle 385): gold on the left flowing into red on the right. */
+.glow-hero {
   background-image:
-    radial-gradient(ellipse 46% 24% at 0% 27%, rgb(104 78 42 / 0.95), rgb(78 56 30 / 0.55) 40%, transparent 72%),
-    radial-gradient(ellipse 40% 26% at 100% 25%, rgb(158 36 18 / 0.95), rgb(110 26 14 / 0.55) 40%, transparent 72%),
-    radial-gradient(ellipse 70% 14% at 45% 30%, rgb(60 38 20 / 0.55), transparent 75%),
-    radial-gradient(ellipse 42% 20% at 0% 57%, rgb(150 34 18 / 0.95), rgb(105 26 14 / 0.5) 42%, transparent 72%),
-    radial-gradient(ellipse 34% 24% at 96% 74%, rgb(128 100 58 / 0.95), rgb(92 70 40 / 0.5) 42%, transparent 72%),
-    radial-gradient(ellipse 60% 10% at 40% 62%, rgb(70 36 18 / 0.6), transparent 75%);
+    radial-gradient(ellipse 42% 34% at 0% 42%, rgb(245 200 124 / 0.42), rgb(232 150 80 / 0.18) 45%, transparent 72%),
+    radial-gradient(ellipse 55% 16% at 45% 46%, rgb(222 112 52 / 0.22), transparent 75%),
+    radial-gradient(ellipse 42% 46% at 100% 44%, rgb(211 40 23 / 0.55), rgb(180 32 18 / 0.25) 45%, transparent 72%);
 }
-@media (max-width: 640px) {
-  .glow-home {
+/* About (Rectangle 386): red top left flowing into gold bottom right. */
+.glow-about {
+  background-image:
+    radial-gradient(ellipse 40% 26% at 0% 30%, rgb(213 61 29 / 0.55), rgb(180 45 22 / 0.25) 45%, transparent 72%),
+    radial-gradient(ellipse 55% 12% at 48% 50%, rgb(221 116 49 / 0.25), transparent 75%),
+    radial-gradient(ellipse 38% 28% at 100% 68%, rgb(243 193 116 / 0.45), rgb(220 150 80 / 0.2) 45%, transparent 72%);
+}
+/* Ignite by the numbers (Rectangle 387): red on the left flowing into orange on the right, pinched in the middle. */
+.glow-numbers {
+  background-image:
+    radial-gradient(ellipse 40% 50% at 0% 50%, rgb(211 40 24 / 0.5), rgb(180 32 18 / 0.22) 45%, transparent 72%),
+    radial-gradient(ellipse 45% 14% at 50% 48%, rgb(219 73 33 / 0.22), transparent 75%),
+    radial-gradient(ellipse 40% 50% at 100% 50%, rgb(223 110 48 / 0.5), rgb(200 90 40 / 0.22) 45%, transparent 72%);
+}
+/* Schedule (Rectangle 387, mirrored so it doesn't repeat the section above): orange left → red right. */
+.glow-schedule {
+  background-image:
+    radial-gradient(ellipse 40% 34% at 0% 45%, rgb(223 110 48 / 0.45), rgb(200 90 40 / 0.2) 45%, transparent 72%),
+    radial-gradient(ellipse 45% 10% at 50% 45%, rgb(219 73 33 / 0.2), transparent 75%),
+    radial-gradient(ellipse 40% 34% at 100% 45%, rgb(211 40 24 / 0.5), rgb(180 32 18 / 0.22) 45%, transparent 72%);
+}
+/* Phones: a tall, narrow screen. Same colours per section, placed so each section looks different
+   and they flow: hero gold → red, About red → gold, numbers red → orange, schedule orange → red. */
+@media (max-width: 767px) {
+  .glow-hero {
     background-image:
-      radial-gradient(ellipse 80% 11% at 0% 14%, rgb(104 78 42 / 0.9), rgb(78 56 30 / 0.5) 40%, transparent 72%),
-      radial-gradient(ellipse 80% 12% at 100% 30%, rgb(158 36 18 / 0.9), rgb(110 26 14 / 0.5) 40%, transparent 72%),
-      radial-gradient(ellipse 85% 10% at 0% 50%, rgb(150 34 18 / 0.9), rgb(105 26 14 / 0.45) 42%, transparent 72%),
-      radial-gradient(ellipse 85% 12% at 100% 72%, rgb(128 100 58 / 0.85), rgb(92 70 40 / 0.45) 42%, transparent 72%);
+      radial-gradient(ellipse 85% 22% at 0% 22%, rgb(245 200 124 / 0.38), rgb(232 150 80 / 0.15) 45%, transparent 72%),
+      radial-gradient(ellipse 85% 22% at 100% 68%, rgb(211 40 23 / 0.5), rgb(180 32 18 / 0.22) 45%, transparent 72%);
+  }
+  .glow-about {
+    background-image:
+      radial-gradient(ellipse 80% 14% at 0% 16%, rgb(213 61 29 / 0.5), rgb(180 45 22 / 0.2) 45%, transparent 72%),
+      radial-gradient(ellipse 85% 16% at 100% 74%, rgb(243 193 116 / 0.4), rgb(220 150 80 / 0.16) 45%, transparent 72%);
+  }
+  .glow-numbers {
+    background-image:
+      radial-gradient(ellipse 80% 22% at 0% 30%, rgb(211 40 24 / 0.45), rgb(180 32 18 / 0.18) 45%, transparent 72%),
+      radial-gradient(ellipse 80% 22% at 100% 72%, rgb(223 110 48 / 0.42), rgb(200 90 40 / 0.18) 45%, transparent 72%);
+  }
+  .glow-schedule {
+    background-image:
+      radial-gradient(ellipse 80% 20% at 0% 25%, rgb(223 110 48 / 0.4), rgb(200 90 40 / 0.16) 45%, transparent 72%),
+      radial-gradient(ellipse 80% 20% at 100% 70%, rgb(211 40 24 / 0.45), rgb(180 32 18 / 0.18) 45%, transparent 72%);
   }
 }
 
@@ -879,23 +897,6 @@ div:focus-within > .form-label {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-/* Very slow up-and-down float (the hero's glass ribbons). */
-@media (prefers-reduced-motion: no-preference) {
-  .float {
-    animation: float 7s ease-in-out infinite;
-  }
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-12px);
   }
 }
 

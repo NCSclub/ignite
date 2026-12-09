@@ -34,7 +34,8 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <div className="relative px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-24">
-      {/* Background: the site-wide gold → red glow (body::before in app/globals.css). */}
+      {/* Background: the hero's gold → red gradient, pinned to the screen (".glow-hero" in app/globals.css). */}
+      <div aria-hidden="true" className="sec-glow glow-hero fixed inset-0" />
       <div className="relative mx-auto max-w-4xl">
         <h1 className="display text-center text-[clamp(2.25rem,12.5vw,3rem)] text-white sm:text-7xl">
           <span className="text-[#f5a83c]">Ignite</span> Registrations

@@ -37,11 +37,8 @@ export type HomePageProps = PageProps<"/">;
 export default function HomePage() {
   return (
     <>
-      {/* Hero + About sit on ONE background layer (".glow-home" in app/globals.css): gold left / red right
-          behind the hero, then red left / gold right behind About, all blending into each other, so there
-          is no line between the two sections. It fades out at the bottom into the site background. */}
-      <div className="relative">
-      <div aria-hidden="true" className="glow-bg glow-home pointer-events-none absolute inset-x-0 -top-40 bottom-0 [mask-image:linear-gradient(to_bottom,black_calc(100%-12rem),transparent)]" />
+      {/* Each section paints its own gradient from the design (".sec-glow" in app/globals.css). They are
+          transparent at their edges, so they melt into each other with no line between sections. */}
       <Hero
         title={EVENT.name}
         tagline={EVENT.tagline}
@@ -52,7 +49,6 @@ export default function HomePage() {
         <Countdown targetDate={EVENT.startDate} />
       </Hero>
       <Reveal><About intro={EVENT.about.intro} pillars={EVENT.about.pillars} /></Reveal>
-      </div>
       <Reveal><MeetIgnite intro={EVENT.statsIntro} stats={EVENT.stats} /></Reveal>
       <Reveal><Schedule days={EVENT.days} /></Reveal>
       <Reveal><Faq items={EVENT.faq} email={EVENT.contact.email} /></Reveal>
