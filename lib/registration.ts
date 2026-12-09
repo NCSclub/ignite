@@ -36,7 +36,7 @@ const FIELD_ERRORS: Record<string, string> = {
   registrations_year_of_study_check: "Please choose your year of study.",
   registrations_discord_check: "Your Discord username looks too short or too long.",
   registrations_team_name_check: "Please enter your team name (2 to 60 characters).",
-  registrations_team_members_check: "Please enter your teammates' names.",
+  registrations_team_members_check: "A team is 4 people max: enter up to 3 teammates' names.",
 };
 
 export async function registerUser(data: RegistrationData): Promise<RegisterResult> {
@@ -64,19 +64,22 @@ export async function registerUser(data: RegistrationData): Promise<RegisterResu
     });
 
     if (!error) return { success: true };
-
-    if (error.code === "23505") {
-      return { success: false, error: "This email is already registered. You're on the list!" };
-    }
-    if (error.code === "23514") {
-      const field = Object.keys(FIELD_ERRORS).find((name) => error.message.includes(name));
-      return { success: false, error: field ? FIELD_ERRORS[field] : "Some fields look wrong. Please check them." };
-    }
-    if (error.code === "23502") {
-      return { success: false, error: "Please fill in all the required fields." };
-    }
-    return { success: false, error: "Could not register. Check your internet and try again." };
+    return { success: false, error: friendlyRegistrationError(error) };
   } catch {
     return { success: false, error: "Could not register. Check your internet and try again." };
   }
+}
+
+/** Turns a database refusal into a sentence a person understands (used by the form and the dashboard). */
+export function friendlyRegistrationError(error: { code?: string; message: string }): string {
+  if (error.message.includes("team_full")) {
+    return "This team already has 4 members (the maximum). Check the team name with your teammates, or join another team.";
+  }
+  if (error.code === "23505") return "This email is already registered. You're on the list!";
+  if (error.code === "23514") {
+    const field = Object.keys(FIELD_ERRORS).find((name) => error.message.includes(name));
+    return field ? FIELD_ERRORS[field] : "Some fields look wrong. Please check them.";
+  }
+  if (error.code === "23502") return "Please fill in all the required fields.";
+  return "Could not save. Check your internet and try again.";
 }

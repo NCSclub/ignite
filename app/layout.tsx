@@ -26,7 +26,7 @@ import { Archivo, Geist_Mono } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import IntroBurn from "@/components/IntroBurn";
 import { INTRO_BOOT_SCRIPT } from "@/lib/intro";
-// import Footer from "@/components/Footer"; // hidden for now
+import Footer from "@/components/Footer";
 import { EVENT } from "@/lib/event";
 import "./globals.css";
 
@@ -64,8 +64,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">
           {children}
         </main>
-        {/* Footer hidden until Rayan's design is ready (components/Footer.tsx). Put it back with:
-        <Footer clubName={EVENT.clubName} location={EVENT.location} year={new Date(EVENT.startDate).getFullYear()} /> */}
+        <Footer
+          clubName={EVENT.clubName}
+          location={EVENT.location}
+          year={new Date(EVENT.startDate).getFullYear()}
+          tagline={EVENT.tagline}
+          dateText={EVENT.dateText}
+          email={EVENT.contact.email}
+          links={EVENT.navLinks}
+          socials={[
+            { label: "Instagram", href: EVENT.contact.instagram ?? "" },
+            { label: "LinkedIn", href: EVENT.contact.linkedin ?? "" },
+            { label: "Discord", href: EVENT.contact.discord ?? "" },
+          ]}
+        />
       </body>
     </html>
   );

@@ -41,6 +41,9 @@ export async function submitProject(data: ProjectSubmission): Promise<SubmitResu
       error: "A project with this team name was already submitted. To change it, contact the organizers.",
     };
   }
+  if (error.message.includes("submissions_members_max_4")) {
+    return { success: false, error: "A team is 4 people max: list at most 4 names, separated by commas." };
+  }
   if (error.code === "23514") {
     return {
       success: false,

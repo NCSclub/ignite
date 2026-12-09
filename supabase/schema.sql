@@ -50,7 +50,35 @@ alter table public.registrations
   add constraint registrations_year_of_study_check check (char_length(year_of_study) between 1 and 30),
   add constraint registrations_discord_check       check (discord is null or char_length(discord) between 2 and 50),
   add constraint registrations_team_name_check     check (team_name is null or char_length(team_name) between 2 and 60),
-  add constraint registrations_team_members_check  check (team_members is null or char_length(team_members) between 2 and 320);
+  -- Max 3 teammates' names (+ the person registering = 4), separated by commas.
+  add constraint registrations_team_members_check  check (team_members is null or (char_length(team_members) between 2 and 320
+                                                          and array_length(string_to_array(team_members, ','), 1) <= 3));
+
+-- TEAMS: 4 people max. A 5th person registering with the same team name (whatever the capitals
+-- or spaces) is refused with the message "team_full".
+create or replace function public.check_team_size()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+begin
+  if new.team_name is null then
+    return new;
+  end if;
+  -- Two people joining the same team at the same second wait for each other (no 5th sneaks in).
+  perform pg_advisory_xact_lock(hashtext(lower(btrim(new.team_name))));
+  if (select count(*) from public.registrations
+      where lower(btrim(team_name)) = lower(btrim(new.team_name))
+        and id is distinct from new.id) >= 4 then
+    raise exception 'team_full' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists registrations_team_max_4 on public.registrations;
+create trigger registrations_team_max_4
+  before insert or update of team_name on public.registrations
+  for each row execute function public.check_team_size();
 
 -- One registration per email, whatever the capitals (Ali@X.com = ali@x.com).
 -- If someone registers twice, Supabase returns error code "23505".
@@ -120,6 +148,28 @@ create policy "Organizers can read registrations"
   to authenticated
   using (public.is_admin());
 
+-- ADMIN TOOLS (dashboard): check-in on the day, private notes, fix a typo, remove a duplicate.
+-- Only organizers can change or delete; the team limit above also applies when they move someone.
+alter table public.registrations add column if not exists checked_in_at timestamptz;
+alter table public.registrations add column if not exists notes text;
+alter table public.registrations drop constraint if exists registrations_notes_check;
+alter table public.registrations add constraint registrations_notes_check check (notes is null or char_length(notes) <= 1000);
+
+grant update, delete on public.registrations to authenticated;
+drop policy if exists "Organizers can edit registrations" on public.registrations;
+create policy "Organizers can edit registrations"
+  on public.registrations
+  for update
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+drop policy if exists "Organizers can delete registrations" on public.registrations;
+create policy "Organizers can delete registrations"
+  on public.registrations
+  for delete
+  to authenticated
+  using (public.is_admin());
+
 
 -- =====================================================================================
 -- PROJECT SUBMISSIONS (the /submit page): one per team, sent by a REGISTERED team lead.
@@ -136,6 +186,11 @@ create table if not exists public.submissions (
   demo_url      text check (demo_url is null or (demo_url ~* '^https?://[^\s]+$' and char_length(demo_url) <= 300)),
   slides_url    text check (slides_url is null or (slides_url ~* '^https?://[^\s]+$' and char_length(slides_url) <= 300))
 );
+
+-- 4 people max per team: at most 4 names in "members" (separated by commas).
+alter table public.submissions drop constraint if exists submissions_members_max_4;
+alter table public.submissions
+  add constraint submissions_members_max_4 check (array_length(string_to_array(members, ','), 1) <= 4);
 
 -- One submission per team name, whatever the capitals. Twice = error code "23505".
 create unique index if not exists submissions_team_unique on public.submissions (lower(team_name));
@@ -175,5 +230,14 @@ drop policy if exists "Organizers can read submissions" on public.submissions;
 create policy "Organizers can read submissions"
   on public.submissions
   for select
+  to authenticated
+  using (public.is_admin());
+
+-- Organizers can delete a project (e.g. a test or a duplicate) from the dashboard.
+grant delete on public.submissions to authenticated;
+drop policy if exists "Organizers can delete submissions" on public.submissions;
+create policy "Organizers can delete submissions"
+  on public.submissions
+  for delete
   to authenticated
   using (public.is_admin());
