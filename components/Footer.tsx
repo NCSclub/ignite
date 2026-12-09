@@ -76,7 +76,7 @@ export default function Footer({ clubName, location, year, tagline, dateText, em
           )}
           <a
             href="/register"
-            className="mt-8 flex w-fit min-h-12 items-center justify-center rounded-full border border-ignite bg-ignite/10 px-8 text-sm font-bold uppercase tracking-wider text-ignite transition-colors duration-150 hover:bg-ignite hover:text-[#0b0b0b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite"
+            className="btn btn-primary mt-8 w-fit"
           >
             Register Now
           </a>

@@ -33,16 +33,19 @@ export const metadata: Metadata = {
 
 export default function RegisterPage() {
   return (
-    <div className="px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-24">
-      <div className="mx-auto max-w-4xl">
+    <div className="glow-page relative px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-24">
+      {/* The home hero's gold → red glow, pinned to the screen so it stays behind the form
+          all the way down (and the dusty texture is switched off on this page, see app/globals.css). */}
+      <div aria-hidden="true" className="glow-bg pointer-events-none fixed inset-0 -z-10 select-none" />
+      <div className="relative mx-auto max-w-4xl">
         <h1 className="display text-center text-[clamp(2.25rem,12.5vw,3rem)] text-white sm:text-7xl">
-          <span className="text-ignite">Ignite</span> Registrations
+          <span className="text-[#f5a83c]">Ignite</span> Registrations
         </h1>
-        <p className="mt-4 mb-8 flex flex-col items-center gap-1 text-center text-sm text-neutral-400 sm:mb-12 sm:flex-row sm:justify-center sm:gap-2 sm:text-base">
+        <p className="mt-4 mb-8 flex flex-col items-center gap-1 text-center text-sm text-white/60 sm:mb-12 sm:flex-row sm:justify-center sm:gap-2 sm:text-base">
           <span>{EVENT.dateText}</span>
-          <span aria-hidden="true" className="hidden text-ignite sm:inline">·</span>
+          <span aria-hidden="true" className="hidden text-[#f5a83c] sm:inline">·</span>
           <span>
-            {EVENT.location} <span aria-hidden="true" className="text-ignite">·</span> Free entry
+            {EVENT.location} <span aria-hidden="true" className="text-[#f5a83c]">·</span> Free entry
           </span>
         </p>
         <RegistrationForm eventName={EVENT.name} />

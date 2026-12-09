@@ -93,6 +93,279 @@ html {
   border-radius: 2px;
 }
 
+/* ===== Buttons, form fields, Yes/No choices: the hero design's look =====
+   Dark warm-brown box lit from the top, bold uppercase text.
+   Signature: the "ember edge", a thin gold → red line (the colours of the hero glow) that glows along
+   the bottom like the edge of a burning coal. It marks the main button, the field being typed in,
+   and the picked choice. Grey (secondary) buttons stay quiet on purpose.
+   In the "components" layer so Tailwind classes on the element (w-full, mt-8, border-red-500...) still win. */
+:root {
+  --ember: linear-gradient(90deg, transparent, #f5a83c 25%, #ff5a1f 55%, #e31b0e 80%, transparent);
+  --ember-glow: 0 0 14px 1px rgb(255 80 30 / 0.55);
+  --panel: linear-gradient(180deg, #2a2016 0%, #1a140e 55%, #130f0a 100%);
+  --panel-flat: linear-gradient(180deg, #211a12, #15110c);
+  --edge: rgb(255 255 255 / 0.11);
+  --lit: inset 0 1px 0 rgb(255 255 255 / 0.1);
+}
+
+@layer components {
+  .btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.5rem;
+    min-width: 13.5rem;
+    padding: 0 2.25rem;
+    border-radius: 1rem;
+    border: 1px solid var(--edge);
+    background: var(--panel);
+    box-shadow:
+      var(--lit),
+      inset 0 -1px 0 rgb(0 0 0 / 0.45),
+      0 10px 30px rgb(0 0 0 / 0.45);
+    font-size: 1.0625rem;
+    font-weight: 800;
+    font-stretch: 92%;
+    line-height: 1;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition:
+      color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 300ms ease,
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn:focus-visible {
+    outline: 2px solid #f5a83c;
+    outline-offset: 4px;
+  }
+  .btn:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+
+  /* Main action: red text + the ember edge. Hover: the ember spreads and the warmth rises into the button. */
+  .btn-primary {
+    color: #e31b0e;
+  }
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    left: 22%;
+    right: 22%;
+    bottom: -1px;
+    height: 1px;
+    border-radius: 1px;
+    background: var(--ember);
+    box-shadow: var(--ember-glow);
+    opacity: 0.7;
+    pointer-events: none;
+    transition:
+      left 350ms cubic-bezier(0.22, 1, 0.36, 1),
+      right 350ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 250ms ease;
+  }
+  .btn-primary:hover:not(:disabled) {
+    color: #ff3b24;
+    border-color: rgb(227 27 14 / 0.35);
+    box-shadow:
+      var(--lit),
+      inset 0 -14px 24px -14px rgb(255 70 20 / 0.35),
+      0 16px 34px -14px rgb(227 27 14 / 0.55);
+  }
+  .btn-primary:hover:not(:disabled)::after,
+  .btn-primary:focus-visible::after {
+    left: 8%;
+    right: 8%;
+    opacity: 1;
+  }
+
+  /* Second choice: grey, no ember. It only brightens, so the main button stays the one that glows. */
+  .btn-secondary {
+    color: rgb(255 255 255 / 0.55);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    color: rgb(255 255 255 / 0.92);
+    border-color: rgb(255 255 255 / 0.24);
+  }
+
+  /* Inputs, textareas, selects. 16px text so iPhones don't zoom in on tap.
+     While typing, the ember edge grows in under the field (2nd background layer). */
+  .field {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 0.875rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background:
+      var(--ember) 50% 100% / 0% 1px no-repeat,
+      var(--panel-flat);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+    color: #fff;
+    font-size: 1rem;
+    caret-color: #ff5a1f;
+    transition:
+      border-color 150ms ease,
+      box-shadow 250ms ease,
+      background-size 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .field::placeholder {
+    color: rgb(255 255 255 / 0.36);
+  }
+  .field:hover {
+    border-color: rgb(255 255 255 / 0.2);
+  }
+  .field:focus {
+    outline: none;
+    background-size: 80% 1px, auto;
+    border-color: rgb(245 168 60 / 0.45);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 0 0 3px rgb(245 120 40 / 0.14),
+      0 14px 28px -18px rgb(255 80 30 / 0.6);
+  }
+  /* Stop Chrome painting saved values on a white/yellow box. */
+  .field:-webkit-autofill {
+    -webkit-text-fill-color: #fff;
+    box-shadow: inset 0 0 0 1000px #1b150f;
+  }
+
+  /* A choice box (Yes / No of "Do you have a team?"). Picked = red text + ember edge, like the main button. */
+  .choice {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.25rem;
+    padding: 0 1rem;
+    border-radius: 0.875rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background: var(--panel-flat);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+    color: rgb(255 255 255 / 0.5);
+    font-size: 1rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition:
+      color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 250ms ease;
+  }
+  .choice::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    right: 50%;
+    bottom: -1px;
+    height: 1px;
+    background: var(--ember);
+    box-shadow: var(--ember-glow);
+    opacity: 0;
+    transition:
+      left 350ms cubic-bezier(0.22, 1, 0.36, 1),
+      right 350ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 200ms ease;
+  }
+  .choice:hover {
+    color: rgb(255 255 255 / 0.85);
+    border-color: rgb(255 255 255 / 0.22);
+  }
+  .choice:has(:checked) {
+    color: #ff3b24;
+    border-color: rgb(227 27 14 / 0.4);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      inset 0 -14px 24px -14px rgb(255 70 20 / 0.3);
+  }
+  .choice:has(:checked)::after {
+    left: 12%;
+    right: 12%;
+    opacity: 1;
+  }
+  .choice:has(:focus-visible) {
+    outline: 2px solid #f5a83c;
+    outline-offset: 3px;
+  }
+
+  /* A field that is filled in correctly keeps a faint gold edge. */
+  .field:not(:placeholder-shown):valid:not(:focus) {
+    border-color: rgb(245 168 60 / 0.22);
+  }
+
+  /* Registration steps: the flip-clock number is dim until the whole section is valid, then it lights up. */
+  .step-tile {
+    color: rgb(255 255 255 / 0.32);
+    transition:
+      color 300ms ease,
+      text-shadow 400ms ease,
+      border-color 300ms ease;
+  }
+  .step:not(:has(:invalid)) .step-tile {
+    color: #f5a83c;
+    border-color: rgb(245 168 60 / 0.3);
+    text-shadow: 0 0 12px rgb(245 168 60 / 0.55);
+  }
+}
+
+/* The label of the field being typed in turns gold.
+   Outside the "components" layer on purpose: it must beat the label's own Tailwind text colour. */
+.form-label {
+  transition: color 150ms ease;
+}
+div:focus-within > .form-label {
+  color: #f5a83c;
+}
+
+/* The hero glow: black with a gold light on the left and a red one on the right (the design's background).
+   Drawn with CSS gradients, not a picture, so it stays perfectly smooth on any screen, even a tall phone. */
+.glow-bg {
+  background-color: #000;
+  background-image:
+    radial-gradient(ellipse 46% 58% at 0% 46%, rgb(104 78 42 / 0.95), rgb(78 56 30 / 0.55) 40%, transparent 72%),
+    radial-gradient(ellipse 40% 62% at 100% 42%, rgb(158 36 18 / 0.95), rgb(110 26 14 / 0.55) 40%, transparent 72%),
+    radial-gradient(ellipse 70% 34% at 45% 55%, rgb(60 38 20 / 0.55), transparent 75%);
+}
+/* On a tall phone screen: gold high on the left, red lower on the right, both a bit wider. */
+@media (max-width: 640px) {
+  .glow-bg {
+    background-image:
+      radial-gradient(ellipse 75% 30% at 0% 30%, rgb(104 78 42 / 0.9), rgb(78 56 30 / 0.5) 40%, transparent 72%),
+      radial-gradient(ellipse 75% 32% at 100% 62%, rgb(158 36 18 / 0.9), rgb(110 26 14 / 0.5) 40%, transparent 72%);
+  }
+}
+/* A very faint grain on top so the dark gradient has no visible colour steps ("banding"). */
+.glow-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Pages drawn on the hero glow (e.g. /register): no dusty texture anywhere, plain black instead. */
+body:has(.glow-page)::before {
+  display: none;
+}
+body:has(.glow-page) {
+  background-color: #000;
+}
+
+/* Small lift on hover, press down on click (only if the visitor is OK with motion). */
+@media (prefers-reduced-motion: no-preference) {
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+}
+
 @media (min-width: 768px) and (max-width: 1023px) {
   .nav-link,
   .register-link {
@@ -201,25 +474,6 @@ html {
     box-shadow: 0 24px 50px rgb(0 0 0 / 0.5), 0 0 40px rgb(232 96 28 / 0.12);
   }
 
-  /* A light sweep across the main button, every few seconds and on hover. */
-  .btn-shine {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-  }
-  .btn-shine::after {
-    content: "";
-    position: absolute;
-    inset: -2px;
-    z-index: -1;
-    background: linear-gradient(110deg, transparent 30%, rgb(255 140 80 / 0.35) 50%, transparent 70%);
-    transform: translateX(-120%);
-    animation: shine 4.5s ease-in-out 1.5s infinite;
-  }
-  .btn-shine:hover::after {
-    animation-duration: 1.2s;
-  }
-
   /* The logo breathes like a flame. */
   .flame {
     animation: flame 3.2s ease-in-out infinite;
@@ -244,16 +498,6 @@ html {
   /* The highlighted day slides between the tabs. */
   .tab-indicator {
     transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-}
-
-@keyframes shine {
-  0%,
-  60% {
-    transform: translateX(-120%);
-  }
-  100% {
-    transform: translateX(120%);
   }
 }
 

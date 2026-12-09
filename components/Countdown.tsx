@@ -28,10 +28,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Anton } from "next/font/google";
-
-// Heavy condensed digits, like the flip clock in the design.
-const anton = Anton({ weight: "400", subsets: ["latin"], display: "swap" });
+import { anton } from "@/lib/fonts";
 
 type CountdownProps = {
   targetDate: string;

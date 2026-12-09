@@ -25,7 +25,7 @@ export default function Sponsoring({ email }: SponsoringProps) {
         </p>
         <a
           href={`mailto:${email}?subject=Sponsoring%20Ignite`}
-          className="btn-shine mt-8 inline-flex min-h-14 items-center justify-center rounded-full border border-ignite bg-ignite/10 px-10 text-sm font-bold uppercase tracking-wider text-ignite transition-colors duration-150 hover:bg-ignite hover:text-[#0b0b0b] active:bg-[#cf5415] active:text-[#0b0b0b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:text-base"
+          className="btn btn-primary mt-8"
         >
           Become a sponsor
         </a>
