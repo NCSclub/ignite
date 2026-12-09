@@ -17,12 +17,11 @@ const DAYS: ScheduleDay[] = [
     label: "Day 1",
     date: "Thursday 17 December 2026",
     items: [
-      { time: "17:00", title: "Check-in and registration" },
-      { time: "", title: "Opening ceremony and challenge presentation" },
-      { time: "18:30", title: "Workshop" },
-      { time: "20:00", title: "Dinner" },
-      { time: "21:00", title: "Project work and mentoring" },
-      { time: "00:00", title: "Snacks available during overnight project work" },
+      { time: "17:00", end: "17:30", title: "Check-in and registration" },
+      { time: "17:30", end: "18:30", title: "Opening ceremony and challenge presentation" },
+      { time: "18:30", end: "20:00", title: "Workshop" },
+      { time: "20:00", end: "21:00", title: "Dinner" },
+      { time: "21:00", end: "00:00", title: "Project work and mentoring" },
     ],
   },
   {
