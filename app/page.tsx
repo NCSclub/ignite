@@ -26,6 +26,7 @@ import Countdown from "@/components/Countdown";
 import About from "@/components/About";
 import MeetIgnite from "@/components/MeetIgnite";
 import Schedule from "@/components/Schedule";
+import Faq from "@/components/Faq";
 import Sponsoring from "@/components/Sponsoring";
 import Reveal from "@/components/Reveal";
 import Spotlight from "@/components/Spotlight";
@@ -33,7 +34,7 @@ import { EVENT } from "@/lib/event";
 
 export type HomePageProps = PageProps<"/">;
 
-// Order = the club's design: Hero (with the countdown inside) → About → Meet Ignite → Schedule → Sponsoring.
+// Order = the club's design: Hero (with the countdown inside) → About → Meet Ignite → Schedule → FAQ → Sponsoring.
 export default function HomePage() {
   return (
     <>
@@ -50,6 +51,7 @@ export default function HomePage() {
       <Reveal><About intro={EVENT.about.intro} pillars={EVENT.about.pillars} /></Reveal>
       <Reveal><MeetIgnite stats={EVENT.stats} /></Reveal>
       <Reveal><Schedule days={EVENT.days} /></Reveal>
+      <Reveal><Faq items={EVENT.faq} email={EVENT.contact.email} /></Reveal>
       <Reveal><Sponsoring email={EVENT.contact.email} /></Reveal>
     </>
   );

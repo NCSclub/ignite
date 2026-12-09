@@ -52,6 +52,12 @@ export type EventStat = {
   text: string;
 };
 
+/** One question of the FAQ section. Words between *stars* in the answer are orange. */
+export type FaqItem = {
+  question: string;
+  answer: string;
+};
+
 /** Everything about the event in one object (see lib/event.ts). */
 export type EventInfo = {
   name: string;
@@ -74,6 +80,8 @@ export type EventInfo = {
   /** The "Meet Ignite" cards (participants, mentors, days). */
   stats: EventStat[];
   navLinks: NavLink[];
+  /** Frequently asked questions (the FAQ section). */
+  faq: FaqItem[];
   /** The 3 days of the programme. */
   days: ScheduleDay[];
   /** OLD: the Day 1 rows only. Kept so older components still work. Use `days` instead. */
