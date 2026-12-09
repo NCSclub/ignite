@@ -14,7 +14,7 @@
  * HOW: WebGL on a <canvas>. The crumpled paper is drawn ONCE into a texture; each frame only draws
  *      the fire on top (burn edge, flames, embers, sparks, the flash when it catches).
  *      The <html> tag gets data-intro = "playing" → "revealed" → "done" so other parts can react
- *      (the hero waits to animate in, the countdown does its fast "flaming" count).
+ *      (the hero waits to animate in until the paper burns away).
  */
 "use client";
 

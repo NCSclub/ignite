@@ -27,7 +27,7 @@ type HeroProps = {
   children?: ReactNode;
 };
 
-/** "Where ideas ignite innovation" → "WHERE IDEAS" / "IGNITE INNOVATION", with IGNITE in orange. */
+/** "Where ideas ignite innovation" → "WHERE IDEAS" / "IGNITE INNOVATION", with IGNITE in gold. */
 function Tagline({ text }: { text: string }) {
   const match = text.match(/^(.*?)\s*(ignite)\s*(.*)$/i);
   if (!match) return <>{text}</>;
@@ -36,7 +36,7 @@ function Tagline({ text }: { text: string }) {
     <>
       <span className="block">{before}</span>
       <span className="block">
-        <span className="text-ignite">{word}</span> {after}
+        <span className="text-[#f5a83c]">{word}</span> {after}
       </span>
     </>
   );
@@ -53,31 +53,17 @@ export default function Hero({
   children,
 }: HeroProps) {
   return (
-    <section className="relative overflow-x-clip px-5 pt-16 pb-20 sm:pt-24 sm:pb-28">
-      {/* Decorative glass ribbons from the design (public/hero-ribbon.webp), cut by the screen edges.
-          Same picture twice: as-is on the right, mirrored on the left. They float very slowly. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 select-none">
-        {/* Orange sparks rising slowly behind everything. */}
+    <section className="relative overflow-x-clip px-5 pt-10 pb-20 sm:pt-12 sm:pb-28">
+      {/* Background from the design: black with a blurred gold → red glow (public/hero-glow.webp,
+          blurred in advance so phones don't have to). It starts behind the navbar (-top-40) and
+          fades out at the bottom into the dusty texture of the rest of the page. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-40 bottom-0 bg-black select-none [mask-image:linear-gradient(to_bottom,black_80%,transparent)]"
+      >
+        <Image src="/hero-glow.webp" alt="" fill priority sizes="100vw" className="object-cover object-center" />
+        {/* Orange sparks rising slowly. */}
         <Embers className="absolute inset-0 h-full w-full" />
-        <Image
-          src="/hero-ribbon.webp"
-          alt=""
-          width={451}
-          height={642}
-          sizes="(min-width: 1024px) 260px, (min-width: 640px) 190px, 100px"
-          loading="eager"
-          className="float absolute top-[1%] -right-8 w-[100px] opacity-45 sm:top-[6%] sm:right-0 sm:w-[190px] sm:opacity-90 lg:w-[260px]"
-        />
-        <Image
-          src="/hero-ribbon.webp"
-          alt=""
-          width={451}
-          height={642}
-          sizes="(min-width: 1024px) 260px, (min-width: 640px) 190px, 100px"
-          style={{ animationDelay: "-3s" }}
-          loading="eager"
-          className="float absolute top-[36%] -left-10 w-[100px] -scale-x-100 rotate-[18deg] opacity-45 sm:top-[40%] sm:left-0 sm:w-[150px] sm:opacity-90 lg:top-[48%] lg:w-[260px]"
-        />
       </div>
 
       <div className="relative mx-auto flex max-w-5xl flex-col items-center text-center">
@@ -90,28 +76,28 @@ export default function Hero({
           height={73}
           priority
           style={{ animationDelay: "0ms" }}
-          className="enter h-auto w-56 sm:w-72"
+          className="enter h-auto w-52 sm:w-64"
         />
         </div>
 
-        <h1 style={{ animationDelay: "120ms" }} className="enter display mt-14 text-5xl text-white sm:mt-16 sm:text-7xl">
+        <h1 style={{ animationDelay: "120ms" }} className="enter display mt-8 text-5xl text-white sm:mt-10 sm:text-7xl">
           <Tagline text={tagline} />
         </h1>
 
-        <p style={{ animationDelay: "220ms" }} className="enter mt-6 text-xs font-bold uppercase tracking-wide text-white sm:text-sm">{subtitle}</p>
+        <p style={{ animationDelay: "220ms" }} className="enter mt-5 text-xs font-bold uppercase tracking-wide text-white sm:text-sm">{subtitle}</p>
 
-        {children && <div style={{ animationDelay: "320ms" }} className="enter mt-12 w-full sm:mt-14">{children}</div>}
+        {children && <div style={{ animationDelay: "320ms" }} className="enter mt-8 w-full sm:mt-10">{children}</div>}
 
-        <div style={{ animationDelay: "420ms" }} className="enter mt-10 flex w-full max-w-sm flex-col items-center justify-center gap-3 sm:mt-12 sm:w-auto sm:max-w-none sm:flex-row sm:gap-5">
+        <div style={{ animationDelay: "420ms" }} className="enter mt-8 flex w-full max-w-sm flex-col items-center justify-center gap-3 sm:mt-10 sm:w-auto sm:max-w-none sm:flex-row sm:gap-20">
           <Link
             href={ctaHref}
-            className="btn-shine w-full rounded-full border border-[#6b1a10] bg-[#3a0f0a] px-10 py-3.5 text-sm font-bold uppercase tracking-wide text-[#ff4a1c] shadow-[0_0_30px_rgba(232,60,28,0.15)] transition hover:bg-[#4d140c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:w-auto"
+            className="btn-shine w-full rounded-2xl border border-white/10 bg-linear-to-b from-[#2a1a10] to-[#1a100a] px-8 py-4 text-center text-sm font-bold uppercase tracking-wide text-[#e8321c] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_10px_30px_rgba(0,0,0,0.5)] transition hover:from-[#3a2214] hover:to-[#22140c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:w-auto"
           >
             {ctaLabel}
           </Link>
           <Link
             href={secondaryHref}
-            className="w-full rounded-full border border-white/20 px-10 py-3.5 text-center text-sm font-bold uppercase tracking-wide text-white transition-colors duration-150 hover:border-white/45 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:w-auto"
+            className="w-full rounded-2xl border border-white/10 bg-linear-to-b from-[#2a2218] to-[#18130d] px-8 py-4 text-center text-sm font-bold uppercase tracking-wide text-white/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_10px_30px_rgba(0,0,0,0.5)] transition-colors duration-150 hover:text-white/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:w-auto"
           >
             {secondaryLabel}
           </Link>

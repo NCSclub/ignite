@@ -27,9 +27,7 @@
  */
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
-
-import FireBurst from "@/components/FireBurst";
+import { useEffect, useState } from "react";
 
 type CountdownProps = {
   targetDate: string;
@@ -62,16 +60,12 @@ function fromMs(msLeft: number): TimeLeft {
   };
 }
 
-/** One digit on a "flip clock" card: lighter top half, darker bottom half, hinge line in the middle. */
-function FlipTile({ digit, index }: { digit: string; index: number }) {
+/** One digit on a dark "flip clock" card, in the big condensed font of the titles. */
+function FlipTile({ digit }: { digit: string }) {
   return (
-    <span style={{ "--i": index } as CSSProperties} className="flip-tile relative flex h-[calc(var(--tile)*1.4)] w-(--tile) items-center justify-center overflow-hidden rounded-md border border-white/10 bg-linear-to-b from-[#2a2a2a] from-50% to-[#1a1a1a] to-50% text-[calc(var(--tile)*0.78)] leading-none font-bold tabular-nums text-neutral-100 shadow-[0_6px_16px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)] sm:h-24 sm:w-16 sm:rounded-lg sm:text-6xl lg:h-28 lg:w-[72px] lg:text-7xl">
+    <span className="display relative flex h-[calc(var(--tile)*1.55)] w-(--tile) items-center justify-center overflow-hidden rounded-md border border-white/10 bg-linear-to-b from-[#1c1c1c] to-[#0a0a0a] text-[calc(var(--tile)*1.3)] tabular-nums text-white shadow-[0_8px_20px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.07)] sm:rounded-lg">
       {/* key={digit}: a new digit = a new element, so the flip animation plays again. */}
       <span key={digit} className="flip-digit">{digit}</span>
-      {/* hinge */}
-      <span aria-hidden="true" className="absolute inset-x-0 top-1/2 h-px -translate-y-px bg-black/70" />
-      <span aria-hidden="true" className="absolute top-1/2 -left-px h-1.5 w-1 -translate-y-1/2 rounded-r-sm bg-black/80 sm:h-2.5 sm:w-1.5" />
-      <span aria-hidden="true" className="absolute top-1/2 -right-px h-1.5 w-1 -translate-y-1/2 rounded-l-sm bg-black/80 sm:h-2.5 sm:w-1.5" />
     </span>
   );
 }
@@ -88,49 +82,11 @@ export default function Countdown({ targetDate }: CountdownProps) {
     return () => clearInterval(id);
   }, [targetDate]);
 
-  // First visit only: when the intro's paper burns away, the clock catches fire, races down
-  // from ~47 days too many to the real time in 1.7 s, then bursts. (components/IntroBurn.tsx)
-  const [spin, setSpin] = useState<TimeLeft | null>(null);
-  const [heat, setHeat] = useState<"hot" | "burst" | null>(null);
-  useEffect(() => {
-    if (document.documentElement.dataset.intro !== "playing") return;
-    let frame = 0;
-    let cool: ReturnType<typeof setTimeout> | undefined;
-    const run = () => {
-      const target = new Date(targetDate).getTime();
-      const extra = (47 * 24 + 13) * 3600 * 1000 + 41 * 60 * 1000;
-      const DURATION = 1700;
-      const t0 = performance.now();
-      setHeat("hot");
-      const tick = (now: number) => {
-        const t = Math.min((now - t0) / DURATION, 1);
-        const eased = 1 - Math.pow(1 - t, 4); // very fast first, then brakes onto the real time
-        setSpin(fromMs(target - Date.now() + extra * (1 - eased)));
-        if (t < 1) {
-          frame = requestAnimationFrame(tick);
-        } else {
-          setSpin(null);
-          setHeat("burst");
-          cool = setTimeout(() => setHeat(null), 1500);
-        }
-      };
-      frame = requestAnimationFrame(tick);
-    };
-    window.addEventListener("ignite:intro-reveal", run, { once: true });
-    return () => {
-      window.removeEventListener("ignite:intro-reveal", run);
-      cancelAnimationFrame(frame);
-      clearTimeout(cool);
-    };
-  }, [targetDate]);
-
-  // spin = the fast "flaming" count right after the first-visit intro (null the rest of the time).
-  const shown = spin ?? timeLeft;
   const units = [
-    { label: "Days", value: shown?.days },
-    { label: "Hours", value: shown?.hours },
-    { label: "Min", value: shown?.minutes },
-    { label: "Sec", value: shown?.seconds },
+    { label: "Days", value: timeLeft?.days },
+    { label: "Hours", value: timeLeft?.hours },
+    { label: "Min", value: timeLeft?.minutes },
+    { label: "Sec", value: timeLeft?.seconds },
   ];
 
   if (timeLeft?.finished) {
@@ -147,39 +103,27 @@ export default function Countdown({ targetDate }: CountdownProps) {
     : "Countdown loading";
 
   return (
-    <section aria-label="Countdown to the event" className={`relative overflow-x-clip py-6 sm:py-8 ${heat === "hot" ? "cd-hot" : ""} ${heat === "burst" ? "cd-burst" : ""}`}>
-      {heat === "burst" && (
-        <>
-          <span aria-hidden="true" className="cd-flash" />
-          <span aria-hidden="true" className="cd-ring" />
-          <span aria-hidden="true" className="cd-ring cd-ring-2" />
-        </>
-      )}
+    <section aria-label="Countdown to the event" className="relative overflow-x-clip py-6 sm:py-8">
       <p className="sr-only">{spoken}</p>
-      {/* One row on every screen: DD : HH : MM : SS */}
-      {/* --tile = digit card width: shrinks with the phone screen so the 4 units always fit on one line. */}
-      <div aria-hidden="true" className="cd-row relative mx-auto flex w-fit items-start justify-center gap-1 [--tile:min(2.5rem,calc((100vw-6rem)/8))] sm:gap-4 lg:gap-6">
-        {units.map(({ label, value }, i) => {
+      {/* One row on every screen: DD HH MM SS, each pair crossed by one thin split line, like the design. */}
+      {/* --tile = digit card width: shrinks with the phone screen so the 4 pairs always fit on one line. */}
+      <div aria-hidden="true" className="mx-auto flex w-fit items-start justify-center gap-3 [--tile:min(2.6rem,calc((100vw-7.5rem)/8))] sm:gap-4 sm:[--tile:3.25rem] lg:gap-5 lg:[--tile:3.75rem]">
+        {units.map(({ label, value }) => {
           const text = value === undefined ? "--" : String(value).padStart(2, "0");
           return (
-            <div key={label} className="flex items-start gap-1 sm:gap-4 lg:gap-6">
-              {i > 0 && (
-                <span className="flex h-[calc(var(--tile)*1.4)] w-1.5 items-center justify-center text-lg font-bold text-ignite/70 sm:h-24 sm:w-auto sm:text-4xl lg:h-28">:</span>
-              )}
-              <div className="flex flex-col items-center gap-2 sm:gap-3">
-                <div className="flex gap-0.5 sm:gap-1">
-                  {text.split("").map((digit, d) => (
-                    <FlipTile key={d} digit={digit} index={i * 2 + d} />
-                  ))}
-                </div>
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-ignite sm:text-xs">
-                  {label}
-                </span>
+            <div key={label} className="flex flex-col items-center gap-2 sm:gap-3">
+              <div className="relative flex gap-1">
+                {text.split("").map((digit, d) => (
+                  <FlipTile key={d} digit={digit} />
+                ))}
+                <span className="absolute inset-x-[-3px] top-1/2 h-px bg-white/55" />
               </div>
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/45 sm:text-[11px]">
+                {label}
+              </span>
             </div>
           );
         })}
-        {heat && <FireBurst mode={heat} />}
       </div>
     </section>
   );
