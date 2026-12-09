@@ -9,7 +9,7 @@
  * - links:    the menu links shown in the middle (set in app/layout.tsx).
  *
  * LOOK
- * - Transparent bar on top of the dark textured background (set in app/globals.css).
+ * - Transparent bar on top of the black + gold → red glow background (set in app/globals.css).
  * - Logo left, links in the middle, orange "Register Now" on the right.
  * - On phones: a menu button opens a full-screen menu (big numbered links + Register Now button).
  *   It locks the page scroll and closes with Escape, a link tap, or when the screen gets wider.

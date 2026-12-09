@@ -7,7 +7,7 @@
 
 /* Site colours. Use them as bg-background / text-foreground / text-ignite. */
 :root {
-  --background: #0b0b0b;
+  --background: #000;
   --foreground: #ffffff;
   --ignite: #e8601c; /* the orange of the logo and the "Register Now" link */
 }
@@ -26,20 +26,25 @@ body {
   background-color: var(--background);
 }
 
-/* Dust texture, darkened by a near-black layer on top of it.
-   It sits on a fixed layer the size of the screen (not "background-attachment: fixed"):
-   phones ignore "fixed" and would stretch the image over the whole page height, making it blurry. */
-body::before {
+/* Site background: black with the hero's gold → red glow (gradients only, no texture).
+   It sits on a fixed layer the size of the screen, so it stays put while the page scrolls
+   (not "background-attachment: fixed", which phones ignore). A faint grain on top (::after)
+   keeps the dark gradient smooth, with no visible colour steps. */
+body::before,
+body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image:
-    linear-gradient(rgb(11 11 11 / 0.55), rgb(11 11 11 / 0.55)),
-    url("/bg-texture.webp");
-  background-size: cover;
-  background-position: center top;
+}
+body::before {
+  background-color: #000;
+  background-image: var(--glow-hero);
+}
+body::after {
+  opacity: 0.07;
+  background-image: var(--grain);
 }
 
 /* Big section titles ("ABOUT IGNITE", "MEET IGNITE"...): heavy, narrow, uppercase, like the design. */
@@ -313,6 +318,97 @@ html {
   }
 }
 
+/* ===== Schedule (components/Schedule.tsx): same family as the registration form ===== */
+/* Day tabs: dark warm boxes like the form's Yes / No. The selected one is drawn by .sched-indicator. */
+.sched-tab {
+  color: rgb(255 255 255 / 0.5);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: var(--panel-flat);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  cursor: pointer;
+  transition:
+    color 200ms ease,
+    border-color 200ms ease,
+    background 200ms ease;
+}
+.sched-tab:hover {
+  color: rgb(255 255 255 / 0.85);
+  border-color: rgb(255 255 255 / 0.22);
+}
+.sched-tab[aria-selected="true"] {
+  color: #fff;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.sched-tab:focus-visible {
+  outline: 2px solid #f5a83c;
+  outline-offset: 3px;
+}
+/* The lit box that slides under the selected day, with the ember edge at its bottom. */
+.sched-indicator {
+  border-radius: 0.875rem;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  background: linear-gradient(180deg, #30251a, #1a140e);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 -14px 24px -14px rgb(255 70 20 / 0.3);
+}
+.sched-indicator::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -1px;
+  height: 1px;
+  background: var(--ember);
+  box-shadow: var(--ember-glow);
+}
+/* The day's rows: a thin ember line between times and titles, with a small node per row. */
+.sched-list {
+  --line-x: 4.625rem;
+}
+@media (min-width: 640px) {
+  .sched-list {
+    --line-x: 7rem;
+  }
+}
+.sched-list::before {
+  content: "";
+  position: absolute;
+  top: 0.4rem;
+  bottom: 0.4rem;
+  left: var(--line-x);
+  width: 1px;
+  margin-left: -0.5px;
+  background: linear-gradient(to bottom, #f5a83c, #ff5a1f 55%, #e31b0e);
+  opacity: 0.55;
+}
+.sched-node {
+  position: absolute;
+  left: var(--line-x);
+  top: 0.45rem;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 9999px;
+  background: #0d0a07;
+  border: 1.5px solid rgb(255 255 255 / 0.35);
+  transition:
+    border-color 200ms ease,
+    box-shadow 250ms ease;
+}
+@media (min-width: 640px) {
+  .sched-node {
+    top: 0.7rem;
+  }
+}
+/* Pointing at a row lights its node. */
+.sched-list li:hover .sched-node {
+  border-color: #ff6a1f;
+  box-shadow: 0 0 10px rgb(255 90 30 / 0.7);
+}
+
 /* The label of the field being typed in turns gold.
    Outside the "components" layer on purpose: it must beat the label's own Tailwind text colour. */
 .form-label {
@@ -324,20 +420,24 @@ div:focus-within > .form-label {
 
 /* The hero glow: black with a gold light on the left and a red one on the right (the design's background).
    Drawn with CSS gradients, not a picture, so it stays perfectly smooth on any screen, even a tall phone. */
-.glow-bg {
-  background-color: #000;
-  background-image:
+:root {
+  --glow-hero:
     radial-gradient(ellipse 46% 58% at 0% 46%, rgb(104 78 42 / 0.95), rgb(78 56 30 / 0.55) 40%, transparent 72%),
     radial-gradient(ellipse 40% 62% at 100% 42%, rgb(158 36 18 / 0.95), rgb(110 26 14 / 0.55) 40%, transparent 72%),
     radial-gradient(ellipse 70% 34% at 45% 55%, rgb(60 38 20 / 0.55), transparent 75%);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 /* On a tall phone screen: gold high on the left, red lower on the right, both a bit wider. */
 @media (max-width: 640px) {
-  .glow-bg {
-    background-image:
+  :root {
+    --glow-hero:
       radial-gradient(ellipse 75% 30% at 0% 30%, rgb(104 78 42 / 0.9), rgb(78 56 30 / 0.5) 40%, transparent 72%),
       radial-gradient(ellipse 75% 32% at 100% 62%, rgb(158 36 18 / 0.9), rgb(110 26 14 / 0.5) 40%, transparent 72%);
   }
+}
+.glow-bg {
+  background-color: #000;
+  background-image: var(--glow-hero);
 }
 /* A very faint grain on top so the dark gradient has no visible colour steps ("banding"). */
 .glow-bg::after {
@@ -345,15 +445,262 @@ div:focus-within > .form-label {
   position: absolute;
   inset: 0;
   opacity: 0.07;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: var(--grain);
 }
 
-/* Pages drawn on the hero glow (e.g. /register): no dusty texture anywhere, plain black instead. */
-body:has(.glow-page)::before {
-  display: none;
+/* Home page: ONE background for the hero + About (app/page.tsx), so there is no line between them.
+   Top half (hero): gold on the left, red on the right. Bottom half (About): red on the left, gold on the right.
+   Use with .glow-bg (black + grain): "glow-bg glow-home". */
+.glow-home {
+  background-image:
+    radial-gradient(ellipse 46% 24% at 0% 27%, rgb(104 78 42 / 0.95), rgb(78 56 30 / 0.55) 40%, transparent 72%),
+    radial-gradient(ellipse 40% 26% at 100% 25%, rgb(158 36 18 / 0.95), rgb(110 26 14 / 0.55) 40%, transparent 72%),
+    radial-gradient(ellipse 70% 14% at 45% 30%, rgb(60 38 20 / 0.55), transparent 75%),
+    radial-gradient(ellipse 42% 20% at 0% 57%, rgb(150 34 18 / 0.95), rgb(105 26 14 / 0.5) 42%, transparent 72%),
+    radial-gradient(ellipse 34% 24% at 96% 74%, rgb(128 100 58 / 0.95), rgb(92 70 40 / 0.5) 42%, transparent 72%),
+    radial-gradient(ellipse 60% 10% at 40% 62%, rgb(70 36 18 / 0.6), transparent 75%);
 }
-body:has(.glow-page) {
-  background-color: #000;
+@media (max-width: 640px) {
+  .glow-home {
+    background-image:
+      radial-gradient(ellipse 80% 11% at 0% 14%, rgb(104 78 42 / 0.9), rgb(78 56 30 / 0.5) 40%, transparent 72%),
+      radial-gradient(ellipse 80% 12% at 100% 30%, rgb(158 36 18 / 0.9), rgb(110 26 14 / 0.5) 40%, transparent 72%),
+      radial-gradient(ellipse 85% 10% at 0% 50%, rgb(150 34 18 / 0.9), rgb(105 26 14 / 0.45) 42%, transparent 72%),
+      radial-gradient(ellipse 85% 12% at 100% 72%, rgb(128 100 58 / 0.85), rgb(92 70 40 / 0.45) 42%, transparent 72%);
+  }
+}
+
+/* ===== About timeline (components/AboutTimeline.tsx) =====
+   --p = how far the fire has come down the line (0 → 1), set while scrolling.
+   [data-lit] on a step = the fire has reached it. Node x-position: 1.75rem on phones, the middle on desktop. */
+.tl {
+  --tl-x: 1.75rem;
+}
+@media (min-width: 768px) {
+  .tl {
+    --tl-x: 50%;
+  }
+}
+.tl-track,
+.tl-fill {
+  position: absolute;
+  left: var(--tl-x);
+  top: -2.5rem;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.tl-track {
+  bottom: -2.5rem;
+  background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.14) 0 6px, transparent 6px 12px);
+}
+.tl-fill {
+  height: calc((100% + 5rem) * var(--p, 0));
+  background: linear-gradient(to bottom, #f5a83c, #ff5a1f 55%, #e31b0e);
+  box-shadow: 0 0 12px rgb(255 90 30 / 0.7);
+}
+/* The flame head: a bright spark at the tip of the fire while it travels down the line. */
+.tl-fill::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff6d8 0 22%, #ffb347 45%, rgb(255 90 30 / 0) 72%);
+  box-shadow: 0 0 20px 5px rgb(255 110 40 / 0.55);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.tl[data-burning] .tl-fill::after {
+  opacity: 1;
+}
+
+.tl-hub {
+  display: flex;
+  justify-content: center;
+}
+.tl-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 9999px;
+  border: 2px solid rgb(255 255 255 / 0.12);
+  background: radial-gradient(circle at 50% 35%, #1f150d, #0a0705 70%);
+  color: rgb(255 255 255 / 0.35);
+  font-size: 1.5rem;
+  line-height: 1;
+  transition:
+    color 400ms ease,
+    border-color 400ms ease,
+    box-shadow 500ms ease,
+    text-shadow 500ms ease;
+}
+/* The faint dashed ring around the node. */
+.tl-node::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 9999px;
+  border: 1px dashed rgb(255 255 255 / 0.1);
+  transition: border-color 400ms ease;
+}
+/* The short line from the node to its word (to the right on phones; towards the word on desktop). */
+.tl-link {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + 1.75rem);
+  width: 1.25rem;
+  height: 1px;
+  background: rgb(255 255 255 / 0.14);
+  transition: background 400ms ease, box-shadow 400ms ease;
+}
+.tl-link::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: currentColor;
+  color: rgb(255 255 255 / 0.25);
+  transition: color 400ms ease;
+}
+@media (min-width: 768px) {
+  .tl-link {
+    width: auto;
+    right: 0;
+  }
+  .tl-hub-left .tl-link {
+    left: 0;
+    right: calc(50% + 1.75rem);
+  }
+  .tl-hub-left .tl-link::after {
+    right: auto;
+    left: -2px;
+  }
+}
+
+/* The step's word: huge condensed type, a cold ashen outline until the fire reaches it.
+   Then it fills with fire from the bottom up (--heat-low → --heat-high, set per step in
+   AboutTimeline.tsx) and glows. The fill is a gradient clipped to the letters. */
+.tl-word {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.28);
+  background-image: linear-gradient(to top, var(--heat-low), var(--heat-high));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 0%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  padding-bottom: 0.06em;
+  transition:
+    background-size 1100ms cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-text-stroke-color 700ms ease,
+    filter 900ms ease;
+}
+/* Sentence: soft grey, the highlighted words in bright white (no extra colours: the burning word is the colour). */
+.tl-text .text-ignite {
+  color: #fff;
+}
+/* The quiet box around each step: dark glass, thin light border, no colour of its own. */
+.tl-box {
+  position: relative;
+  padding: 1.5rem 1.5rem 1.75rem;
+  border-radius: 1.25rem;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: linear-gradient(180deg, rgb(38 31 24 / 0.85), rgb(18 14 11 / 0.9));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 24px 50px -20px rgb(0 0 0 / 0.8);
+  transition: border-color 600ms ease;
+}
+@media (min-width: 640px) {
+  .tl-box {
+    padding: 2rem 2.25rem 2.25rem;
+  }
+}
+.tl-item[data-lit] .tl-box {
+  border-color: rgb(255 255 255 / 0.22);
+}
+/* Embers flying off a word when it catches fire (once each time the fire reaches it). */
+.tl-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tl-sparks i {
+  position: absolute;
+  left: var(--x);
+  top: 18%;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff3c4 0 30%, var(--heat-high) 55%, transparent 72%);
+  box-shadow: 0 0 8px var(--heat-low);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tl-item[data-lit] .tl-sparks i {
+    animation: tl-spark 1500ms cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--d) + 350ms) both;
+  }
+}
+@keyframes tl-spark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -70px) scale(0.3);
+  }
+}
+.tl-text {
+  opacity: 0.45;
+  transform: translateY(8px);
+  transition:
+    opacity 600ms ease 200ms,
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1) 200ms;
+}
+
+/* Lit: the fire has reached this step. */
+.tl-item[data-lit] .tl-node {
+  color: #fff3dc;
+  border-color: #ff6a1f;
+  text-shadow: 0 0 10px rgb(255 120 40 / 0.8);
+  box-shadow:
+    0 0 0 4px rgb(255 90 30 / 0.1),
+    0 0 26px rgb(255 90 30 / 0.55),
+    inset 0 0 14px rgb(255 90 30 / 0.35);
+}
+.tl-item[data-lit] .tl-node::before {
+  border-color: rgb(255 120 40 / 0.3);
+}
+.tl-item[data-lit] .tl-link {
+  background: #ff6a1f;
+  box-shadow: 0 0 8px rgb(255 90 30 / 0.7);
+}
+.tl-item[data-lit] .tl-link::after {
+  color: #ffb060;
+}
+.tl-item[data-lit] .tl-word {
+  background-size: 100% 100%;
+  -webkit-text-stroke-color: transparent;
+  filter: drop-shadow(0 0 22px var(--heat-glow));
+}
+.tl-item[data-lit] .tl-text {
+  opacity: 1;
+  transform: none;
 }
 
 /* Small lift on hover, press down on click (only if the visitor is OK with motion). */

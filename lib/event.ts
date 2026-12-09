@@ -85,6 +85,8 @@ export const EVENT: EventInfo = {
     ],
   },
 
+  statsIntro: "Three days to turn *ideas* into *solutions*, with *mentors* at your side and plenty of *challenges* to crack.",
+
   stats: [
     { label: "Participants", value: "+70", text: "Expected *attendees* from various *universities*." },
     { label: "Mentors", value: "+10", text: "Expert *mentors* guiding *participants*." },

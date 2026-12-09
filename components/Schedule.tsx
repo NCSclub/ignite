@@ -17,32 +17,41 @@
 "use client";
 
 import { useState } from "react";
+import { anton } from "@/lib/fonts";
 import type { ScheduleDay } from "@/types/event";
 
 type ScheduleProps = {
   days: ScheduleDay[];
 };
 
+/** "Thursday 17 December 2026" → "Thu 17 Dec" (shown under each day tab). */
+function shortDate(date?: string) {
+  if (!date) return "";
+  const [weekday, day, month] = date.split(" ");
+  return [weekday?.slice(0, 3), day, month?.slice(0, 3)].filter(Boolean).join(" ");
+}
+
 export default function Schedule({ days }: ScheduleProps) {
   const [active, setActive] = useState(0);
   const day = days[active];
 
   return (
-    <section id="schedule" className="scroll-mt-24 px-5 py-20">
+    <section id="schedule" className="scroll-mt-24 px-5 py-20 sm:py-24">
       <div className="mx-auto max-w-4xl">
         <h2 className="display text-center text-4xl text-white sm:text-5xl">
-          Event <span className="text-ignite">Schedule</span>
+          Event <span className="text-[#f5a83c]">Schedule</span>
         </h2>
 
-        {/* --gap = space between tabs. The orange "indicator" pill slides under the selected day. */}
+        {/* Day tabs, styled like the form's Yes / No choices. --gap = space between tabs.
+            The lit box ("indicator", with the ember edge) slides under the selected day. */}
         <div
           role="tablist"
           aria-label="Days"
-          className="relative mt-10 grid grid-cols-3 gap-(--gap) [--gap:0.75rem] sm:[--gap:3rem]"
+          className="relative mt-10 grid grid-cols-3 gap-(--gap) [--gap:0.5rem] sm:mt-12 sm:[--gap:1.25rem]"
         >
           <span
             aria-hidden="true"
-            className="tab-indicator absolute inset-y-0 left-0 rounded-full border border-[#8a2410] bg-[#4a170c] shadow-[0_0_28px_rgba(232,60,28,0.3)]"
+            className="sched-indicator tab-indicator absolute inset-y-0 left-0"
             style={{
               width: `calc((100% - ${days.length - 1} * var(--gap)) / ${days.length})`,
               transform: `translateX(calc(${active} * (100% + var(--gap))))`,
@@ -57,49 +66,50 @@ export default function Schedule({ days }: ScheduleProps) {
               aria-selected={i === active}
               aria-controls="day-panel"
               onClick={() => setActive(i)}
-              className={`relative rounded-full border px-3 py-3 text-base font-black uppercase transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:text-2xl ${
-                i === active
-                  ? "border-transparent text-[#ff3a1c]"
-                  : "border-[#5a1a0e] bg-[#2e0f08] text-[#d42a18] hover:text-[#ff3a1c]"
-              }`}
+              className="sched-tab relative flex flex-col items-center gap-1 rounded-[0.875rem] px-2 py-3 sm:py-4"
             >
-              {d.label}
+              <span className="text-base font-black uppercase sm:text-xl">{d.label}</span>
+              {d.date && <span className="text-[11px] font-semibold tracking-wide opacity-70 sm:text-xs">{shortDate(d.date)}</span>}
             </button>
           ))}
         </div>
 
-        {/* Times on the left, an orange line, titles on the right (like the design). */}
+        {/* The day's programme on a warm glass panel (like the registration form). */}
         <div
           id="day-panel"
           role="tabpanel"
           aria-labelledby={`day-tab-${active}`}
-          className="spotlight mt-12 rounded-2xl border border-white/10 bg-linear-to-b from-white/[0.06] to-white/[0.02] px-4 py-10 sm:px-16 sm:py-16"
+          className="relative mt-8 overflow-hidden rounded-3xl border border-white/[0.1] bg-[#120e0a]/80 px-5 py-9 shadow-[0_30px_80px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md sm:mt-10 sm:px-14 sm:py-12"
         >
+          {/* The ember edge along the top of the panel. */}
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-[10%] top-0 h-px bg-(image:--ember) shadow-[0_0_14px_1px_rgba(255,80,30,0.45)]" />
+
           {day.date && (
-            <p className="mb-8 text-center text-xs font-bold uppercase tracking-[0.2em] text-neutral-400 sm:mb-10 sm:text-sm">
-              {day.date}
-            </p>
+            <p className="mb-8 text-center text-sm font-semibold text-white/60 sm:mb-10 sm:text-base">{day.date}</p>
           )}
-          {/* key={active}: changing day re-plays the line + rows animation. */}
-          <ol key={active} className="line-draw relative space-y-6 before:absolute before:inset-y-0 before:left-[4.5rem] before:w-0.5 before:bg-ignite/80 sm:before:left-[6.5rem]">
+
+          {/* Times on the left (Anton, like the countdown), a thin ember line with a node per row, titles on the right.
+              key={active}: changing day re-plays the line + rows animation. */}
+          <ol key={active} className="sched-list line-draw relative space-y-7 sm:space-y-8">
             {day.items.map((item, index) => (
               <li
                 key={`${index}-${item.title}`}
-                className="row-in flex items-baseline gap-6 sm:gap-10"
+                className="row-in relative grid grid-cols-[3.75rem_1fr] items-baseline gap-x-7 sm:grid-cols-[5.5rem_1fr] sm:gap-x-12"
                 style={{ animationDelay: `${index * 60}ms` }}
               >
-                <span className="w-12 shrink-0 text-right text-lg font-bold text-ignite tabular-nums sm:w-16 sm:text-2xl">
-                  {item.time}
+                <span className="text-right tabular-nums">
+                  <span className={`${anton.className} block text-xl leading-none text-white sm:text-[1.7rem]`}>{item.time}</span>
                   {item.end && (
-                    <span className="block text-xs font-bold text-neutral-500 sm:text-sm">
+                    <span className="mt-1 block text-xs font-semibold text-white/40 sm:text-sm">
                       <span className="sr-only">to </span>– {item.end}
                     </span>
                   )}
                 </span>
-                <div className="pl-4 sm:pl-8">
+                <span aria-hidden="true" className="sched-node" />
+                <div>
                   <p className="display text-lg text-white sm:text-2xl">{item.title}</p>
-                  {item.speaker && <p className="text-sm text-neutral-400">{item.speaker}</p>}
-                  {item.description && <p className="mt-1 text-sm text-neutral-400">{item.description}</p>}
+                  {item.speaker && <p className="mt-1 text-sm text-white/55">{item.speaker}</p>}
+                  {item.description && <p className="mt-1 text-sm text-white/55">{item.description}</p>}
                 </div>
               </li>
             ))}

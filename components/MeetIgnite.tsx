@@ -1,46 +1,51 @@
 /*
  * COMPONENT: MeetIgnite
  * OWNER: Fadi
- * PURPOSE: The "Meet Ignite" cards of the design (participants, mentors, days).
- *          The numbers and text come from lib/event.ts (EVENT.stats).
+ * PURPOSE: "Ignite by the numbers": a title, one sentence, then the cards (participants, mentors, days).
+ *          The sentence, numbers and text come from lib/event.ts (EVENT.statsIntro, EVENT.stats).
  *          The numbers count up from 0 when the cards scroll into view (components/CountUp.tsx).
+ *          Colour: only the icons are orange; everything else is white (highlighted words = brighter white).
  */
 import CountUp from "@/components/CountUp";
 import Highlight from "@/components/Highlight";
 import FloatingShape from "@/components/FloatingShape";
+import { anton } from "@/lib/fonts";
 import type { EventStat } from "@/types/event";
 
 type MeetIgniteProps = {
+  intro: string;
   stats: EventStat[];
 };
 
-export default function MeetIgnite({ stats }: MeetIgniteProps) {
+export default function MeetIgnite({ intro, stats }: MeetIgniteProps) {
   return (
-    <section className="relative overflow-x-clip px-5 py-20">
-      {/* 3D shapes from the Figma: glass bubbles on the left edge, pink swirl on the right edge. */}
-      <FloatingShape src="/shapes/bubbles.webp" depth={0.3} delay={1} rotate={10} className="absolute -top-16 -left-10 w-28 opacity-70 sm:-left-6 sm:w-44 sm:opacity-100 lg:w-52" />
+    <section className="relative overflow-x-clip px-5 pt-16 pb-20 sm:pt-20">
+      {/* 3D shape from the Figma: pink swirl on the right edge. */}
       <FloatingShape src="/shapes/swirl.webp" depth={0.35} delay={3} rotate={-12} className="absolute -right-12 bottom-0 w-32 opacity-70 sm:-right-8 sm:w-52 sm:opacity-100 lg:w-64" />
       <div className="relative mx-auto max-w-4xl">
         <h2 className="display text-center text-4xl text-white sm:text-5xl">
-          <span className="text-ignite">Meet</span> Ignite
+          <span className="text-[#f5a83c]">Ignite</span> by the numbers
         </h2>
+        <p className="mx-auto mt-8 max-w-xl text-center text-sm font-bold uppercase leading-relaxed text-white/60 sm:text-base [&_.text-ignite]:text-white">
+          <Highlight text={intro} />
+        </p>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-3">
+        <div className="mt-12 grid gap-6 sm:mt-14 sm:grid-cols-3">
           {stats.map((stat, i) => (
             <div
               key={stat.label}
-              className="spotlight lift rounded-xl sm:min-h-56 border border-white/10 bg-linear-to-b from-white/[0.07] to-white/[0.02] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_40px_rgba(0,0,0,0.4)]"
+              className="group relative rounded-[1.25rem] border border-white/[0.14] bg-linear-to-b from-[#261f18]/85 to-[#120e0b]/90 p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_24px_50px_-20px_rgba(0,0,0,0.8)] transition-colors duration-300 hover:border-white/25 sm:min-h-60"
             >
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#2a2a2a] text-[#e0281c]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#ff6a1f]/25 bg-[#ff6a1f]/10 text-[#ff6a1f]">
                   {ICONS[i % ICONS.length]}
                 </span>
-                <span className="text-lg font-black uppercase text-white">{stat.label}</span>
+                <span className="text-base font-black uppercase tracking-wide text-white">{stat.label}</span>
               </div>
-              <p className="display mt-5 text-5xl text-ignite">
+              <p className={`${anton.className} mt-6 text-6xl leading-none text-white sm:text-7xl`}>
                 <CountUp value={stat.value} />
               </p>
-              <p className="mt-3 text-xs font-bold uppercase leading-snug text-white">
+              <p className="mt-4 text-xs font-bold uppercase leading-snug text-white/55 sm:text-[0.8rem] [&_.text-ignite]:text-white">
                 <Highlight text={stat.text} />
               </p>
             </div>

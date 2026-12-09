@@ -39,6 +39,11 @@ export default function HomePage() {
   return (
     <>
       <Spotlight />
+      {/* Hero + About sit on ONE background layer (".glow-home" in app/globals.css): gold left / red right
+          behind the hero, then red left / gold right behind About, all blending into each other, so there
+          is no line between the two sections. It fades out at the bottom into the site background. */}
+      <div className="relative">
+      <div aria-hidden="true" className="glow-bg glow-home pointer-events-none absolute inset-x-0 -top-40 bottom-0 [mask-image:linear-gradient(to_bottom,black_calc(100%-12rem),transparent)]" />
       <Hero
         title={EVENT.name}
         tagline={EVENT.tagline}
@@ -49,7 +54,8 @@ export default function HomePage() {
         <Countdown targetDate={EVENT.startDate} />
       </Hero>
       <Reveal><About intro={EVENT.about.intro} pillars={EVENT.about.pillars} /></Reveal>
-      <Reveal><MeetIgnite stats={EVENT.stats} /></Reveal>
+      </div>
+      <Reveal><MeetIgnite intro={EVENT.statsIntro} stats={EVENT.stats} /></Reveal>
       <Reveal><Schedule days={EVENT.days} /></Reveal>
       <Reveal><Faq items={EVENT.faq} email={EVENT.contact.email} /></Reveal>
       <Reveal><Sponsoring email={EVENT.contact.email} /></Reveal>

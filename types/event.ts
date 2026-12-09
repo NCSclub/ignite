@@ -78,6 +78,8 @@ export type EventInfo = {
   /** The "About Ignite" section: one intro sentence + the Think / Imagine / Innovate blocks. */
   about: { intro: string; pillars: AboutPillar[] };
   /** The "Meet Ignite" cards (participants, mentors, days). */
+  /** The sentence under the "Ignite by the numbers" title, *stars* = highlighted words. */
+  statsIntro: string;
   stats: EventStat[];
   navLinks: NavLink[];
   /** Frequently asked questions (the FAQ section). */

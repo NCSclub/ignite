@@ -15,7 +15,6 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Embers from "@/components/Embers";
-import Glow from "@/components/Glow";
 
 type HeroProps = {
   title: string;
@@ -55,11 +54,11 @@ export default function Hero({
 }: HeroProps) {
   return (
     <section className="relative overflow-x-clip px-5 pt-10 pb-20 sm:pt-12 sm:pb-28">
-      {/* Background from the design: black with the gold → red glow (components/Glow.tsx). */}
-      <Glow>
-        {/* Orange sparks rising slowly. */}
+      {/* Little flames rising slowly. (The glow behind the hero is painted by app/page.tsx,
+          as one layer shared with the About section, so there is no line between them.) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-40 bottom-0 [mask-image:linear-gradient(to_bottom,black_80%,transparent)]">
         <Embers className="absolute inset-0 h-full w-full" />
-      </Glow>
+      </div>
 
       <div className="relative mx-auto flex max-w-5xl flex-col items-center text-center">
         {/* "flame": the logo's glow breathes slowly. */}
