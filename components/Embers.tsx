@@ -99,7 +99,7 @@ export default function Embers({ className = "" }: { className?: string }) {
     const spark = makeSparkSprite();
     if (!flame || !spark) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = 1;
     let width = 0;
     let height = 0;
     let small = false;
@@ -128,6 +128,8 @@ export default function Embers({ className = "" }: { className?: string }) {
       width = rect.width;
       height = rect.height;
       small = width < 768;
+      // Phones: draw at 1.5x at most (looks the same on a small screen, much less work each frame).
+      dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       const count = Math.round(Math.min(40, width / (small ? 30 : 34))); // fewer on phones

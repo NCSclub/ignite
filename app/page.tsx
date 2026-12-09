@@ -29,7 +29,6 @@ import Schedule from "@/components/Schedule";
 import Faq from "@/components/Faq";
 import Sponsoring from "@/components/Sponsoring";
 import Reveal from "@/components/Reveal";
-import Spotlight from "@/components/Spotlight";
 import { EVENT } from "@/lib/event";
 
 export type HomePageProps = PageProps<"/">;
@@ -38,7 +37,6 @@ export type HomePageProps = PageProps<"/">;
 export default function HomePage() {
   return (
     <>
-      <Spotlight />
       {/* Hero + About sit on ONE background layer (".glow-home" in app/globals.css): gold left / red right
           behind the hero, then red left / gold right behind About, all blending into each other, so there
           is no line between the two sections. It fades out at the bottom into the site background. */}

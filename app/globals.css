@@ -609,26 +609,32 @@ div:focus-within > .form-label {
   background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.14) 0 6px, transparent 6px 12px);
 }
 .tl-fill {
-  height: calc((100% + 5rem) * var(--p, 0));
+  height: calc(100% + 5rem);
   background: linear-gradient(to bottom, #f5a83c, #ff5a1f 55%, #e31b0e);
   box-shadow: 0 0 12px rgb(255 90 30 / 0.7);
+  /* Grows with a scale (GPU), not by changing its height: smooth while scrolling. */
+  transform-origin: top;
+  transform: scaleY(var(--p, 0));
+  will-change: transform;
 }
-/* The flame head: a bright spark at the tip of the fire while it travels down the line. */
-.tl-fill::after {
-  content: "";
+/* The flame head: a bright spark at the tip of the fire while it travels down the line (moved with a transform). */
+.tl-head {
   position: absolute;
-  left: 50%;
-  bottom: -7px;
+  left: var(--tl-x);
+  top: -2.5rem;
   width: 14px;
   height: 14px;
-  margin-left: -7px;
+  margin: -7px 0 0 -7px;
   border-radius: 9999px;
   background: radial-gradient(circle, #fff6d8 0 22%, #ffb347 45%, rgb(255 90 30 / 0) 72%);
   box-shadow: 0 0 20px 5px rgb(255 110 40 / 0.55);
+  pointer-events: none;
   opacity: 0;
+  transform: translateY(var(--tip, 0px));
+  will-change: transform;
   transition: opacity 300ms ease;
 }
-.tl[data-burning] .tl-fill::after {
+.tl[data-burning] .tl-head {
   opacity: 1;
 }
 
@@ -715,9 +721,8 @@ div:focus-within > .form-label {
   background-clip: text;
   padding-bottom: 0.06em;
   transition:
-    background-size 1100ms cubic-bezier(0.22, 1, 0.36, 1),
-    -webkit-text-stroke-color 700ms ease,
-    filter 900ms ease;
+    background-size 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-text-stroke-color 450ms ease;
 }
 /* Sentence: soft grey, the highlighted words in bright white (no extra colours: the burning word is the colour). */
 .tl-text .text-ignite {
@@ -762,7 +767,7 @@ div:focus-within > .form-label {
 }
 @media (prefers-reduced-motion: no-preference) {
   .tl-item[data-lit] .tl-sparks i {
-    animation: tl-spark 1500ms cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--d) + 350ms) both;
+    animation: tl-spark 1100ms cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--d) + 200ms) both;
   }
 }
 @keyframes tl-spark {
@@ -782,8 +787,8 @@ div:focus-within > .form-label {
   opacity: 0.45;
   transform: translateY(8px);
   transition:
-    opacity 600ms ease 200ms,
-    transform 700ms cubic-bezier(0.22, 1, 0.36, 1) 200ms;
+    opacity 450ms ease 100ms,
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1) 100ms;
 }
 
 /* Lit: the fire has reached this step. */
@@ -897,45 +902,10 @@ div:focus-within > .form-label {
 /* ===== Polish & motion (Fadi). Everything that moves is inside "no-preference",
    so people who asked their device to reduce motion get a calm, still page. ===== */
 
-/* Soft orange light that follows the mouse (components/Spotlight.tsx sets --mx / --my). */
-.spotlight {
-  position: relative;
-  isolation: isolate;
-}
-.spotlight::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  opacity: 0;
-  transition: opacity 300ms ease;
-  background: radial-gradient(
-    380px circle at var(--mx, 50%) var(--my, 50%),
-    rgb(232 96 28 / 0.16),
-    transparent 60%
-  );
-}
-.spotlight:hover::before {
-  opacity: 1;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  /* Cards lift a little under the mouse. */
-  .lift {
-    transition:
-      transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 300ms ease,
-      box-shadow 350ms ease;
-  }
-  .lift:hover {
-    transform: translateY(-6px);
-    border-color: rgb(232 96 28 / 0.35);
-    box-shadow: 0 24px 50px rgb(0 0 0 / 0.5), 0 0 40px rgb(232 96 28 / 0.12);
-  }
 
-  /* The logo breathes like a flame. */
-  .flame {
+  /* The logo breathes like a flame: only the glow behind it pulses (opacity + scale = smooth on phones). */
+  .flame::before {
     animation: flame 3.2s ease-in-out infinite;
   }
 
@@ -961,13 +931,30 @@ div:focus-within > .form-label {
   }
 }
 
+/* The warm glow behind the hero logo (it does not move for people who reduce motion). */
+.flame {
+  position: relative;
+  isolation: isolate;
+}
+.flame::before {
+  content: "";
+  position: absolute;
+  inset: -18% -8%;
+  z-index: -1;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgb(255 110 40 / 0.45), rgb(232 96 28 / 0.15) 55%, transparent);
+  opacity: 0.6;
+  pointer-events: none;
+}
 @keyframes flame {
   0%,
   100% {
-    filter: drop-shadow(0 6px 30px rgb(232 96 28 / 0.35));
+    opacity: 0.55;
+    transform: scale(0.96);
   }
   50% {
-    filter: drop-shadow(0 6px 42px rgb(255 110 40 / 0.6));
+    opacity: 1;
+    transform: scale(1.04);
   }
 }
 

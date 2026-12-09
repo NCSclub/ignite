@@ -79,7 +79,7 @@ export default function Schedule({ days }: ScheduleProps) {
           id="day-panel"
           role="tabpanel"
           aria-labelledby={`day-tab-${active}`}
-          className="relative mt-8 overflow-hidden rounded-3xl border border-white/[0.1] bg-[#120e0a]/80 px-5 py-9 shadow-[0_30px_80px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md sm:mt-10 sm:px-14 sm:py-12"
+          className="relative mt-8 overflow-hidden rounded-3xl border border-white/[0.1] bg-[#120e0a]/80 px-5 py-9 shadow-[0_30px_80px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] sm:mt-10 sm:px-14 sm:py-12"
         >
           {/* The ember edge along the top of the panel. */}
           <span aria-hidden="true" className="pointer-events-none absolute inset-x-[10%] top-0 h-px bg-(image:--ember) shadow-[0_0_14px_1px_rgba(255,80,30,0.45)]" />

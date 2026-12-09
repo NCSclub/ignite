@@ -49,24 +49,34 @@ export default function AboutTimeline({ pillars }: { pillars: AboutPillar[] }) {
     };
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return lightAll();
 
+    const nodes = items.map((li) => li.querySelector<HTMLElement>(".tl-node"));
+    // The line overhangs the list by 2.5rem at the top and the bottom (see .tl-track in globals.css).
+    const overhang = () => parseFloat(getComputedStyle(document.documentElement).fontSize) * 2.5;
+    let extra = overhang();
+
     let frame = 0;
     const update = () => {
       frame = 0;
+      // 1) Measure everything first (reading only)...
       const box = list.getBoundingClientRect();
+      const nodeCenters = nodes.map((n) => {
+        if (!n) return Infinity;
+        const r = n.getBoundingClientRect();
+        return r.top + r.height / 2 - box.top;
+      });
       // The fire's tip is at 60% of the screen height: how far down the list has it got? (0 → 1)
       const tip = window.innerHeight * 0.6 - box.top;
       const p = Math.min(1, Math.max(0, tip / box.height));
-      list.style.setProperty("--p", String(p));
-      // The flame head on the line only shows while the fire is on its way down.
+      // 2) ...then write, once. The line and its flame head move with transforms only (smooth on phones).
+      list.style.setProperty("--p", p.toFixed(4));
+      list.style.setProperty("--tip", `${(p * (box.height + 2 * extra)).toFixed(1)}px`);
+      // The flame head only shows while the fire is on its way down.
       if (p > 0 && p < 1) list.dataset.burning = "";
       else delete list.dataset.burning;
-      for (const li of items) {
-        const node = li.querySelector<HTMLElement>(".tl-node");
-        if (!node) continue;
-        const n = node.getBoundingClientRect();
-        if (n.top + n.height / 2 - box.top <= tip) li.dataset.lit = "";
+      items.forEach((li, i) => {
+        if (nodeCenters[i] <= tip) li.dataset.lit = "";
         else delete li.dataset.lit;
-      }
+      });
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -79,11 +89,15 @@ export default function AboutTimeline({ pillars }: { pillars: AboutPillar[] }) {
       schedule();
     });
     observer.observe(list);
-    window.addEventListener("resize", schedule);
+    const onResize = () => {
+      extra = overhang();
+      schedule();
+    };
+    window.addEventListener("resize", onResize);
     return () => {
       observer.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", onResize);
       cancelAnimationFrame(frame);
     };
   }, []);
@@ -93,6 +107,7 @@ export default function AboutTimeline({ pillars }: { pillars: AboutPillar[] }) {
       {/* The line: a faint dashed track, and the glowing part that fills it while you scroll. */}
       <span aria-hidden="true" className="tl-track" />
       <span aria-hidden="true" className="tl-fill" />
+      <span aria-hidden="true" className="tl-head" />
 
       {pillars.map((pillar, i) => {
         const right = i % 2 === 1; // desktop: 2nd step on the right of the line

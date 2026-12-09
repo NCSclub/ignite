@@ -4,6 +4,8 @@
  * PURPOSE: The bar at the bottom of EVERY page (placed in app/layout.tsx): logo + tagline, event date and
  *          venue, the menu links, contact email, social links (only the ones filled in lib/event.ts),
  *          and the copyright line.
+ *          Phones keep it short: logo, tagline, date + venue, contact email and the copyright line only
+ *          (the page links, socials, Register button and the big faded wordmark show from tablet size up).
  */
 import Image from "next/image";
 import Link from "next/link";
@@ -31,12 +33,12 @@ export default function Footer({ clubName, location, year, tagline, dateText, em
 
   return (
     <footer className="relative mt-auto overflow-hidden border-t border-white/10 bg-[radial-gradient(90%_120%_at_50%_120%,rgba(232,96,28,0.16),transparent_65%)]">
-      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 pt-16 pb-10 sm:px-10 md:grid-cols-[1.3fr_0.8fr_1.3fr] lg:px-[62px]">
+      <div className="mx-auto grid max-w-[1440px] gap-8 px-5 pt-12 pb-8 text-center sm:px-10 md:gap-12 md:pt-16 md:pb-10 md:text-left md:grid-cols-[1.3fr_0.8fr_1.3fr] lg:px-[62px]">
         <div>
           <Link href="/" className="inline-block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite">
             <Image src="/ignite-logo.svg" alt={`Ignite – ${clubName}`} width={148} height={73} className="h-14 w-auto" />
           </Link>
-          <p className="mt-5 max-w-xs text-sm font-bold uppercase leading-relaxed text-white">{tagline}</p>
+          <p className="mx-auto mt-5 max-w-xs text-sm font-bold uppercase leading-relaxed text-white md:mx-0">{tagline}</p>
           <p className="mt-4 text-sm text-neutral-400">
             <span className="text-ignite">{dateText}</span>
             <br />
@@ -44,7 +46,7 @@ export default function Footer({ clubName, location, year, tagline, dateText, em
           </p>
         </div>
 
-        <nav aria-label="Footer">
+        <nav aria-label="Footer" className="hidden md:block">
           <p className={heading}>Explore</p>
           <ul className="space-y-3">
             {pages.map((l) => (
@@ -59,7 +61,7 @@ export default function Footer({ clubName, location, year, tagline, dateText, em
           <p className={heading}>Contact</p>
           <a href={`mailto:${email}`} className="block rounded-sm text-sm font-bold break-all text-neutral-300 transition-colors hover:text-ignite focus-visible:outline-2 focus-visible:outline-ignite">{email}</a>
           {shownSocials.length > 0 && (
-            <ul className="mt-5 flex flex-wrap gap-3">
+            <ul className="mt-5 hidden flex-wrap gap-3 md:flex">
               {shownSocials.map((s) => (
                 <li key={s.label}>
                   <a
@@ -76,7 +78,7 @@ export default function Footer({ clubName, location, year, tagline, dateText, em
           )}
           <a
             href="/register"
-            className="btn btn-primary mt-8 w-fit"
+            className="btn btn-primary mt-8 hidden w-fit md:inline-flex"
           >
             Register Now
           </a>
@@ -84,12 +86,12 @@ export default function Footer({ clubName, location, year, tagline, dateText, em
       </div>
 
       {/* Huge faded wordmark, cut by the bottom edge. */}
-      <p aria-hidden="true" className="display pointer-events-none -mb-[0.28em] select-none text-center text-[24vw] leading-none text-white/[0.04] lg:text-[17rem]">
+      <p aria-hidden="true" className="display pointer-events-none -mb-[0.28em] hidden select-none text-center text-[24vw] leading-none text-white/[0.04] md:block lg:text-[17rem]">
         Ignite
       </p>
 
       <div className="relative border-t border-white/10">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-5 py-6 text-xs font-bold uppercase tracking-wide text-neutral-500 sm:px-10 md:flex-row md:justify-between lg:px-[62px]">
+        <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-2 px-5 py-6 text-center text-xs font-bold uppercase tracking-wide text-neutral-500 sm:px-10 md:flex-row md:justify-between md:text-left lg:px-[62px]">
           <p>© {year} {clubName}</p>
           <p>Made with fire by the NCS team</p>
         </div>

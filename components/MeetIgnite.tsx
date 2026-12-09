@@ -8,7 +8,6 @@
  */
 import CountUp from "@/components/CountUp";
 import Highlight from "@/components/Highlight";
-import FloatingShape from "@/components/FloatingShape";
 import { anton } from "@/lib/fonts";
 import type { EventStat } from "@/types/event";
 
@@ -20,8 +19,6 @@ type MeetIgniteProps = {
 export default function MeetIgnite({ intro, stats }: MeetIgniteProps) {
   return (
     <section className="relative overflow-x-clip px-5 pt-16 pb-20 sm:pt-20">
-      {/* 3D shape from the Figma: pink swirl on the right edge. */}
-      <FloatingShape src="/shapes/swirl.webp" depth={0.35} delay={3} rotate={-12} className="absolute -right-12 bottom-0 w-32 opacity-70 sm:-right-8 sm:w-52 sm:opacity-100 lg:w-64" />
       <div className="relative mx-auto max-w-4xl">
         <h2 className="display text-center text-4xl text-white sm:text-5xl">
           <span className="text-[#f5a83c]">Ignite</span> by the numbers

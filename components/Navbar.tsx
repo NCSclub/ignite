@@ -19,6 +19,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { NavLink } from "@/types/event";
 
 type NavbarProps = {
@@ -30,6 +31,8 @@ const REGISTER_HREF = "/register";
 
 export default function Navbar({ clubName, links }: NavbarProps) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const hideLogoOnPhone = pathname === "/" && !open;
 
   const close = () => setOpen(false);
 
@@ -57,7 +60,8 @@ export default function Navbar({ clubName, links }: NavbarProps) {
         aria-label="Main"
         className="relative z-10 mx-auto flex max-w-[1440px] items-center justify-between px-5 py-4 sm:px-10 md:py-10 lg:px-[62px]"
       >
-        <Link href="/" onClick={close} className="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite">
+        {/* Phones, home page: no small logo here, the hero already shows the big one (it comes back when the menu is open). */}
+        <Link href="/" onClick={close} className={`shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite ${hideLogoOnPhone ? "hidden md:block" : ""}`}>
           <Image
             src="/ignite-logo.svg"
             alt={`Ignite – ${clubName}`}
@@ -88,7 +92,7 @@ export default function Navbar({ clubName, links }: NavbarProps) {
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}
-          className="-mr-2 p-2 text-white md:hidden"
+          className="-mr-2 ml-auto p-2 text-white md:hidden"
         >
           {/* Lucide "menu" / "x" icons, inlined so we don't add a dependency. */}
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

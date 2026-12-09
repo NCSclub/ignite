@@ -66,7 +66,7 @@ const labelClass = "form-label mb-2 ml-1 block text-sm font-semibold text-white/
 const errorClass = "mt-2 ml-1 text-sm text-[#ff8a70]";
 // The form card: warm dark glass over the page glow, lit from the top like the buttons.
 const cardClass =
-  "relative overflow-hidden rounded-3xl border border-white/[0.08] bg-[#120e0a]/80 p-5 shadow-[0_30px_80px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-md sm:px-12 sm:py-11";
+  "relative overflow-hidden rounded-3xl border border-white/[0.08] bg-[#120e0a]/80 p-5 shadow-[0_30px_80px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.05)] sm:px-12 sm:py-11";
 const invalidClass = "border-red-500/80 focus:border-red-500 focus:ring-red-500/30";
 
 /**

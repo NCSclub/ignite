@@ -7,7 +7,7 @@
  *          People who turned on "reduce motion" see it standing still.
  *
  * PROPS
- * - src:       "/shapes/flower.webp" ...
+ * - src:       "/shapes/chrome-star.webp" ...
  * - className: where it sits and how big it is (Tailwind: "absolute -right-10 top-20 w-40")
  * - depth:     how much it moves on scroll/mouse. 0.1 = far away (slow), 0.4 = close (fast).
  * - grey:      true = black and white, dimmed (like the "background" shapes in the design)
