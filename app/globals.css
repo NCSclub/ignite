@@ -409,6 +409,119 @@ html {
   box-shadow: 0 0 10px rgb(255 90 30 / 0.7);
 }
 
+/* ===== FAQ (components/Faq.tsx): one warm glass box per question ===== */
+.faq-item {
+  position: relative;
+  border-radius: 1.25rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: linear-gradient(180deg, rgb(34 27 20 / 0.82), rgb(16 12 9 / 0.88));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 20px 44px -22px rgb(0 0 0 / 0.8);
+  transition: border-color 250ms ease;
+}
+.faq-item:hover {
+  border-color: rgb(255 255 255 / 0.2);
+}
+/* Open: brighter border + the ember edge at the bottom (like the selected schedule day). */
+.faq-item::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  right: 50%;
+  bottom: -1px;
+  height: 1px;
+  background: var(--ember);
+  box-shadow: var(--ember-glow);
+  opacity: 0;
+  transition:
+    left 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    right 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 250ms ease;
+}
+.faq-item[data-open] {
+  border-color: rgb(255 255 255 / 0.22);
+}
+.faq-item[data-open]::after {
+  left: 10%;
+  right: 10%;
+  opacity: 1;
+}
+.faq-button {
+  border-radius: 1.25rem;
+  cursor: pointer;
+}
+.faq-button:focus-visible {
+  outline: 2px solid #f5a83c;
+  outline-offset: 3px;
+}
+/* The number: a tiny flip-clock card (like the form's step numbers). Gold when its question is open. */
+.faq-num {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.75rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #1c1712, #0e0b08);
+  box-shadow: 0 6px 14px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  color: rgb(255 255 255 / 0.4);
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: color 250ms ease, text-shadow 300ms ease;
+}
+.faq-num::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 55%;
+  height: 1px;
+  background: rgb(0 0 0 / 0.7);
+}
+.faq-item[data-open] .faq-num {
+  color: #f5a83c;
+  text-shadow: 0 0 12px rgb(245 168 60 / 0.55);
+}
+/* Plus / minus button. */
+.faq-toggle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  color: rgb(255 255 255 / 0.6);
+  transition:
+    color 200ms ease,
+    border-color 200ms ease;
+}
+.faq-button:hover .faq-toggle {
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.3);
+}
+.faq-toggle-v {
+  transform-origin: center;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.faq-item[data-open] .faq-toggle {
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.3);
+}
+.faq-item[data-open] .faq-toggle-v {
+  transform: scaleY(0);
+}
+@media (min-width: 640px) {
+  .faq-num {
+    width: 2.75rem;
+    height: 3rem;
+    font-size: 1.4rem;
+  }
+}
+
 /* The label of the field being typed in turns gold.
    Outside the "components" layer on purpose: it must beat the label's own Tailwind text colour. */
 .form-label {

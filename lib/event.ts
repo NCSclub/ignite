@@ -101,39 +101,19 @@ export const EVENT: EventInfo = {
     { label: "Sponsoring", href: "/#sponsoring" },
   ],
 
-  // The questions the club's past events (NCS Hack, Elevate, Arena) got the most, answered for Ignite.
+  // The 5 questions people need answered most (what, who, team, food, what to bring). The rest is on the page.
   faq: [
     {
       question: "What is Ignite?",
       answer: "Ignite is a *3-day ideathon* by Numidia Computer Society. Teams get a challenge, turn an idea into a solution with the help of mentors, then *pitch it to a jury*.",
     },
     {
-      question: "When and where does it take place?",
-      answer: "From *Thursday 17 to Saturday 19 December 2026* at Numidia Institute of Technology. Check-in opens Thursday at *17:00* and the event ends Saturday at *14:00*.",
-    },
-    {
       question: "Who can participate?",
-      answer: "Any *student*, from any university and any major. You don't need to be an expert: curiosity and the will to build are enough.",
-    },
-    {
-      question: "Is it free?",
-      answer: "Yes, entry is *free*. You just need to register before the event.",
-    },
-    {
-      question: "How do I register?",
-      answer: "Fill the form on the *Register* page. Each person registers on their own; teammates type the *same team name* so we can group you.",
+      answer: "Any *student*, from any university and any major. You don't need to be an expert: curiosity and the will to build are enough. Entry is *free*, you just need to register before the event.",
     },
     {
       question: "Do I need a team?",
       answer: "Teams are *2 to 4 people*. No team yet? Register solo and the organizers will help you *join a team* at the start of the event.",
-    },
-    {
-      question: "What will we work on?",
-      answer: "The challenge is revealed at the *opening ceremony* on Thursday. It's an ideathon: what counts is a strong idea, a clear solution and a *convincing pitch*.",
-    },
-    {
-      question: "How do we submit our project?",
-      answer: "On Saturday between *09:00 and 09:30*, the team lead sends the project on the *Submit* page (with the same email used to register). Final pitches start at *10:00*.",
     },
     {
       question: "Are food and drinks provided?",
@@ -142,10 +122,6 @@ export const EVENT: EventInfo = {
     {
       question: "What should I bring?",
       answer: "Your *laptop and charger*, your *student ID*, and anything you need to stay comfortable during the nights.",
-    },
-    {
-      question: "Are there prizes?",
-      answer: "Yes. Winners are announced and *awarded* at the closing ceremony on Saturday.",
     },
   ],
 
