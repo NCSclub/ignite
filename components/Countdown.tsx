@@ -28,6 +28,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Anton } from "next/font/google";
+
+// Heavy condensed digits, like the flip clock in the design.
+const anton = Anton({ weight: "400", subsets: ["latin"], display: "swap" });
 
 type CountdownProps = {
   targetDate: string;
@@ -60,12 +64,18 @@ function fromMs(msLeft: number): TimeLeft {
   };
 }
 
-/** One digit on a dark "flip clock" card, in the big condensed font of the titles. */
+/** One digit on a dark "flip clock" card, like the design: a huge condensed digit filling the card,
+ *  its top half nudged a little to the side (the card caught mid-flip). */
 function FlipTile({ digit }: { digit: string }) {
   return (
-    <span className="display relative flex h-[calc(var(--tile)*1.55)] w-(--tile) items-center justify-center overflow-hidden rounded-md border border-white/10 bg-linear-to-b from-[#1c1c1c] to-[#0a0a0a] text-[calc(var(--tile)*1.3)] tabular-nums text-white shadow-[0_8px_20px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.07)] sm:rounded-lg">
+    <span className={`${anton.className} relative block h-[calc(var(--tile)*1.5)] w-(--tile) overflow-hidden rounded-[calc(var(--tile)*0.14)] border border-white/[0.07] bg-linear-to-b from-[#161616] to-[#0d0d0d] text-[calc(var(--tile)*1.24)] leading-none text-white tabular-nums shadow-[0_10px_24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)]`}>
       {/* key={digit}: a new digit = a new element, so the flip animation plays again. */}
-      <span key={digit} className="flip-digit">{digit}</span>
+      <span key={digit} className="flip-digit absolute inset-0 translate-y-[2%]">
+        {/* top half, shifted slightly left */}
+        <span className="absolute inset-0 flex -translate-x-[4%] items-center justify-center [clip-path:inset(0_0_45%_0)]">{digit}</span>
+        {/* bottom half */}
+        <span className="absolute inset-0 flex items-center justify-center [clip-path:inset(55%_0_0_0)]">{digit}</span>
+      </span>
     </span>
   );
 }
@@ -85,8 +95,8 @@ export default function Countdown({ targetDate }: CountdownProps) {
   const units = [
     { label: "Days", value: timeLeft?.days },
     { label: "Hours", value: timeLeft?.hours },
-    { label: "Min", value: timeLeft?.minutes },
-    { label: "Sec", value: timeLeft?.seconds },
+    { label: "Minutes", value: timeLeft?.minutes },
+    { label: "Seconds", value: timeLeft?.seconds },
   ];
 
   if (timeLeft?.finished) {
@@ -107,20 +117,19 @@ export default function Countdown({ targetDate }: CountdownProps) {
       <p className="sr-only">{spoken}</p>
       {/* One row on every screen: DD HH MM SS, each pair crossed by one thin split line, like the design. */}
       {/* --tile = digit card width: shrinks with the phone screen so the 4 pairs always fit on one line. */}
-      <div aria-hidden="true" className="mx-auto flex w-fit items-start justify-center gap-3 [--tile:min(2.6rem,calc((100vw-7.5rem)/8))] sm:gap-4 sm:[--tile:3.25rem] lg:gap-5 lg:[--tile:3.75rem]">
+      <div aria-hidden="true" className="mx-auto flex w-fit items-start justify-center gap-[calc(var(--tile)*0.22)] [--tile:min(2.75rem,calc((100vw-5rem)/8.9))] sm:[--tile:3.75rem] lg:[--tile:5.25rem]">
         {units.map(({ label, value }) => {
           const text = value === undefined ? "--" : String(value).padStart(2, "0");
           return (
             <div key={label} className="flex flex-col items-center gap-2 sm:gap-3">
-              <div className="relative flex gap-1">
+              <div className="relative flex gap-[calc(var(--tile)*0.04)]">
                 {text.split("").map((digit, d) => (
                   <FlipTile key={d} digit={digit} />
                 ))}
-                <span className="absolute inset-x-[-3px] top-1/2 h-px bg-white/55" />
+                {/* the thin split line, slightly lower than the middle and a bit wider than the pair */}
+                <span className="absolute inset-x-[-2%] top-[55%] h-[max(1px,calc(var(--tile)*0.022))] bg-[#cfcfcf]" />
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/45 sm:text-[11px]">
-                {label}
-              </span>
+              <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-white/55 sm:text-xs">{label}</span>
             </div>
           );
         })}
