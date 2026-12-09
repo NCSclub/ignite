@@ -76,11 +76,12 @@ export default function Faq({ items, email }: FaqProps) {
           })}
         </ul>
 
-        <p className="mt-8 text-center text-sm text-white/55">
-          Another question?{" "}
-          <a href={`mailto:${email}`} className="font-bold text-[#f5a83c] underline-offset-4 hover:underline">
-            Email us
+        <p className="mt-10 text-center text-sm text-white/60 sm:text-base">
+          Still have a question? We&apos;d love to help,{" "}
+          <a href={`mailto:${email}`} className="font-bold text-[#f5a83c] underline decoration-[#f5a83c]/40 underline-offset-4 transition-colors hover:decoration-[#f5a83c]">
+            contact us
           </a>
+          .
         </p>
       </div>
     </section>
