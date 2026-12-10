@@ -398,7 +398,6 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
       )}
 
       <div className="relative mt-10 flex flex-col items-center gap-4 sm:mt-12">
-        <p className="text-sm text-white/45">All fields are required unless marked optional.</p>
         <button
           type="submit"
           disabled={loading}
