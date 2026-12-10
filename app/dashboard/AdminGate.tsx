@@ -80,9 +80,9 @@ function Login({ screen, onSignOut, onSignedIn }: { screen: Screen; onSignOut: (
   }
 
   return (
-    <div className="dash relative flex min-h-dvh flex-col overflow-hidden">
+    <div className="dash dash-login relative flex min-h-dvh flex-col overflow-hidden">
       {/* The hero's little flames, rising behind the page. */}
-      <Embers className="pointer-events-none absolute inset-0 h-full w-full" />
+      <Embers density={0.3} className="pointer-events-none absolute inset-0 h-full w-full" />
 
       <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 pt-6 sm:px-10 sm:pt-8">
         <Image src="/ignite-logo.svg" alt="Ignite" width={148} height={73} className="h-11 w-auto sm:h-12" priority />

@@ -5,7 +5,7 @@
  *          venue, the menu links, contact email, social links (only the ones filled in lib/event.ts),
  *          and the copyright line.
  *          Phones keep it short: logo, tagline, date + venue, contact email and the copyright line only
- *          (the page links, socials, Register button and the big faded wordmark show from tablet size up).
+ *          (the page links, socials and the big faded wordmark show from tablet size up).
  */
 import Image from "next/image";
 import Link from "next/link";
@@ -76,12 +76,6 @@ export default function Footer({ clubName, location, year, tagline, dateText, em
               ))}
             </ul>
           )}
-          <a
-            href="/register"
-            className="btn btn-primary mt-8 hidden w-fit md:inline-flex"
-          >
-            Register Now
-          </a>
         </div>
       </div>
 

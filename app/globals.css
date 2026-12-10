@@ -46,6 +46,75 @@ body::after {
   background-image: var(--grain);
 }
 
+/* ===== Signature background: isotherms =====
+   Thin gold contour lines of a heat field (public/isotherms.svg), like a thermal camera image of the
+   room: lines bunch up where it's "hot" (the sides, where the section glows are). Pinned to the screen,
+   very faint, fading out behind the text in the middle, and drifting very slowly (only transform, so it
+   costs nothing). Still for people who turned on "reduce motion". */
+.isotherms {
+  position: fixed;
+  inset: -4%; /* room for the slow drift, so no empty strip shows at the screen edge */
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.025; /* computers (phones: 0.05 below) */
+  -webkit-mask-image: radial-gradient(ellipse 55% 60% at 50% 50%, rgb(0 0 0 / 0.3), #000 85%);
+  mask-image: radial-gradient(ellipse 55% 60% at 50% 50%, rgb(0 0 0 / 0.3), #000 85%);
+}
+/* The map itself: a square just bigger than the screen's diagonal (+ room for the sways), so it can
+   turn all the way round without its edges showing, without being bigger than needed (a huge layer
+   is slow to move on big screens). Turned/moved by components/Isotherms.tsx. */
+.isotherms-map {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 136vmax;
+  height: 136vmax;
+  margin: -68vmax 0 0 -68vmax;
+  background: url("/isotherms.svg") center / cover no-repeat;
+  will-change: transform;
+}
+@media (max-width: 767px) {
+  .isotherms {
+    opacity: 0.05;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Slow drift on its own, on top of the scroll movement (outer layer = drift, map = scroll). */
+  .isotherms {
+    animation: isotherm-drift 48s ease-in-out infinite alternate;
+  }
+  /* The section glows breathe, slowly and out of step, like embers. */
+  .sec-glow {
+    animation: glow-breathe 9s ease-in-out infinite alternate;
+  }
+  .glow-about {
+    animation-delay: -3s;
+  }
+  .glow-numbers {
+    animation-delay: -6s;
+  }
+  .glow-schedule {
+    animation-delay: -4.5s;
+  }
+}
+@keyframes isotherm-drift {
+  from {
+    transform: translate3d(-1.5%, 1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(1.5%, -1.5%, 0) scale(1.04);
+  }
+}
+@keyframes glow-breathe {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* Big section titles ("ABOUT IGNITE", "MEET IGNITE"...): heavy, narrow, uppercase, like the design. */
 .display {
   font-weight: 900;

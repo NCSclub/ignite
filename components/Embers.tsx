@@ -87,7 +87,8 @@ function makeSparkSprite() {
   return sprite;
 }
 
-export default function Embers({ className = "" }: { className?: string }) {
+/** density: 1 = the hero's amount of flames, 0.3 = about a third of them. */
+export default function Embers({ className = "", density = 1 }: { className?: string; density?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -132,7 +133,7 @@ export default function Embers({ className = "" }: { className?: string }) {
       dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
-      const count = Math.round(Math.min(40, width / (small ? 30 : 34))); // fewer on phones
+      const count = Math.max(3, Math.round(Math.min(40, width / (small ? 30 : 34)) * density)); // fewer on phones
       particles = Array.from({ length: count }, () => spawn(true));
     };
 
@@ -204,7 +205,7 @@ export default function Embers({ className = "" }: { className?: string }) {
       visibility.disconnect();
       document.removeEventListener("visibilitychange", onTab);
     };
-  }, []);
+  }, [density]);
 
   return <canvas ref={ref} aria-hidden="true" className={`pointer-events-none ${className}`} />;
 }

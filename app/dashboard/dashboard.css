@@ -23,7 +23,8 @@ body:has(.dash) footer {
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
-  background: #000;
+  /* Transparent: the page behind is already black, and the heat-map lines (from the layout) show through. */
+  background: transparent;
   color: rgb(255 255 255 / 0.85);
 }
 /* The site's gradients, pinned behind everything: gold top left, orange in the middle, red bottom right. */
@@ -36,6 +37,33 @@ body:has(.dash) footer {
   background:
     radial-gradient(ellipse 45% 40% at 0% 0%, rgb(245 200 124 / 0.13), transparent 72%),
     radial-gradient(ellipse 45% 45% at 100% 100%, rgb(211 40 23 / 0.18), transparent 72%);
+}
+
+/* The site's signature heat-map lines (components/Isotherms.tsx), a bit fainter here (it's a working tool). */
+/* Like the first version: the whole map, only drifting slowly (no turning with the scroll), very faint.
+   (!important beats the turn that components/Isotherms.tsx writes on the element.) */
+body:has(.dash) .isotherms {
+  opacity: 0.045;
+}
+body:has(.dash) .isotherms-map {
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  transform: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dash::before {
+    animation: dash-breathe 10s ease-in-out infinite alternate;
+  }
+}
+@keyframes dash-breathe {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* ---------- surfaces ---------- */
