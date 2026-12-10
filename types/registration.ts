@@ -16,6 +16,7 @@
  *          discord             →   discord        (optional: send null if empty)
  *          teamName            →   team_name      (optional: only when they have a team)
  *          teamMembers         →   team_members   (optional: teammates' names, comma separated)
+ *          stayingOvernight    →   staying_overnight (true = sleeps at the venue, false = goes home)
  */
 
 /** What the registration form collects. */
@@ -32,6 +33,8 @@ export type RegistrationData = {
   discord?: string;
   /** Team name, written the same way by every member. Missing = registering alone. */
   teamName?: string;
+  /** Are they staying the night at the venue? */
+  stayingOvernight?: boolean;
   /** The teammates' full names, e.g. "Amel Hadj, Yacine Bouzid". */
   teamMembers?: string;
 };

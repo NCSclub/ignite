@@ -45,6 +45,7 @@ type RegistrationFormProps = {
 
 type HasTeam = "" | "yes" | "no";
 
+
 const emptyForm: RegistrationData = {
   fullName: "",
   email: "",
@@ -113,6 +114,8 @@ function Section({ step, title, className = "", children }: { step: string; titl
 export default function RegistrationForm({ eventName }: RegistrationFormProps) {
   const [form, setForm] = useState<RegistrationData>(emptyForm);
   const [hasTeam, setHasTeam] = useState<HasTeam>("");
+  // "Are you staying the night?" (same Yes / No style as the team question).
+  const [staying, setStaying] = useState<HasTeam>("");
   const [teamName, setTeamName] = useState("");
   const [members, setMembers] = useState<string[]>(emptyMembers);
   const [loading, setLoading] = useState(false);
@@ -149,14 +152,16 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
     setError(null);
 
     // Team fields are only sent when the person said "Yes".
-    const data: RegistrationData =
-      hasTeam === "yes"
+    const data: RegistrationData = {
+      ...(hasTeam === "yes"
         ? {
             ...form,
             teamName: teamName.trim(),
             teamMembers: members.map((m) => m.trim()).filter(Boolean).join(", "),
           }
-        : form;
+        : form),
+      stayingOvernight: staying ? staying === "yes" : undefined,
+    };
 
     try {
       const result = await registerUser(data);
@@ -165,6 +170,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
         setSuccess(true);
         setForm(emptyForm);
         setHasTeam("");
+        setStaying("");
         setTeamName("");
         setMembers(emptyMembers());
         setTouched({ phone: false, email: false });
@@ -370,6 +376,22 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
             </div>
           </div>
         )}
+      </Section>
+
+      <Section step="04" title="The night" className="relative mt-10 sm:mt-12">
+        <p id="staying-label" className={`${labelClass} mt-6`}>Are you staying the night at the venue?</p>
+        <div role="radiogroup" aria-labelledby="staying-label" className="grid grid-cols-2 gap-3 sm:max-w-md sm:gap-4">
+          {(["yes", "no"] as const).map((value) => (
+            <label key={value} className="choice sm:min-h-14">
+              <input
+                type="radio" name="stayingOvernight" value={value} required
+                checked={staying === value} onChange={() => setStaying(value)}
+                className="sr-only"
+              />
+              {value === "yes" ? "Yes" : "No"}
+            </label>
+          ))}
+        </div>
       </Section>
 
       {error && (

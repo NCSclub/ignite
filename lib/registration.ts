@@ -50,7 +50,7 @@ export async function registerUser(data: RegistrationData): Promise<RegisterResu
 
   try {
     // No .select() after .insert(): the website is not allowed to read the table back.
-    const { error } = await supabase.from("registrations").insert({
+    const row = {
       full_name: data.fullName.trim(),
       email: data.email.trim().toLowerCase(),
       phone: data.phone.trim(),
@@ -61,7 +61,16 @@ export async function registerUser(data: RegistrationData): Promise<RegisterResu
       discord: discord ? discord : null,
       // Team columns are only sent by people who have a team.
       ...(teamName ? { team_name: teamName, team_members: teamMembers || null } : {}),
-    });
+    };
+    const withStay: Record<string, unknown> =
+      data.stayingOvernight === undefined ? row : { ...row, staying_overnight: data.stayingOvernight };
+    let { error } = await supabase.from("registrations").insert(withStay);
+
+    // Safety net: if the database doesn't have the "staying_overnight" column yet (the SQL in
+    // supabase/schema.sql hasn't been run), register the person anyway, without that answer.
+    if (error && data.stayingOvernight !== undefined && error.message.includes("staying_overnight")) {
+      ({ error } = await supabase.from("registrations").insert(row));
+    }
 
     if (!error) return { success: true };
     return { success: false, error: friendlyRegistrationError(error) };
