@@ -38,6 +38,7 @@ import { useState, type ReactNode } from "react";
 import type { RegistrationData } from "@/types/registration";
 import { registerUser } from "@/lib/registration";
 import { anton } from "@/lib/fonts";
+import ThankYouDialog from "@/components/ThankYouDialog";
 
 type RegistrationFormProps = {
   eventName: string;
@@ -120,7 +121,8 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
   const [members, setMembers] = useState<string[]>(emptyMembers);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
+  // After a successful registration: the person's first name, shown in the thank-you window (null = closed).
+  const [thanksName, setThanksName] = useState<string | null>(null);
   // A field's message is shown once the person has left it (or tried to send the form).
   const [touched, setTouched] = useState({ phone: false, email: false });
 
@@ -167,7 +169,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
       const result = await registerUser(data);
 
       if (result.success) {
-        setSuccess(true);
+        setThanksName(form.fullName.trim().split(/\s+/)[0] ?? "");
         setForm(emptyForm);
         setHasTeam("");
         setStaying("");
@@ -184,19 +186,11 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
     }
   }
 
-  if (success) {
-    return (
-      <div role="status" className={`${cardClass} text-center`}>
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-[10%] top-0 h-px bg-(image:--ember) shadow-[0_0_14px_1px_rgba(255,80,30,0.45)]" />
-        <p className="display text-4xl text-white sm:text-6xl">
-          You&apos;re <span className="text-[#f5a83c]">registered!</span>
-        </p>
-        <p className="mt-4 text-white/70 sm:text-lg">See you at {eventName}.</p>
-      </div>
-    );
-  }
-
   return (
+    <>
+    {thanksName !== null && (
+      <ThankYouDialog firstName={thanksName} eventName={eventName} onClose={() => setThanksName(null)} />
+    )}
     <form
       onSubmit={handleSubmit}
       aria-label={`Register for ${eventName}`}
@@ -414,5 +408,6 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
         </button>
       </div>
     </form>
+    </>
   );
 }

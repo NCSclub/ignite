@@ -131,7 +131,7 @@ function Login({ screen, onSignOut, onSignedIn }: { screen: Screen; onSignOut: (
                     <Icon name={visible ? "eyeOff" : "eye"} className="h-5 w-5" />
                   </button>
                 </div>
-                <button type="submit" disabled={sending || !password} className="dash-btn dash-btn--fill min-h-14 px-8 text-base sm:min-w-40">
+                <button type="submit" disabled={sending || !password} className="dash-flame min-h-14 px-8 sm:min-w-40">
                   {sending ? "Checking…" : "Enter"}
                 </button>
               </div>

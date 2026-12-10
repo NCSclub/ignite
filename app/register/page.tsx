@@ -43,9 +43,7 @@ export default function RegisterPage() {
         <p className="mt-4 mb-8 flex flex-col items-center gap-1 text-center text-sm text-white/60 sm:mb-12 sm:flex-row sm:justify-center sm:gap-2 sm:text-base">
           <span>{EVENT.dateText}</span>
           <span aria-hidden="true" className="hidden text-[#f5a83c] sm:inline">·</span>
-          <span>
-            {EVENT.location} <span aria-hidden="true" className="text-[#f5a83c]">·</span> Free entry
-          </span>
+          <span>{EVENT.location}</span>
         </p>
         <RegistrationForm eventName={EVENT.name} />
       </div>
