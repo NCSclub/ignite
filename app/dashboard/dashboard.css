@@ -158,92 +158,38 @@ body:has(.dash) footer {
   padding: 0;
 }
 
-/* The login's button is a match: no box. The word "Ignite" (same huge condensed type as "ADMIN ONLY")
-   with a little cartoon flame. Empty password = cold outline, unlit. Password typed = it lights up:
-   the flame fills with fire and the word fills gold → red from the bottom (like the About words). */
-.ignite-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.2rem 0.25rem;
-  background: none;
-  border: 0;
+/* The login's Enter button: flat flame orange, sharp corners, black text. No gradient, no glow.
+   Empty password: a thin outline with grey text (clearly "not ready yet", not a dimmed colour). */
+.login-enter {
+  min-height: 3.5rem;
+  min-width: 9rem;
+  padding: 0 1.75rem;
+  border: 1px solid #ff5a1f;
+  border-radius: 3px;
+  background: #ff5a1f;
+  color: #140a04;
+  font-size: 1.05rem;
+  font-weight: 700;
   cursor: pointer;
-  font-size: clamp(2.6rem, 7vw, 3.6rem);
-  line-height: 0.9;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
 }
-.ignite-btn:disabled {
-  cursor: not-allowed;
+.login-enter:hover:not(:disabled) {
+  background: #ff7038;
+  border-color: #ff7038;
 }
-.ignite-btn:focus-visible {
+.login-enter:active:not(:disabled) {
+  background: #e84a12;
+  border-color: #e84a12;
+}
+.login-enter:focus-visible {
   outline: 2px solid var(--gold);
-  outline-offset: 6px;
+  outline-offset: 4px;
 }
-.ignite-btn__word {
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.32);
-  background-image: linear-gradient(to top, #e31b0e, #ff6a1f 45%, #ffc25a);
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  background-size: 100% 0%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  padding-bottom: 0.06em;
-  transition:
-    background-size 500ms cubic-bezier(0.22, 1, 0.36, 1),
-    -webkit-text-stroke-color 300ms ease;
-}
-.ignite-btn__flame {
-  width: 0.75em;
-  height: 1em;
-  flex-shrink: 0;
-  overflow: visible;
-  transform-origin: 50% 100%;
-}
-.ignite-btn__outer {
-  fill: transparent;
-  stroke: rgb(255 255 255 / 0.32);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-  transition: fill 300ms ease, stroke 300ms ease;
-}
-.ignite-btn__core {
-  fill: transparent;
-  transition: fill 300ms ease 120ms;
-}
-/* Lit: the password is typed. */
-.ignite-btn:not(:disabled) .ignite-btn__word {
-  background-size: 100% 100%;
-  -webkit-text-stroke-color: transparent;
-}
-.ignite-btn:not(:disabled) .ignite-btn__outer {
-  fill: url(#ignite-flame-fill);
-  stroke: transparent;
-}
-.ignite-btn:not(:disabled) .ignite-btn__core {
-  fill: #fff1c4;
-}
-.ignite-btn:not(:disabled) .ignite-btn__flame {
-  filter: drop-shadow(0 0 10px rgb(255 106 31 / 0.55));
-}
-@media (prefers-reduced-motion: no-preference) {
-  /* Pointing at the lit match: the flame flickers. */
-  .ignite-btn:not(:disabled):hover .ignite-btn__flame,
-  .ignite-btn:not(:disabled):focus-visible .ignite-btn__flame {
-    animation: ignite-flicker 900ms ease-in-out infinite;
-  }
-}
-@keyframes ignite-flicker {
-  0%,
-  100% {
-    transform: scale(1, 1) rotate(0deg);
-  }
-  35% {
-    transform: scale(0.94, 1.08) rotate(-3deg);
-  }
-  70% {
-    transform: scale(1.04, 0.96) rotate(2deg);
-  }
+.login-enter:disabled {
+  background: transparent;
+  border-color: rgb(255 255 255 / 0.2);
+  color: rgb(255 255 255 / 0.4);
+  cursor: not-allowed;
 }
 
 /* ---------- segmented switches (ALL / TEAMS / SOLO, grid / list) ---------- */
