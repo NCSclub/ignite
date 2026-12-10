@@ -29,7 +29,7 @@ const link =
 
 export default function Footer({ clubName, location, year, tagline, dateText, email, links = [], socials = [] }: FooterProps) {
   const shownSocials = socials.filter((s) => s.href);
-  const pages = [...links, { label: "Register", href: "/register" }, { label: "Submit project", href: "/submit" }];
+  const pages = [...links, { label: "Register", href: "/register" }];
 
   return (
     <footer className="relative mt-auto overflow-hidden border-t border-white/10 bg-[radial-gradient(90%_120%_at_50%_120%,rgba(232,96,28,0.16),transparent_65%)]">
