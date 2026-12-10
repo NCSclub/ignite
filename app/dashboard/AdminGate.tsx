@@ -131,8 +131,26 @@ function Login({ screen, onSignOut, onSignedIn }: { screen: Screen; onSignOut: (
                     <Icon name={visible ? "eyeOff" : "eye"} className="h-5 w-5" />
                   </button>
                 </div>
-                <button type="submit" disabled={sending || !password} className="dash-flame min-h-14 px-8 sm:min-w-40">
-                  {sending ? "Checking…" : "Enter"}
+                {/* The button is a match: a cold outline until the password is typed, then it lights up. */}
+                <button
+                  type="submit"
+                  disabled={sending || !password}
+                  aria-label={sending ? "Checking the password" : "Ignite, enter the dashboard"}
+                  className="ignite-btn"
+                >
+                  <svg className="ignite-btn__flame" viewBox="0 0 48 64" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="ignite-flame-fill" x1="0" y1="1" x2="0" y2="0">
+                        <stop offset="0%" stopColor="#e31b0e" />
+                        <stop offset="55%" stopColor="#ff6a1f" />
+                        <stop offset="100%" stopColor="#ffc25a" />
+                      </linearGradient>
+                    </defs>
+                    {/* outer flame, then its yellow core (the same cartoon flame as the ones rising behind) */}
+                    <path className="ignite-btn__outer" d="M27 3c2 9 9 14 12 22 4 10 1 21-7 27-5 4-11 6-17 4C7 53 3 45 4 37c1-6 5-10 8-14 1 5 4 8 7 9-2-9 1-18 8-29z" />
+                    <path className="ignite-btn__core" d="M24 30c1 5 6 8 6 14 0 5-3 9-7 9s-7-3-7-7c0-4 3-6 4-9 1 3 2 4 4 4-1-4-1-7 0-11z" />
+                  </svg>
+                  <span className="ignite-btn__word display">{sending ? "Igniting…" : "Ignite"}</span>
                 </button>
               </div>
               {error && (
