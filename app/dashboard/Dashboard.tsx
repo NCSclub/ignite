@@ -55,8 +55,8 @@ const matchesNight = (r: RegistrationRow, f: NightFilter) => stayOf(r) === f;
 /** The overnight columns: label and colour of the count. */
 const NIGHTS: { key: NightFilter; label: string; tone: string }[] = [
   { key: "yes", label: "Staying", tone: "#f5a83c" },
-  { key: "no", label: "Not staying", tone: "rgb(255 255 255 / 0.55)" },
-  { key: "unknown", label: "No answer", tone: "rgb(255 255 255 / 0.3)" },
+  { key: "no", label: "Not staying", tone: "#f4efe8" },
+  { key: "unknown", label: "No answer", tone: "rgb(255 255 255 / 0.45)" },
 ];
 
 /* ---- "Is this the same person?" for teammates' names typed by hand: four teammates spell each other
@@ -289,7 +289,7 @@ export default function Dashboard({ userEmail, onSignOut }: { userEmail: string;
               <Icon name="refresh" /> {loading ? "Refreshing…" : "Refresh"}
             </button>
             <button type="button" onClick={() => setEditing(null)} className="dash-btn dash-btn--fill">
-              <Icon name="plus" /> Add
+              <Icon name="plus" /> Add participant
             </button>
           </div>
         </div>
@@ -437,7 +437,7 @@ export default function Dashboard({ userEmail, onSignOut }: { userEmail: string;
         <section aria-labelledby="projects-title" className="dash-card mt-10 p-5 sm:p-6">
           <h2 id="projects-title" className="display flex items-center gap-2 text-2xl text-white">
             <Icon name="folder" className="h-6 w-6 text-[#f5a83c]" /> Projects
-            <span className="dash-count ml-1" style={{ "--tone": "#f5a83c" } as CSSProperties}>{submissions.length}</span>
+            <span className="ml-2 text-base font-semibold normal-case text-white/40">{submissions.length}</span>
           </h2>
           {submissions.length === 0 ? (
             <p className="mt-3 text-white/50">No projects yet. Teams send them on the Submit page on the last day.</p>
@@ -539,13 +539,11 @@ function Stat({
 }) {
   return (
     <article className="dash-card dash-stat p-5" style={{ "--tone": tone, "--glow": glow } as CSSProperties}>
-      <div className="relative flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
+      <div className="flex items-center justify-between gap-3">
+        <p className="dash-label-caps truncate">{label}</p>
         <span className="dash-icon"><Icon name={icon} /></span>
-        <div className="min-w-0">
-          <p className="dash-label-caps truncate">{label}</p>
-          <p className="display mt-1 text-4xl text-white">{value}</p>
-        </div>
       </div>
+      <p className="display mt-4 text-5xl text-white sm:text-6xl">{value}</p>
       {children && <div className="relative">{children}</div>}
     </article>
   );
@@ -601,8 +599,8 @@ function PersonCard({
       <div className="flex items-start gap-4">
         <span className="dash-avatar">{person.full_name.charAt(0).toUpperCase()}</span>
         <div className="min-w-0">
-          <h3 className="truncate text-lg font-black uppercase text-white">{person.full_name}</h3>
-          <p className="truncate text-sm font-semibold text-white/65">{person.email}</p>
+          <h3 className="truncate text-base font-semibold text-white">{person.full_name}</h3>
+          <p className="truncate text-sm text-white/55">{person.email}</p>
           <p className="truncate text-xs text-white/40">{person.university} · {person.year_of_study} · {person.phone}</p>
         </div>
       </div>

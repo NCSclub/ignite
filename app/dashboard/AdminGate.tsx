@@ -4,6 +4,9 @@
  *          see signInWithPassword in lib/admin.ts). The password is checked by Supabase, never stored
  *          in this code. Only accounts in the "admins" table can read the data (supabase/schema.sql).
  *          Then it shows the dashboard (Dashboard.tsx).
+ *
+ *          The login is never remembered: leaving /dashboard (another page of the site, refresh, closing
+ *          the tab) signs out, so coming back always asks for the password again.
  */
 "use client";
 
@@ -16,30 +19,36 @@ import { checkIsOrganizer, signInWithPassword } from "@/lib/admin";
 import Dashboard from "./Dashboard";
 import Icon from "./icons";
 
-type Screen = "loading" | "signedOut" | "notOrganizer" | "ready";
+type Screen = "signedOut" | "notOrganizer" | "ready";
+
+/** Forgets the login in this browser (only here: other devices stay signed in). */
+function forgetLogin() {
+  return supabase?.auth.signOut({ scope: "local" });
+}
 
 export default function AdminGate() {
-  // No database connection (.env.local missing) → straight to the login screen, which explains it on submit.
-  const [screen, setScreen] = useState<Screen>(supabase ? "loading" : "signedOut");
+  const [screen, setScreen] = useState<Screen>("signedOut");
   const [userEmail, setUserEmail] = useState("");
 
-  const refreshSession = useCallback(async () => {
-    if (!supabase) return setScreen("signedOut");
-    const { data } = await supabase.auth.getSession();
-    const email = data.session?.user.email ?? "";
-    setUserEmail(email);
-    if (!email) return setScreen("signedOut");
-    setScreen((await checkIsOrganizer()) ? "ready" : "notOrganizer");
+  useEffect(() => {
+    // Opening /dashboard: forget any login left from before, so the password is always asked.
+    forgetLogin();
+    // Closing the tab / refreshing / leaving the site.
+    window.addEventListener("pagehide", forgetLogin);
+    return () => {
+      window.removeEventListener("pagehide", forgetLogin);
+      // Going to another page of the site (Home, Register…).
+      forgetLogin();
+    };
   }, []);
 
-  useEffect(() => {
+  /** Called by the login form once Supabase accepted the password. */
+  const onSignedIn = useCallback(async () => {
     if (!supabase) return;
-    // Runs once on load (an existing session opens the dashboard straight away), then on every login / logout.
-    const { data } = supabase.auth.onAuthStateChange(() => {
-      setTimeout(refreshSession, 0);
-    });
-    return () => data.subscription.unsubscribe();
-  }, [refreshSession]);
+    const { data } = await supabase.auth.getSession();
+    setUserEmail(data.session?.user.email ?? "");
+    setScreen((await checkIsOrganizer()) ? "ready" : "notOrganizer");
+  }, []);
 
   async function signOut() {
     await supabase?.auth.signOut();
@@ -47,10 +56,10 @@ export default function AdminGate() {
   }
 
   if (screen === "ready") return <Dashboard userEmail={userEmail} onSignOut={signOut} />;
-  return <Login screen={screen} onSignOut={signOut} />;
+  return <Login screen={screen} onSignOut={signOut} onSignedIn={onSignedIn} />;
 }
 
-function Login({ screen, onSignOut }: { screen: Screen; onSignOut: () => void }) {
+function Login({ screen, onSignOut, onSignedIn }: { screen: Screen; onSignOut: () => void; onSignedIn: () => void }) {
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
   const [sending, setSending] = useState(false);
@@ -65,8 +74,9 @@ function Login({ screen, onSignOut }: { screen: Screen; onSignOut: () => void })
     if (problem) {
       setError(problem);
       setPassword("");
+      return;
     }
-    // On success the session listener above opens the dashboard.
+    onSignedIn();
   }
 
   return (
@@ -89,9 +99,7 @@ function Login({ screen, onSignOut }: { screen: Screen; onSignOut: () => void })
             <span className="text-[#f5a83c]">only</span>
           </h1>
 
-          {screen === "loading" ? (
-            <p className="mt-12 text-white/55">Opening…</p>
-          ) : screen === "notOrganizer" ? (
+          {screen === "notOrganizer" ? (
             <div className="mt-12">
               <p className="text-lg text-white/70">This account is not on the admins list.</p>
               <button type="button" onClick={onSignOut} className="dash-btn mt-5"><Icon name="logout" /> Log out</button>
