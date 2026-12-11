@@ -8,7 +8,7 @@
  * - eventName: shown in the form title ("Register for Ignite 2027").
  *
  * WHAT IT SHOULD DISPLAY
- * - Inputs: Full name, Email, Student ID, Major, Year of study (a <select>: 1st..5th, Master, PhD).
+ * - Inputs: Full name, Email, Student ID, Major, Year of study (a <select>: L1, L2, L3, M1, M2, PhD).
  * - Team: "Do you have a team?" Yes / No. Yes shows the team name + 4 member boxes: Member 1 is
  *   the person themself (read-only), Member 2 is required, Members 3 and 4 are optional (max 4 people)
  *   (the team name must be written the same way by every member). No shows nothing more.
@@ -266,12 +266,11 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
                 className={`${fieldClass} cursor-pointer appearance-none pr-14 [&>option]:bg-[#15110c] [&>option]:text-white ${form.yearOfStudy ? "text-white" : "text-white/40"}`}
               >
                 <option value="">Select your year</option>
-                <option value="1st">1st year</option>
-                <option value="2nd">2nd year</option>
-                <option value="3rd">3rd year</option>
-                <option value="4th">4th year</option>
-                <option value="5th">5th year</option>
-                <option value="Master">Master</option>
+                <option value="L1">L1</option>
+                <option value="L2">L2</option>
+                <option value="L3">L3</option>
+                <option value="M1">M1</option>
+                <option value="M2">M2</option>
                 <option value="PhD">PhD</option>
               </select>
               {/* Lucide "chevron-down" */}
