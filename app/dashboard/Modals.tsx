@@ -365,7 +365,7 @@ export function ModifyTeamModal({
                 <li key={m.id} className="dash-pick cursor-default">
                   <span className="dash-num">{i + 1}</span>
                   <span className="min-w-0 flex-1 truncate font-semibold text-white">{m.full_name}</span>
-                  <span className={`text-xs font-bold uppercase tracking-wide ${isNew ? "text-[#f5a83c]" : "text-white/40"}`}>
+                  <span className={`shrink-0 text-xs font-bold uppercase tracking-wide ${isNew ? "text-[#f5a83c]" : "hidden text-white/40 sm:inline"}`}>
                     {isNew ? "Adding" : "Registered"}
                   </span>
                   <button

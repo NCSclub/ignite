@@ -404,9 +404,16 @@ select.dash-badge option {
   display: flex;
   align-items: flex-start;
   justify-content: center;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: 1rem;
   background: rgb(0 0 0 / 0.75);
+}
+/* Long names must shrink and cut off with "…", never push the window wider than the phone. */
+.dash-modal,
+.dash-modal .grid > *,
+.dash-modal form > * {
+  min-width: 0;
 }
 @media (min-width: 640px) {
   .dash-backdrop {
