@@ -2,7 +2,7 @@
  * COMPONENT: ThankYouDialog
  * PURPOSE: The window shown after someone registers. It sits above the whole page (the site behind it
  *          is hidden by a dark backdrop), with an X to close it and a "Back to the website" button.
- *          The message stays honest: places are limited, so it doesn't promise a spot.
+ *          The message is short and friendly: registration done, we'll be in touch.
  *          Escape or the X closes it (the form is already empty, ready for someone else).
  */
 "use client";
@@ -73,8 +73,7 @@ export default function ThankYouDialog({
           )}
         </h2>
         <p className="mt-6 text-base leading-relaxed text-white/70 sm:text-lg">
-          Your registration for {eventName} is in. Places are limited, so not everyone will get a spot, but we&apos;ll be
-          in touch either way. Thank you for wanting to be part of it.
+          Your registration for {eventName} is done. We&apos;ll be in touch soon, see you there.
         </p>
 
         <Link
