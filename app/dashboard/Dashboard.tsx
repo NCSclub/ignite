@@ -4,7 +4,7 @@
  *          NCS Hack dashboard, in Ignite's colours:
  *          - stat cards: registrations, teams, checked in (with a progress bar), still solo
  *          - overnight stay: staying / not staying / no answer (click to filter, "View list" for the names)
- *          - one toolbar: search, ALL / TEAMS / SOLO, grid / list, CSV
+ *          - one toolbar: search, school, ALL / TEAMS / SOLO, grid / list, CSV
  *          - person cards (check in, flip "staying", edit, delete) or a list, team cards with Modify
  *          - the projects teams sent
  *          Check-in and staying change on screen at once and go back if saving fails.
@@ -51,6 +51,20 @@ const teamKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, " ")
 const stayOf = (r: RegistrationRow): NightFilter =>
   r.staying_overnight === true ? "yes" : r.staying_overnight === false ? "no" : "unknown";
 const matchesNight = (r: RegistrationRow, f: NightFilter) => stayOf(r) === f;
+
+/** One key per school, whatever the spelling: "ENSIA", "Ensia " and "ensia: the national higher school…"
+ *  all become "ensia" (case, accents, punctuation and anything after ":" / " - " / "(" are ignored). */
+const schoolHead = (university: string | null | undefined) => {
+  const raw = (university ?? "").trim();
+  return raw.split(/\s*[:(]\s*|\s+[-–—]\s+/)[0] || raw;
+};
+const schoolKey = (university: string | null | undefined) =>
+  schoolHead(university)
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 
 /** The overnight columns: label and colour of the count. */
 const NIGHTS: { key: NightFilter; label: string; tone: string }[] = [
@@ -142,6 +156,7 @@ export default function Dashboard({ userEmail, onSignOut }: { userEmail: string;
   const [show, setShow] = useState<Show>("all");
   const [view, setView] = useState<View>("grid");
   const [night, setNight] = useState<NightFilter | null>(null);
+  const [school, setSchool] = useState(""); // "" = every school
 
   const [editing, setEditing] = useState<RegistrationRow | null | undefined>(undefined); // null = "Add participant"
   const [deleting, setDeleting] = useState<RegistrationRow | null>(null);
@@ -174,6 +189,28 @@ export default function Dashboard({ userEmail, onSignOut }: { userEmail: string;
   const checkedIn = people.filter((p) => p.checked_in_at).length;
   const arrived = people.length ? Math.round((checkedIn / people.length) * 100) : 0;
   const nightPeople = (f: NightFilter) => people.filter((p) => matchesNight(p, f));
+  // Schools, biggest first. People type the name by hand, so spellings of one school are grouped.
+  const schools = useMemo(() => {
+    const groups = new Map<string, { names: Map<string, number>; count: number }>();
+    for (const p of people) {
+      const key = schoolKey(p.university);
+      if (!key) continue;
+      const g = groups.get(key) ?? { names: new Map(), count: 0 };
+      const shown = schoolHead(p.university);
+      g.names.set(shown, (g.names.get(shown) ?? 0) + 1);
+      g.count++;
+      groups.set(key, g);
+    }
+    return [...groups.entries()]
+      .map(([key, g]) => ({
+        key,
+        // the shortest of the most common spellings reads best
+        label: [...g.names.entries()].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0][0],
+        count: g.count,
+      }))
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+  }, [people]);
+  const schoolLabel = schools.find((s) => s.key === school)?.label;
 
   /* ------------------------------------------------------------ what's on screen */
   const needle = query.trim().toLowerCase();
@@ -186,13 +223,14 @@ export default function Dashboard({ userEmail, onSignOut }: { userEmail: string;
     (p) =>
       (show !== "solo" || !p.team_name?.trim()) &&
       (night === null || matchesNight(p, night)) &&
+      (!school || schoolKey(p.university) === school) &&
       search(p),
   );
   const visibleTeams =
     show === "teams"
       ? teams
           .map((t) => ({ ...t, members: t.members.filter((m) => visiblePeople.includes(m)) }))
-          .filter((t) => t.members.length > 0 || (!needle && !night))
+          .filter((t) => t.members.length > 0 || (!needle && !night && !school))
       : [];
 
   /* ------------------------------------------------------------ actions */
@@ -368,6 +406,22 @@ export default function Dashboard({ userEmail, onSignOut }: { userEmail: string;
               className="field min-h-11 py-2 pl-11"
             />
           </label>
+          <label className="relative min-w-0 flex-1 basis-56 sm:max-w-72">
+            <span className="sr-only">School</span>
+            <select
+              value={school}
+              onChange={(e) => setSchool(e.target.value)}
+              className={`field min-h-11 cursor-pointer appearance-none truncate py-2 pr-10 [&>option]:bg-[#15110c] [&>option]:text-white ${school ? "border-[#f5a83c]/50! text-[#f5a83c]" : ""}`}
+            >
+              <option value="">All schools ({schools.length})</option>
+              {schools.map((s) => (
+                <option key={s.key} value={s.key}>{s.label} ({s.count})</option>
+              ))}
+            </select>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-white/40">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </label>
           <div className="dash-seg" role="group" aria-label="Show">
             {(["all", "teams", "solo"] as Show[]).map((s) => (
               <button key={s} type="button" aria-pressed={show === s} onClick={() => setShow(s)}>{s}</button>
@@ -385,9 +439,20 @@ export default function Dashboard({ userEmail, onSignOut }: { userEmail: string;
           <button type="button" onClick={exportCsv} className="dash-btn"><Icon name="download" /> CSV</button>
         </div>
 
-        {night && show !== "teams" && (
-          <p className="mt-4 text-sm text-[#f5a83c]">
-            Showing {NIGHTS.find((n) => n.key === night)?.label.toLowerCase()} only · {visiblePeople.length} people
+        {(night || school) && (
+          <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[#f5a83c]">
+            <span>
+              Showing{" "}
+              {[night && NIGHTS.find((n) => n.key === night)?.label.toLowerCase(), schoolLabel && `from ${schoolLabel}`]
+                .filter(Boolean)
+                .join(", ")}{" "}
+              only: {show === "teams" ? `${visibleTeams.length} teams` : `${visiblePeople.length} people`}
+            </span>
+            {school && (
+              <button type="button" onClick={() => setSchool("")} className="dash-btn dash-btn--sm">
+                <Icon name="x" /> All schools
+              </button>
+            )}
           </p>
         )}
 
