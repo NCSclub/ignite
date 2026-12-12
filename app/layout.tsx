@@ -28,6 +28,7 @@ import IntroBurn from "@/components/IntroBurn";
 import { INTRO_BOOT_SCRIPT } from "@/lib/intro";
 import Footer from "@/components/Footer";
 import Isotherms from "@/components/Isotherms";
+import SectionLinkFix from "@/components/SectionLinkFix";
 import { EVENT } from "@/lib/event";
 import "./globals.css";
 
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         {/* Signature background: faint heat-map lines (isotherms), like a thermal camera looking at the event. */}
         <Isotherms />
+        <SectionLinkFix />
         {/* First-visit intro: burning paper (only on the home page, once per visit). */}
         <IntroBurn />
         <Navbar clubName={EVENT.clubName} links={EVENT.navLinks} />
