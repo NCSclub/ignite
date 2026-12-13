@@ -5,6 +5,7 @@
  *          - stat cards: registrations, teams, checked in (with a progress bar), still solo
  *          - overnight stay: staying / not staying / no answer (click to filter, "View list" for the names)
  *          - one toolbar: search, school, ALL / TEAMS / SOLO, grid / list, CSV
+ *          - tick people one by one (kept while you search / filter), then download only them
  *          - person cards (check in, flip "staying", edit, delete) or a list, team cards with Modify
  *          - the projects teams sent
  *          Check-in and staying change on screen at once and go back if saving fails.
@@ -117,6 +118,14 @@ function sameName(a: string, b: string) {
   return budget > 0 && editDistance(left, right) <= budget;
 }
 
+/** One person = one line of the CSV file. */
+const csvRow = (r: RegistrationRow) => ({
+  Name: r.full_name, Email: r.email, Phone: r.phone, University: r.university, "Student ID": r.student_id,
+  Major: r.major, Year: r.year_of_study, Discord: r.discord ?? "", Team: r.team_name ?? "", Teammates: r.team_members ?? "",
+  "Staying the night": r.staying_overnight === true ? "Yes" : r.staying_overnight === false ? "No" : "", "Checked in": r.checked_in_at ? new Date(r.checked_in_at).toLocaleString("en-GB") : "",
+  Registered: new Date(r.created_at).toLocaleString("en-GB"), Notes: r.notes ?? "",
+});
+
 /** Groups people by team name (any capitals / spaces) and works out who is still missing. */
 function buildTeams(people: RegistrationRow[], submissions: SubmissionRow[]): TeamGroup[] {
   const byKey = new Map<string, TeamGroup>();
@@ -157,6 +166,7 @@ export default function Dashboard({ userEmail, onSignOut }: { userEmail: string;
   const [view, setView] = useState<View>("grid");
   const [night, setNight] = useState<NightFilter | null>(null);
   const [school, setSchool] = useState(""); // "" = every school
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set()); // ids ticked for download
 
   const [editing, setEditing] = useState<RegistrationRow | null | undefined>(undefined); // null = "Add participant"
   const [deleting, setDeleting] = useState<RegistrationRow | null>(null);
@@ -233,6 +243,24 @@ export default function Dashboard({ userEmail, onSignOut }: { userEmail: string;
           .filter((t) => t.members.length > 0 || (!needle && !night && !school))
       : [];
 
+  const filtered = Boolean(needle || night || school || show === "solo");
+
+  /* ------------------------------------------------------------ ticked people */
+  // Read from `people`, so someone deleted meanwhile drops out by themselves.
+  const pickedPeople = people.filter((p) => picked.has(p.id));
+  const shownPeople = show === "teams" ? visibleTeams.flatMap((t) => t.members) : visiblePeople;
+  const allShownPicked = shownPeople.length > 0 && shownPeople.every((p) => picked.has(p.id));
+  const pick = (rows: RegistrationRow[], on: boolean) =>
+    setPicked((before) => {
+      const next = new Set(before);
+      for (const p of rows) {
+        if (on) next.add(p.id);
+        else next.delete(p.id);
+      }
+      return next;
+    });
+  const togglePick = (p: RegistrationRow) => pick([p], !picked.has(p.id));
+
   /* ------------------------------------------------------------ actions */
   async function run(work: () => Promise<string | null>, after?: () => void) {
     setBusy(true);
@@ -296,12 +324,7 @@ export default function Dashboard({ userEmail, onSignOut }: { userEmail: string;
         Project: t.project?.project_title ?? "",
       })));
     } else {
-      downloadCsv("ignite-participants.csv", visiblePeople.map((r) => ({
-        Name: r.full_name, Email: r.email, Phone: r.phone, University: r.university, "Student ID": r.student_id,
-        Major: r.major, Year: r.year_of_study, Discord: r.discord ?? "", Team: r.team_name ?? "", Teammates: r.team_members ?? "",
-        "Staying the night": r.staying_overnight === true ? "Yes" : r.staying_overnight === false ? "No" : "", "Checked in": r.checked_in_at ? new Date(r.checked_in_at).toLocaleString("en-GB") : "",
-        Registered: new Date(r.created_at).toLocaleString("en-GB"), Notes: r.notes ?? "",
-      })));
+      downloadCsv("ignite-participants.csv", visiblePeople.map(csvRow));
     }
   }
 
@@ -436,7 +459,7 @@ export default function Dashboard({ userEmail, onSignOut }: { userEmail: string;
           {show === "teams" && solos.length > 1 && (
             <button type="button" onClick={() => setBuildingTeam(true)} className="dash-btn"><Icon name="flag" /> New team</button>
           )}
-          <button type="button" onClick={exportCsv} className="dash-btn"><Icon name="download" /> CSV</button>
+          <button type="button" onClick={exportCsv} className="dash-btn"><Icon name="download" /> {filtered ? "Download shown" : "Download all"}</button>
         </div>
 
         {(night || school) && (
@@ -467,6 +490,8 @@ export default function Dashboard({ userEmail, onSignOut }: { userEmail: string;
                   <TeamCard
                     key={t.key}
                     team={t}
+                    picked={picked}
+                    onPick={togglePick}
                     onModify={() => setModifying(t.key)}
                     onCheckIn={toggleCheckIn}
                     onStaying={toggleStaying}
@@ -481,19 +506,41 @@ export default function Dashboard({ userEmail, onSignOut }: { userEmail: string;
           ) : !visiblePeople.length ? (
             <Empty text={people.length ? "Nobody matches. Try another search or filter." : "No registrations yet. People appear here as soon as they register."} />
           ) : view === "list" ? (
-            <ListTable rows={visiblePeople} onCheckIn={toggleCheckIn} onStaying={toggleStaying} onEdit={setEditing} onDelete={setDeleting} />
+            <ListTable rows={visiblePeople} picked={picked} allPicked={allShownPicked} onPick={togglePick} onPickAll={() => pick(visiblePeople, !allShownPicked)} onCheckIn={toggleCheckIn} onStaying={toggleStaying} onEdit={setEditing} onDelete={setDeleting} />
           ) : (
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {visiblePeople.map((p) => (
                 <PersonCard
                   key={p.id}
                   person={p}
+                  picked={picked.has(p.id)}
+                  onPick={() => togglePick(p)}
                   onCheckIn={() => toggleCheckIn(p)}
                   onStaying={() => toggleStaying(p)}
                   onEdit={() => setEditing(p)}
                   onDelete={() => setDeleting(p)}
                 />
               ))}
+            </div>
+          )}
+
+          {/* Stays at the bottom of the screen while scrolling through the people. */}
+          {pickedPeople.length > 0 && (
+            <div role="region" aria-label="Selected participants" className="dash-picked">
+              <p aria-live="polite" className="mr-auto font-semibold text-white">{pickedPeople.length} selected</p>
+              {!allShownPicked && shownPeople.length > 0 && (
+                <button type="button" onClick={() => pick(shownPeople, true)} className="dash-btn dash-btn--sm">
+                  Select all {filtered ? "shown" : ""} ({shownPeople.length})
+                </button>
+              )}
+              <button type="button" onClick={() => setPicked(new Set())} className="dash-btn dash-btn--sm"><Icon name="x" /> Clear</button>
+              <button
+                type="button"
+                onClick={() => downloadCsv("ignite-selected-participants.csv", pickedPeople.map(csvRow))}
+                className="dash-btn dash-btn--sm dash-btn--fill"
+              >
+                <Icon name="download" /> Download selected
+              </button>
             </div>
           )}
         </div>
@@ -614,6 +661,15 @@ function Stat({
   );
 }
 
+/** Tick box: puts this person in the "Download selected" file. */
+function PickBox({ person, checked, onChange }: { person: RegistrationRow; checked: boolean; onChange: () => void }) {
+  return (
+    <label className="dash-tick" title="Select for download">
+      <input type="checkbox" checked={checked} onChange={onChange} aria-label={`Select ${person.full_name}`} />
+    </label>
+  );
+}
+
 function CheckInButton({ person, onClick }: { person: RegistrationRow; onClick: () => void }) {
   const inside = Boolean(person.checked_in_at);
   return (
@@ -648,26 +704,31 @@ function StayingBadge({ person, onClick }: { person: RegistrationRow; onClick: (
 
 function PersonCard({
   person,
+  picked,
+  onPick,
   onCheckIn,
   onStaying,
   onEdit,
   onDelete,
 }: {
   person: RegistrationRow;
+  picked: boolean;
+  onPick: () => void;
   onCheckIn: () => void;
   onStaying: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
   return (
-    <article className="dash-card flex flex-col gap-4 p-5">
+    <article className="dash-card flex flex-col gap-4 p-5" data-picked={picked ? "" : undefined}>
       <div className="flex items-start gap-4">
         <span className="dash-avatar">{person.full_name.charAt(0).toUpperCase()}</span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-semibold text-white">{person.full_name}</h3>
           <p className="truncate text-sm text-white/55">{person.email}</p>
           <p className="truncate text-xs text-white/40">{person.university} · {person.year_of_study} · {person.phone}</p>
         </div>
+        <PickBox person={person} checked={picked} onChange={onPick} />
       </div>
       <div className="flex flex-wrap gap-2">
         <span className="dash-badge">{person.team_name ? `Team: ${person.team_name}` : "Solo"}</span>
@@ -685,6 +746,8 @@ function PersonCard({
 
 function TeamCard({
   team,
+  picked,
+  onPick,
   onModify,
   onCheckIn,
   onStaying,
@@ -692,6 +755,8 @@ function TeamCard({
   onDelete,
 }: {
   team: TeamGroup;
+  picked: ReadonlySet<string>;
+  onPick: (p: RegistrationRow) => void;
   onModify: () => void;
   onCheckIn: (p: RegistrationRow) => void;
   onStaying: (p: RegistrationRow) => void;
@@ -723,7 +788,7 @@ function TeamCard({
 
       <div className="grid gap-3">
         {team.members.map((m) => (
-          <div key={m.id} className="dash-member">
+          <div key={m.id} className="dash-member" data-picked={picked.has(m.id) ? "" : undefined}>
             <div className="flex items-start gap-3">
               <span className="dash-avatar dash-avatar--sm">{m.full_name.charAt(0).toUpperCase()}</span>
               <div className="min-w-0 flex-1">
@@ -732,6 +797,7 @@ function TeamCard({
                 <p className="truncate text-xs text-white/40">{m.student_id} · {m.university} · {m.year_of_study}</p>
                 <div className="mt-2"><StayingBadge person={m} onClick={() => onStaying(m)} /></div>
               </div>
+              <PickBox person={m} checked={picked.has(m.id)} onChange={() => onPick(m)} />
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               <CheckInButton person={m} onClick={() => onCheckIn(m)} />
@@ -763,12 +829,20 @@ function TeamCard({
 
 function ListTable({
   rows,
+  picked,
+  allPicked,
+  onPick,
+  onPickAll,
   onCheckIn,
   onStaying,
   onEdit,
   onDelete,
 }: {
   rows: RegistrationRow[];
+  picked: ReadonlySet<string>;
+  allPicked: boolean;
+  onPick: (p: RegistrationRow) => void;
+  onPickAll: () => void;
   onCheckIn: (p: RegistrationRow) => void;
   onStaying: (p: RegistrationRow) => void;
   onEdit: (p: RegistrationRow) => void;
@@ -779,6 +853,20 @@ function ListTable({
       <table className="dash-table">
         <thead>
           <tr>
+            <th className="w-10">
+              <label className="dash-tick" title="Select everyone in this list">
+                <input
+                  type="checkbox"
+                  checked={allPicked}
+                  ref={(box) => {
+                    // the "–" state: some people ticked, not all
+                    if (box) box.indeterminate = !allPicked && rows.some((p) => picked.has(p.id));
+                  }}
+                  onChange={onPickAll}
+                  aria-label="Select everyone in this list"
+                />
+              </label>
+            </th>
             <th>Participant</th>
             <th>Contact</th>
             <th>Team</th>
@@ -789,7 +877,8 @@ function ListTable({
         </thead>
         <tbody>
           {rows.map((p) => (
-            <tr key={p.id}>
+            <tr key={p.id} data-picked={picked.has(p.id) ? "" : undefined}>
+              <td><PickBox person={p} checked={picked.has(p.id)} onChange={() => onPick(p)} /></td>
               <td>
                 <div className="flex items-center gap-3">
                   <span className="dash-avatar dash-avatar--sm">{p.full_name.charAt(0).toUpperCase()}</span>
