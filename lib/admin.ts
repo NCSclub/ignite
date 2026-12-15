@@ -171,40 +171,6 @@ export async function deleteSubmission(id: string): Promise<Problem> {
   return error ? "Could not delete. Try again." : null;
 }
 
-/** Check if registrations are currently open. */
-export async function isRegistrationsOpen(): Promise<boolean> {
-  if (!supabase) return true;
-  const { data, error } = await supabase
-    .from("registrations")
-    .select("is_registrations_open")
-    .limit(1)
-    .single();
-  if (error) {
-    // If no rows exist yet, treat as open (default behavior)
-    if (error.code === "PGRST116") return true;
-    return true;
-  }
-  return data.is_registrations_open === true;
-}
-
-/** Close registrations (sets is_registrations_open to false on all rows). */
-export async function closeRegistrations(): Promise<string | null> {
-  if (!supabase) return "The website is not connected to the database.";
-  const { error } = await supabase
-    .from("registrations")
-    .update({ is_registrations_open: false });
-  return error ? "Could not close registrations. Try again." : null;
-}
-
-/** Open registrations (sets is_registrations_open to true on all rows). */
-export async function openRegistrations(): Promise<string | null> {
-  if (!supabase) return "The website is not connected to the database.";
-  const { error } = await supabase
-    .from("registrations")
-    .update({ is_registrations_open: true });
-  return error ? "Could not open registrations. Try again." : null;
-}
-
 const teamKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, " ");
 
 /** Groups registrations into teams (biggest first) and finds each team's project. */

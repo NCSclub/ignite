@@ -55,18 +55,21 @@ const expect = async (name, who, q, params, expectOk, code) => {
 };
 
 // --- registrations ---
+// Registrations are closed to the public since the deadline (15 Dec 2026, 20:00 Algeria):
+// only organizers can add people now, so the sign-up tests below run as the organizer.
+await db.exec("insert into public.admins (email) values ('boss@club.dz')");
 const reg = `insert into public.registrations (full_name,email,phone,university,student_id,major,year_of_study,discord) values ($1,$2,$3,$4,$5,$6,$7,$8)`;
-await expect("valid sign-up (no discord) as public key", "anon", reg, ["Ali Ben", "ali@uni.dz", "0555 12 34 56", "USTHB", "202312345", "CS", "L2", null], true);
-await expect("valid sign-up with discord + intl phone", "anon", reg, ["Sara K", "sara@uni.dz", "+213 555 12 34 56", "ENSIA", "S1", "AI", "M1", "sara_k"], true);
-await expect("same email different capitals refused", "anon", reg, ["Ali 2", "ALI@uni.dz", "0555123457", "USTHB", "2", "CS", "L2", null], false, "23505");
-await expect("bad phone refused", "anon", reg, ["Bob X", "bob@uni.dz", "call me", "USTHB", "3", "CS", "L1", null], false, "23514");
-await expect("bad email refused", "anon", reg, ["Bob X", "bob-at-uni", "0555123456", "USTHB", "3", "CS", "L1", null], false, "23514");
-await expect("missing university refused", "anon", reg, ["Bob X", "bob2@uni.dz", "0555123456", null, "3", "CS", "L1", null], false, "23502");
+await expect("valid sign-up (no discord) as organizer", "boss@club.dz", reg, ["Ali Ben", "ali@uni.dz", "0555 12 34 56", "USTHB", "202312345", "CS", "L2", null], true);
+await expect("valid sign-up with discord + intl phone", "boss@club.dz", reg, ["Sara K", "sara@uni.dz", "+213 555 12 34 56", "ENSIA", "S1", "AI", "M1", "sara_k"], true);
+await expect("public key cannot sign up after the deadline", "anon", reg, ["Late One", "late@uni.dz", "0555123458", "USTHB", "9", "CS", "L2", null], false, "42501");
+await expect("same email different capitals refused", "boss@club.dz", reg, ["Ali 2", "ALI@uni.dz", "0555123457", "USTHB", "2", "CS", "L2", null], false, "23505");
+await expect("bad phone refused", "boss@club.dz", reg, ["Bob X", "bob@uni.dz", "call me", "USTHB", "3", "CS", "L1", null], false, "23514");
+await expect("bad email refused", "boss@club.dz", reg, ["Bob X", "bob-at-uni", "0555123456", "USTHB", "3", "CS", "L1", null], false, "23514");
+await expect("missing university refused", "boss@club.dz", reg, ["Bob X", "bob2@uni.dz", "0555123456", null, "3", "CS", "L1", null], false, "23502");
 await expect("public key cannot read attendees", "anon", "select * from public.registrations", [], false, "42501");
 await expect("public key cannot delete", "anon", "delete from public.registrations", [], false, "42501");
 
 // --- organizers ---
-await db.exec("insert into public.admins (email) values ('boss@club.dz')");
 let r = await as("boss@club.dz", "select email from public.registrations");
 ok("organizer sees all sign-ups", r.rows.length === 2, `(${r.rows.length})`);
 r = await as("BOSS@club.dz", "select email from public.registrations");
@@ -76,7 +79,7 @@ ok("logged-in NON-organizer sees nothing", r.rows.length === 0, `(${r.rows.lengt
 await expect("public key cannot read the organizers list", "anon", "select * from public.admins", [], false, "42501");
 r = await as("anon", "select public.is_admin_email('Boss@Club.dz') a, public.is_admin_email('x@y.z') b");
 ok("login screen can check 'is this an organizer?'", r.rows[0].a === true && r.rows[0].b === false);
-await expect("organizer cannot delete sign-ups from the website", "boss@club.dz", "delete from public.registrations", [], false, "42501");
+await expect("organizer can delete sign-ups from the website", "boss@club.dz", "delete from public.registrations where email = 'nobody@uni.dz'", [], true);
 
 // --- project submissions ---
 const sub = `insert into public.submissions (team_name,lead_email,members,project_title,description,repo_url,demo_url,slides_url) values ($1,$2,$3,$4,$5,$6,$7,$8)`;

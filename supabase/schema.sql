@@ -14,8 +14,7 @@ create table if not exists public.registrations (
   student_id    text not null,
   major         text not null,
   year_of_study text not null,
-  discord       text,
-  is_registrations_open boolean not null default true
+  discord       text
 );
 
 -- If the table was created by an older version of this file, add the new columns.
@@ -25,8 +24,6 @@ alter table public.registrations add column if not exists discord    text;
 -- Team (empty when the person registers alone). Every member writes the same team name.
 alter table public.registrations add column if not exists team_name    text;
 alter table public.registrations add column if not exists team_members text;
--- Toggle to open/close registrations (default: true = open)
-alter table public.registrations add column if not exists is_registrations_open boolean not null default true;
 
 -- RULES ON THE DATA (the database refuses bad rows even if the website has a bug).
 -- Dropped and re-created so this file can be run again after a change.
@@ -95,14 +92,6 @@ alter table public.registrations enable row level security;
 
 grant insert on public.registrations to anon, authenticated;
 
-drop policy if exists "Anyone can register" on public.registrations;
-create policy "Anyone can register"
-  on public.registrations
-  for insert
-  to anon, authenticated
-  with check (is_registrations_open = true);
->>>>>>> b0f965f1d02665cd43671652e7860ff28b0655a2
-
 
 -- =====================================================================================
 -- ORGANIZERS (who can open the /dashboard page)
@@ -140,8 +129,18 @@ $$;
 
 revoke all on function public.is_admin() from public;
 revoke all on function public.is_admin_email(text) from public;
-grant execute on function public.is_admin() to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
 grant execute on function public.is_admin_email(text) to anon, authenticated;
+
+-- Public sign-ups (below is_admin, so the function exists here): closed since
+-- 15 December 2026 at 20:00 (Algeria). Organizers can still add people by hand.
+-- Keep in sync with registrationDeadline in lib/event.ts.
+drop policy if exists "Anyone can register" on public.registrations;
+create policy "Anyone can register"
+  on public.registrations
+  for insert
+  to anon, authenticated
+  with check (now() < '2026-12-15 20:00:00+01'::timestamptz or public.is_admin());
 
 -- Organizers can READ the registrations (from the dashboard). Nobody else can.
 grant select on public.registrations to authenticated;

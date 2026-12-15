@@ -22,6 +22,7 @@
  * - Duplicate email error code is "23505".
  * - Do NOT add .select() after .insert(): the database rules block reading on purpose, so it would fail.
  */
+import { EVENT } from "@/lib/event";
 import { supabase } from "@/lib/supabase";
 import type { RegisterResult, RegistrationData } from "@/types/registration";
 
@@ -44,20 +45,8 @@ export async function registerUser(data: RegistrationData): Promise<RegisterResu
     return { success: false, error: "Registration is not open yet (the website is not connected to the database)." };
   }
 
-  try {
-    const { data: statusRow, error: statusError } = await supabase
-      .from("registrations")
-      .select("is_registrations_open")
-      .limit(1);
-
-    if (!statusError && statusRow && statusRow.length > 0) {
-      const isOpen = statusRow[0].is_registrations_open;
-      if (!isOpen) {
-        return { success: false, error: "Registrations are currently closed." };
-      }
-    }
-  } catch {
-    // If we can't check the status, allow the insert to proceed (backwards compatibility)
+  if (Date.now() >= new Date(EVENT.registrationDeadline).getTime()) {
+    return { success: false, error: "Registrations are currently closed." };
   }
 
   const discord = data.discord?.trim();
