@@ -16,13 +16,13 @@ export default function NotFound() {
       <div className="mt-8 flex flex-col gap-4 sm:flex-row">
         <Link
           href="/"
-          className="rounded-full bg-linear-to-r from-orange-500 to-[#d9480f] px-10 py-4 font-black uppercase tracking-wide text-white shadow-[0_10px_40px_rgba(232,96,28,0.45)] hover:brightness-110"
+          className="btn btn-primary"
         >
           Back to home
         </Link>
         <Link
           href="/register"
-          className="rounded-full border border-orange-700 bg-[#2a1008]/70 px-10 py-4 font-bold uppercase tracking-wide text-orange-400 hover:bg-[#3a160b]"
+          className="btn btn-secondary"
         >
           Register
         </Link>

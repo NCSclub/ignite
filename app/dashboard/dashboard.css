@@ -1,0 +1,523 @@
+/*
+ * DASHBOARD STYLES (app/dashboard). Laid out like the club's NCS Hack dashboard (cards, one toolbar,
+ * a Modify team window). Look: quiet and premium. Warm near-black surfaces, hairline borders,
+ * off-white text, sentence case. Main actions are solid off-white, not orange.
+ * Colour is used only where it means something: the ember check-in bar (people arriving),
+ * gold for "staying the night", green for "checked in", red only when you're about to delete.
+ */
+
+/* The public navbar and footer are hidden on the dashboard: it has its own header. */
+body:has(.dash) > header,
+body:has(.dash) footer {
+  display: none;
+}
+
+.dash {
+  --gold: #f5a83c;
+  --orange: #ff6a1f;
+  --red: #e31b0e;
+  --in: #4ade80;
+  --line: rgb(255 255 255 / 0.08);
+  --ivory: #f4efe8;
+  --surface: rgb(18 14 11 / 0.88);
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  /* Transparent: the page behind is already black, and the heat-map lines (from the layout) show through. */
+  background: transparent;
+  color: rgb(255 255 255 / 0.85);
+}
+/* The site's gradients, pinned behind everything: gold top left, orange in the middle, red bottom right. */
+.dash::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 45% 40% at 0% 0%, rgb(245 200 124 / 0.13), transparent 72%),
+    radial-gradient(ellipse 45% 45% at 100% 100%, rgb(211 40 23 / 0.18), transparent 72%);
+}
+
+/* The site's signature heat-map lines (components/Isotherms.tsx), a bit fainter here (it's a working tool). */
+/* Like the first version: the whole map, only drifting slowly (no turning with the scroll), very faint.
+   (!important beats the turn that components/Isotherms.tsx writes on the element.) */
+body:has(.dash) .isotherms {
+  opacity: 0.045;
+}
+body:has(.dash) .isotherms-map {
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  transform: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dash::before {
+    animation: dash-breathe 10s ease-in-out infinite alternate;
+  }
+}
+@keyframes dash-breathe {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- surfaces ---------- */
+.dash-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+/* Stat cards: each has its own warm glow in the top-right corner (--glow). */
+.dash-stat::after {
+  content: none;
+}
+.dash-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border-radius: 0.6rem;
+  border: 1px solid var(--line);
+  color: rgb(255 255 255 / 0.55);
+}
+.dash-icon svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.dash-label-caps {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.55);
+}
+.dash-progress {
+  height: 3px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.08);
+  overflow: hidden;
+}
+.dash-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  /* The one place orange lives: the event igniting as people arrive. */
+  background: linear-gradient(90deg, #f5a83c, #ff6a1f 60%, #e31b0e);
+}
+
+/* ---------- buttons ---------- */
+.dash-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.6rem;
+  padding: 0 1rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.03);
+  color: rgb(255 255 255 / 0.85);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+.dash-btn:hover:not(:disabled) {
+  border-color: rgb(255 255 255 / 0.2);
+  background: rgb(255 255 255 / 0.06);
+  color: #fff;
+}
+.dash-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.dash-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.dash-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex-shrink: 0;
+}
+/* The main action: filled with the ember gradient, glowing. */
+.dash-btn--fill {
+  border-color: var(--ivory);
+  background: var(--ivory);
+  color: #120d09;
+}
+.dash-btn--fill:hover:not(:disabled) {
+  border-color: #fff;
+  background: #fff;
+  color: #000;
+}
+.dash-btn--sm {
+  min-height: 2.15rem;
+  padding: 0 0.75rem;
+  border-radius: 0.55rem;
+  font-size: 0.8rem;
+}
+.dash-btn--danger {
+  color: rgb(255 255 255 / 0.6);
+}
+.dash-btn--danger:hover:not(:disabled) {
+  border-color: rgb(227 27 14 / 0.45);
+  background: rgb(227 27 14 / 0.1);
+  color: #ff8a73;
+}
+.dash-btn--in {
+  border-color: rgb(74 222 128 / 0.3);
+  background: rgb(74 222 128 / 0.07);
+  color: #6ee7a0;
+}
+.dash-btn--in:hover:not(:disabled) {
+  border-color: rgb(74 222 128 / 0.65);
+  color: #86efac;
+}
+.dash-btn--icon {
+  width: 2.75rem;
+  padding: 0;
+}
+
+/* The login's Enter button: flat flame orange, sharp corners, black text. No gradient, no glow.
+   Empty password: a thin outline with grey text (clearly "not ready yet", not a dimmed colour). */
+.login-enter {
+  min-height: 3.5rem;
+  min-width: 9rem;
+  padding: 0 1.75rem;
+  border: 1px solid #ff5a1f;
+  border-radius: 3px;
+  background: #ff5a1f;
+  color: #140a04;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.login-enter:hover:not(:disabled) {
+  background: #ff7038;
+  border-color: #ff7038;
+}
+.login-enter:active:not(:disabled) {
+  background: #e84a12;
+  border-color: #e84a12;
+}
+.login-enter:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+.login-enter:disabled {
+  background: transparent;
+  border-color: rgb(255 255 255 / 0.2);
+  color: rgb(255 255 255 / 0.4);
+  cursor: not-allowed;
+}
+
+/* ---------- segmented switches (ALL / TEAMS / SOLO, grid / list) ---------- */
+.dash-seg {
+  display: inline-flex;
+  padding: 0.2rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background: rgb(0 0 0 / 0.3);
+}
+.dash-seg button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  min-width: 2.4rem;
+  padding: 0 0.9rem;
+  border-radius: 0.55rem;
+  color: rgb(255 255 255 / 0.55);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  cursor: pointer;
+  transition: color 150ms ease, background 150ms ease;
+}
+.dash-seg button:hover {
+  color: #fff;
+}
+.dash-seg button[aria-pressed="true"] {
+  background: var(--ivory);
+  color: #120d09;
+}
+.dash-seg button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.dash-seg svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* ---------- the nights columns ---------- */
+.dash-night {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 0.8rem;
+  border: 1px solid var(--line);
+  transition: border-color 200ms ease;
+}
+.dash-night[data-active] {
+  border-color: rgb(245 168 60 / 0.5);
+}
+.dash-night__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+}
+.dash-night__head:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 0.4rem;
+}
+.dash-count {
+  font-family: inherit;
+  font-size: 2rem;
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 1;
+  color: var(--tone, #fff);
+}
+
+/* ---------- badges ---------- */
+.dash-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 1.75rem;
+  padding: 0 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid var(--line);
+  color: rgb(255 255 255 / 0.7);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.dash-badge svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+.dash-badge--gold {
+  border-color: rgb(245 168 60 / 0.3);
+  color: var(--gold);
+}
+.dash-badge--good {
+  border-color: rgb(74 222 128 / 0.3);
+  color: #6ee7a0;
+}
+.dash-badge--warn {
+  border-color: rgb(255 160 90 / 0.3);
+  color: #ffb680;
+}
+/* The nights badge is a small select: change it at the door in one tap. */
+select.dash-badge {
+  appearance: none;
+  padding-right: 1.6rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23f5a83c' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.55rem center;
+  background-size: 0.65rem;
+  cursor: pointer;
+}
+select.dash-badge:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+select.dash-badge option {
+  background: #15110c;
+  color: #fff;
+  text-transform: none;
+}
+
+/* ---------- people ---------- */
+.dash-avatar {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: 0.7rem;
+  border: 1px solid rgb(245 168 60 / 0.22);
+  background: #1a140f;
+  color: var(--gold);
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-stretch: 75%;
+}
+.dash-avatar--sm {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.6rem;
+  font-size: 1rem;
+}
+.dash-member {
+  padding: 1rem;
+  border-radius: 0.8rem;
+  border: 1px solid var(--line);
+  background: rgb(255 255 255 / 0.015);
+}
+
+/* ---------- ticking people for download ---------- */
+/* The label is bigger than the box, so it is easy to tap on a phone. */
+.dash-tick {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: -0.5rem;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.dash-tick input {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--gold);
+  color-scheme: dark;
+  cursor: pointer;
+}
+.dash-tick input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.dash-card[data-picked],
+.dash-member[data-picked] {
+  border-color: rgb(245 168 60 / 0.5);
+}
+.dash-table tr[data-picked] td {
+  background: rgb(245 168 60 / 0.06);
+}
+.dash-picked {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.1rem;
+  border-radius: 1rem;
+  border: 1px solid rgb(245 168 60 / 0.4);
+  background: #15100c;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.6);
+}
+
+/* ---------- list view ---------- */
+.dash-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+.dash-table th {
+  padding: 0.8rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.45);
+}
+.dash-table td {
+  padding: 0.8rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.05);
+  vertical-align: middle;
+}
+.dash-table tr:hover td {
+  background: rgb(255 255 255 / 0.03);
+}
+
+/* ---------- modal ---------- */
+.dash-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 1rem;
+  background: rgb(0 0 0 / 0.75);
+}
+/* Long names must shrink and cut off with "…", never push the window wider than the phone. */
+.dash-modal,
+.dash-modal .grid > *,
+.dash-modal form > * {
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  .dash-backdrop {
+    padding: 3rem 1.5rem;
+  }
+}
+.dash-modal {
+  position: relative;
+  width: 100%;
+  max-width: 38rem;
+  padding: 1.5rem;
+  border-radius: 1.1rem;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: #110d0a;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.7);
+}
+@media (min-width: 640px) {
+  .dash-modal {
+    padding: 2rem;
+  }
+}
+.dash-label {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.6);
+}
+.dash-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.7rem;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.dash-pick:has(:checked) {
+  border-color: rgb(245 168 60 / 0.4);
+  background: rgb(245 168 60 / 0.05);
+}
+.dash-pick:has(input:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.dash-pick input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--orange);
+}
+.dash-num {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  border-radius: 0.5rem;
+  border: 1px solid var(--line);
+  color: var(--gold);
+  font-size: 0.85rem;
+  font-weight: 700;
+}

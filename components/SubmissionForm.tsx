@@ -22,9 +22,9 @@ const emptyForm: ProjectSubmission = {
   slidesUrl: "",
 };
 
-const fieldClass =
-  "w-full border border-[#6b3a26]/60 bg-linear-to-r from-[#3d2118] to-[#2b1711] px-6 py-4 tracking-wide text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] placeholder:uppercase placeholder:text-[#bfa79c] focus:border-orange-500 focus:outline-none";
-const inputClass = `${fieldClass} rounded-full`;
+// "field" (app/globals.css): the dark rounded box of the hero design.
+const fieldClass = "field px-6 py-4 tracking-wide placeholder:uppercase";
+const inputClass = fieldClass;
 const labelClass = "mb-2 ml-6 block text-lg font-extrabold uppercase tracking-wide text-white";
 const hintClass = "mt-1 ml-6 text-sm text-neutral-400";
 const sectionClass = "border-b border-orange-700 pb-3 text-3xl font-black uppercase tracking-tight text-orange-600";
@@ -109,7 +109,7 @@ export default function SubmissionForm() {
           <textarea
             id="description" name="description" required minLength={10} maxLength={2000} rows={5}
             placeholder="The problem, your solution, and the tech you used"
-            value={form.description} onChange={handleChange} className={`${fieldClass} rounded-3xl`}
+            value={form.description} onChange={handleChange} className={fieldClass}
           />
           <p className={hintClass}>{form.description.length}/2000</p>
         </div>
@@ -146,7 +146,7 @@ export default function SubmissionForm() {
         <button
           type="submit"
           disabled={loading}
-          className="min-h-14 w-full rounded-full border border-ignite bg-ignite/10 px-10 text-sm font-bold uppercase tracking-wider text-ignite transition-colors duration-150 hover:bg-ignite hover:text-[#0b0b0b] active:bg-[#cf5415] active:text-[#0b0b0b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:text-base disabled:cursor-wait disabled:opacity-60 sm:w-auto sm:min-w-60"
+          className="btn btn-primary w-full sm:w-auto sm:min-w-60"
         >
           {loading ? "Sending..." : "Submit project"}
         </button>

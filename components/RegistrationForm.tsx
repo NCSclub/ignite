@@ -8,7 +8,7 @@
  * - eventName: shown in the form title ("Register for Ignite 2027").
  *
  * WHAT IT SHOULD DISPLAY
- * - Inputs: Full name, Email, Student ID, Major, Year of study (a <select>: 1st..5th, Master, PhD).
+ * - Inputs: Full name, Email, Student ID, Major, Year of study (a <select>: L1, L2, L3, M1, M2, PhD).
  * - Team: "Do you have a team?" Yes / No. Yes shows the team name + 4 member boxes: Member 1 is
  *   the person themself (read-only), Member 2 is required, Members 3 and 4 are optional (max 4 people)
  *   (the team name must be written the same way by every member). No shows nothing more.
@@ -37,12 +37,15 @@
 import { useState, type ReactNode } from "react";
 import type { RegistrationData } from "@/types/registration";
 import { registerUser } from "@/lib/registration";
+import { anton } from "@/lib/fonts";
+import ThankYouDialog from "@/components/ThankYouDialog";
 
 type RegistrationFormProps = {
   eventName: string;
 };
 
 type HasTeam = "" | "yes" | "no";
+
 
 const emptyForm: RegistrationData = {
   fullName: "",
@@ -58,14 +61,14 @@ const emptyForm: RegistrationData = {
 const TEAMMATES = 3;
 const emptyMembers = (): string[] => Array(TEAMMATES).fill("");
 
-// text-base (16px) on every field so iPhones don't zoom in when a field is tapped.
-// The autofill: classes stop Chrome from painting saved values on a white/yellow box.
-const fieldClass =
-  "w-full min-h-[52px] rounded-full border border-[#6b3a26]/60 bg-linear-to-r from-[#3d2118] to-[#2b1711] px-5 py-3 text-base shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors placeholder:text-[#a8918a] hover:border-[#8a4a2e] focus:border-ignite focus:ring-2 focus:ring-ignite/30 focus:outline-none autofill:shadow-[inset_0_0_0_1000px_#2f1912] autofill:[-webkit-text-fill-color:#fff] sm:min-h-14 sm:px-6";
+// "field" (app/globals.css): the dark rounded box of the hero design, 16px text so iPhones don't zoom in.
+const fieldClass = "field sm:min-h-14 sm:px-6";
 const inputClass = `${fieldClass} text-white`;
-const labelClass =
-  "mb-2 ml-5 block text-sm font-extrabold uppercase tracking-wide text-white sm:ml-6 sm:text-base";
-const errorClass = "mt-2 ml-5 text-sm text-red-400 sm:ml-6";
+const labelClass = "form-label mb-2 ml-1 block text-sm font-semibold text-white/80 sm:text-[0.95rem]";
+const errorClass = "mt-2 ml-1 text-sm text-[#ff8a70]";
+// The form card: warm dark glass over the page glow, lit from the top like the buttons.
+const cardClass =
+  "relative overflow-hidden rounded-3xl border border-white/[0.08] bg-[#120e0a]/80 p-5 shadow-[0_30px_80px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.05)] sm:px-12 sm:py-11";
 const invalidClass = "border-red-500/80 focus:border-red-500 focus:ring-red-500/30";
 
 /**
@@ -86,16 +89,22 @@ function emailError(value: string): string | null {
   return "Please enter a valid email address, e.g. name@gmail.com.";
 }
 
-/** Section title with its step number: "01  PERSONAL INFORMATION ─────". */
+/** Section title with its step number shown as a tiny flip-clock card, like the hero countdown.
+ *  The number is dim until every field of the section is filled in correctly, then it lights up
+ *  gold (CSS ".step" / ".step-tile" in app/globals.css, no JavaScript needed). */
 function Section({ step, title, className = "", children }: { step: string; title: string; className?: string; children: ReactNode }) {
   return (
-    <fieldset className={`min-w-0 ${className}`}>
+    <fieldset className={`step min-w-0 ${className}`}>
       <legend className="contents">
-        <span className="flex items-center gap-3 border-b border-ignite/40 pb-3 sm:gap-4">
-          <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-ignite/60 text-xs font-black text-ignite sm:h-10 sm:w-10 sm:text-sm">
+        <span className="flex items-center gap-3 border-b border-white/[0.08] pb-4 sm:gap-4">
+          <span
+            aria-hidden="true"
+            className={`${anton.className} step-tile relative grid h-10 w-11 shrink-0 place-items-center overflow-hidden rounded-md border border-white/[0.08] bg-linear-to-b from-[#1c1712] to-[#0e0b08] text-xl leading-none shadow-[0_6px_14px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)] sm:h-12 sm:w-[3.25rem] sm:text-2xl`}
+          >
             {step}
+            <span className="absolute inset-x-0 top-[55%] h-px bg-black/70" />
           </span>
-          <span className="display text-[1.75rem] text-ignite sm:text-4xl">{title}</span>
+          <span className="display text-[1.6rem] text-white sm:text-[2.1rem]">{title}</span>
         </span>
       </legend>
       {children}
@@ -106,11 +115,14 @@ function Section({ step, title, className = "", children }: { step: string; titl
 export default function RegistrationForm({ eventName }: RegistrationFormProps) {
   const [form, setForm] = useState<RegistrationData>(emptyForm);
   const [hasTeam, setHasTeam] = useState<HasTeam>("");
+  // "Are you staying the night?" (same Yes / No style as the team question).
+  const [staying, setStaying] = useState<HasTeam>("");
   const [teamName, setTeamName] = useState("");
   const [members, setMembers] = useState<string[]>(emptyMembers);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
+  // After a successful registration: the person's first name, shown in the thank-you window (null = closed).
+  const [thanksName, setThanksName] = useState<string | null>(null);
   // A field's message is shown once the person has left it (or tried to send the form).
   const [touched, setTouched] = useState({ phone: false, email: false });
 
@@ -142,22 +154,25 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
     setError(null);
 
     // Team fields are only sent when the person said "Yes".
-    const data: RegistrationData =
-      hasTeam === "yes"
+    const data: RegistrationData = {
+      ...(hasTeam === "yes"
         ? {
             ...form,
             teamName: teamName.trim(),
             teamMembers: members.map((m) => m.trim()).filter(Boolean).join(", "),
           }
-        : form;
+        : form),
+      stayingOvernight: staying ? staying === "yes" : undefined,
+    };
 
     try {
       const result = await registerUser(data);
 
       if (result.success) {
-        setSuccess(true);
+        setThanksName(form.fullName.trim().split(/\s+/)[0] ?? "");
         setForm(emptyForm);
         setHasTeam("");
+        setStaying("");
         setTeamName("");
         setMembers(emptyMembers());
         setTouched({ phone: false, email: false });
@@ -171,32 +186,23 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
     }
   }
 
-  if (success) {
-    return (
-      <div
-        role="status"
-        className="rounded-2xl border border-green-500/40 bg-green-950/50 p-6 text-center text-green-300 sm:p-10"
-      >
-        <p className="display text-4xl text-white sm:text-5xl">You&apos;re registered!</p>
-        <p className="mt-2">See you at {eventName}.</p>
-      </div>
-    );
-  }
-
   return (
+    <>
+    {thanksName !== null && (
+      <ThankYouDialog firstName={thanksName} eventName={eventName} onClose={() => setThanksName(null)} />
+    )}
     <form
       onSubmit={handleSubmit}
       aria-label={`Register for ${eventName}`}
-      className="relative overflow-hidden rounded-2xl border border-white/10 bg-linear-to-br from-[#222]/95 via-[#1a1a1a]/95 to-[#141414]/95 p-5 shadow-[0_20px_80px_rgba(0,0,0,0.6)] sm:p-10"
+      className={cardClass}
     >
-      {/* Thin orange glow along the top edge of the card. */}
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-ignite to-transparent" />
-      <span aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/2 h-40 w-3/4 -translate-x-1/2 rounded-full bg-ignite/10 blur-3xl" />
+      {/* The ember edge (gold → red, the hero glow's colours) along the top of the card. */}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-[10%] top-0 h-px bg-(image:--ember) shadow-[0_0_14px_1px_rgba(255,80,30,0.45)]" />
 
       <Section step="01" title="Personal information" className="relative">
         <div className="mt-6 grid gap-5 sm:grid-cols-2 sm:gap-6">
           <div>
-            <label htmlFor="fullName" className={labelClass}>Full name :</label>
+            <label htmlFor="fullName" className={labelClass}>Full name</label>
             <input
               id="fullName" name="fullName" type="text" required minLength={2} maxLength={100}
               autoComplete="name" placeholder="Enter your full name"
@@ -204,7 +210,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
             />
           </div>
           <div>
-            <label htmlFor="phone" className={labelClass}>Phone number :</label>
+            <label htmlFor="phone" className={labelClass}>Phone number</label>
             <input
               id="phone" name="phone" type="tel" required inputMode="tel" maxLength={20}
               autoComplete="tel" placeholder="0555 12 34 56"
@@ -217,7 +223,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
             {showPhoneError && <p id="phone-error" className={errorClass}>{errors.phone}</p>}
           </div>
           <div>
-            <label htmlFor="email" className={labelClass}>Email :</label>
+            <label htmlFor="email" className={labelClass}>Email</label>
             <input
               id="email" name="email" type="email" required maxLength={254}
               autoComplete="email" placeholder="name@example.com"
@@ -230,7 +236,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
             {showEmailError && <p id="email-error" className={errorClass}>{errors.email}</p>}
           </div>
           <div>
-            <label htmlFor="discord" className={labelClass}>Discord tag :</label>
+            <label htmlFor="discord" className={labelClass}>Discord tag</label>
             <input
               id="discord" name="discord" type="text" required
               pattern="@?[A-Za-z0-9_.]{2,32}" title="Your Discord username, 2 to 32 letters, numbers, _ or ."
@@ -244,7 +250,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
       <Section step="02" title="Academic information" className="relative mt-10 sm:mt-12">
         <div className="mt-6 grid gap-5 sm:grid-cols-2 sm:gap-6">
           <div>
-            <label htmlFor="university" className={labelClass}>University :</label>
+            <label htmlFor="university" className={labelClass}>University</label>
             <input
               id="university" name="university" type="text" required minLength={2} maxLength={150}
               placeholder="Enter your university"
@@ -252,33 +258,32 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
             />
           </div>
           <div>
-            <label htmlFor="yearOfStudy" className={labelClass}>Year of study :</label>
+            <label htmlFor="yearOfStudy" className={labelClass}>Year of study</label>
             <div className="relative">
               <select
                 id="yearOfStudy" name="yearOfStudy" required
                 value={form.yearOfStudy} onChange={handleChange}
-                className={`${fieldClass} cursor-pointer appearance-none pr-14 [&>option]:bg-[#1a1a1a] [&>option]:text-white ${form.yearOfStudy ? "text-white" : "text-[#a8918a]"}`}
+                className={`${fieldClass} cursor-pointer appearance-none pr-14 [&>option]:bg-[#15110c] [&>option]:text-white ${form.yearOfStudy ? "text-white" : "text-white/40"}`}
               >
                 <option value="">Select your year</option>
-                <option value="1st">1st year</option>
-                <option value="2nd">2nd year</option>
-                <option value="3rd">3rd year</option>
-                <option value="4th">4th year</option>
-                <option value="5th">5th year</option>
-                <option value="Master">Master</option>
+                <option value="L1">L1</option>
+                <option value="L2">L2</option>
+                <option value="L3">L3</option>
+                <option value="M1">M1</option>
+                <option value="M2">M2</option>
                 <option value="PhD">PhD</option>
               </select>
               {/* Lucide "chevron-down" */}
               <svg
                 aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}
-                className="pointer-events-none absolute right-5 top-1/2 h-5 w-5 -translate-y-1/2 text-ignite sm:right-6"
+                className="pointer-events-none absolute right-5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#f5a83c] sm:right-6"
               >
                 <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
           </div>
           <div>
-            <label htmlFor="major" className={labelClass}>Major :</label>
+            <label htmlFor="major" className={labelClass}>Major</label>
             <input
               id="major" name="major" type="text" required maxLength={100}
               placeholder="Enter your major"
@@ -286,7 +291,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
             />
           </div>
           <div>
-            <label htmlFor="studentId" className={labelClass}>Student ID :</label>
+            <label htmlFor="studentId" className={labelClass}>Student ID</label>
             <input
               id="studentId" name="studentId" type="text" required maxLength={50}
               placeholder="Enter your student ID"
@@ -302,7 +307,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
           {(["yes", "no"] as const).map((value) => (
             <label
               key={value}
-              className="flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-full border border-[#6b3a26]/60 bg-[#2b1711] px-4 text-sm font-bold uppercase tracking-wide text-[#a8918a] transition-colors hover:border-[#8a4a2e] has-checked:border-ignite has-checked:bg-[#3a0f0a] has-checked:text-[#ff4a1c] has-checked:shadow-[0_0_24px_rgba(232,60,28,0.18)] has-focus-visible:ring-2 has-focus-visible:ring-ignite/60 sm:min-h-14 sm:text-base"
+              className="choice sm:min-h-14"
             >
               <input
                 type="radio" name="hasTeam" value={value} required
@@ -316,9 +321,9 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
 
         {hasTeam === "yes" && (
           <div className="motion-safe:animate-[reveal_250ms_ease-out]">
-            <div className="mt-6 flex gap-3 rounded-2xl border border-ignite/30 bg-ignite/5 p-4 text-sm text-neutral-300">
+            <div className="mt-6 flex gap-3 rounded-[0.875rem] border border-[#f5a83c]/25 bg-[#f5a83c]/[0.06] p-4 text-sm leading-relaxed text-white/75">
               {/* Lucide "info" */}
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 h-5 w-5 shrink-0 text-ignite">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 h-5 w-5 shrink-0 text-[#f5a83c]">
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 16v-4" />
                 <path d="M12 8h.01" />
@@ -330,7 +335,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
             </div>
 
             <div className="mt-6">
-              <label htmlFor="teamName" className={labelClass}>Team name :</label>
+              <label htmlFor="teamName" className={labelClass}>Team name</label>
               <input
                 id="teamName" name="teamName" type="text" required minLength={2} maxLength={60}
                 autoComplete="off" placeholder="Enter your team name"
@@ -339,10 +344,10 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
             </div>
 
             {/* 4 people max: you (Member 1, your own name from above) + up to 3 teammates. */}
-            <p className="mt-6 text-sm text-neutral-400">A team is 2 to 4 people, you included.</p>
+            <p className="mt-6 ml-1 text-sm text-white/50">A team is 2 to 4 people, you included.</p>
             <div className="mt-4 grid gap-5 sm:grid-cols-2 sm:gap-6">
               <div>
-                <label htmlFor="member0" className={labelClass}>Member 1 (you) :</label>
+                <label htmlFor="member0" className={labelClass}>Member 1 (you)</label>
                 <input
                   id="member0" type="text" readOnly tabIndex={-1}
                   placeholder="Your full name (filled from above)"
@@ -352,7 +357,7 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
               {members.map((member, i) => (
                 <div key={i}>
                   <label htmlFor={`member${i + 1}`} className={labelClass}>
-                    Member {i + 2} :{i > 0 && <span className="ml-1 normal-case text-neutral-500">(optional)</span>}
+                    Member {i + 2}{i > 0 && <span className="ml-1 font-normal text-white/40">(optional)</span>}
                   </label>
                   <input
                     id={`member${i + 1}`} type="text" required={i === 0} minLength={2} maxLength={100}
@@ -366,24 +371,41 @@ export default function RegistrationForm({ eventName }: RegistrationFormProps) {
         )}
       </Section>
 
+      <Section step="04" title="The night" className="relative mt-10 sm:mt-12">
+        <p id="staying-label" className={`${labelClass} mt-6`}>Are you staying the night at the venue?</p>
+        <div role="radiogroup" aria-labelledby="staying-label" className="grid grid-cols-2 gap-3 sm:max-w-md sm:gap-4">
+          {(["yes", "no"] as const).map((value) => (
+            <label key={value} className="choice sm:min-h-14">
+              <input
+                type="radio" name="stayingOvernight" value={value} required
+                checked={staying === value} onChange={() => setStaying(value)}
+                className="sr-only"
+              />
+              {value === "yes" ? "Yes" : "No"}
+            </label>
+          ))}
+        </div>
+      </Section>
+
       {error && (
         <p
           role="alert"
-          className="relative mt-8 rounded-2xl border border-red-500/40 bg-red-950/60 p-4 text-sm text-red-300 sm:text-base"
+          className="relative mt-8 rounded-[0.875rem] border border-[#e31b0e]/40 bg-[#e31b0e]/[0.08] p-4 text-sm text-[#ffb4a6] sm:text-base"
         >
           {error}
         </p>
       )}
 
-      <div className="relative mt-10 flex justify-center sm:mt-12">
+      <div className="relative mt-10 flex flex-col items-center gap-4 sm:mt-12">
         <button
           type="submit"
           disabled={loading}
-          className="min-h-14 w-full rounded-full border border-ignite bg-ignite/10 px-10 text-sm font-bold uppercase tracking-wider text-ignite transition-colors duration-150 hover:bg-ignite hover:text-[#0b0b0b] active:bg-[#cf5415] active:text-[#0b0b0b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ignite sm:text-base disabled:cursor-wait disabled:opacity-60 sm:w-auto sm:min-w-60"
+          className="btn btn-primary w-full sm:w-auto sm:min-w-60"
         >
           {loading ? "Sending..." : "Register"}
         </button>
       </div>
     </form>
+    </>
   );
 }

@@ -29,7 +29,6 @@ import Schedule from "@/components/Schedule";
 import Faq from "@/components/Faq";
 import Sponsoring from "@/components/Sponsoring";
 import Reveal from "@/components/Reveal";
-import Spotlight from "@/components/Spotlight";
 import { EVENT } from "@/lib/event";
 
 export type HomePageProps = PageProps<"/">;
@@ -38,7 +37,8 @@ export type HomePageProps = PageProps<"/">;
 export default function HomePage() {
   return (
     <>
-      <Spotlight />
+      {/* Each section paints its own gradient from the design (".sec-glow" in app/globals.css). They are
+          transparent at their edges, so they melt into each other with no line between sections. */}
       <Hero
         title={EVENT.name}
         tagline={EVENT.tagline}
@@ -49,7 +49,7 @@ export default function HomePage() {
         <Countdown targetDate={EVENT.startDate} />
       </Hero>
       <Reveal><About intro={EVENT.about.intro} pillars={EVENT.about.pillars} /></Reveal>
-      <Reveal><MeetIgnite stats={EVENT.stats} /></Reveal>
+      <Reveal><MeetIgnite intro={EVENT.statsIntro} stats={EVENT.stats} /></Reveal>
       <Reveal><Schedule days={EVENT.days} /></Reveal>
       <Reveal><Faq items={EVENT.faq} email={EVENT.contact.email} /></Reveal>
       <Reveal><Sponsoring email={EVENT.contact.email} /></Reveal>

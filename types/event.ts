@@ -74,10 +74,14 @@ export type EventInfo = {
   startDate: string;
   /** The same date written for humans, e.g. "Monday 15 March 2027, 17:00" */
   dateText: string;
+  /** When the registration form closes (ISO date with timezone). */
+  registrationDeadline: string;
   contact: EventContact;
   /** The "About Ignite" section: one intro sentence + the Think / Imagine / Innovate blocks. */
   about: { intro: string; pillars: AboutPillar[] };
   /** The "Meet Ignite" cards (participants, mentors, days). */
+  /** The sentence under the "Ignite by the numbers" title, *stars* = highlighted words. */
+  statsIntro: string;
   stats: EventStat[];
   navLinks: NavLink[];
   /** Frequently asked questions (the FAQ section). */

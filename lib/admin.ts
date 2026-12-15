@@ -2,7 +2,7 @@
  * LIB: admin.ts
  * OWNER: Fadi · BRANCH: fadi
  * PURPOSE: Everything the organizer dashboard (/dashboard) needs from Supabase:
- *          log in with an email link (no password), check "is this person an organizer?",
+ *          sign in with the organizers' password, check "is this person an organizer?",
  *          load registrations + projects, check people in, edit / delete / add people,
  *          group people into teams, and export to Excel (CSV).
  *
@@ -11,6 +11,7 @@
  */
 import { friendlyRegistrationError } from "@/lib/registration";
 import { supabase } from "@/lib/supabase";
+import { EVENT } from "@/lib/event";
 
 export type RegistrationRow = {
   id: string;
@@ -29,12 +30,14 @@ export type RegistrationRow = {
   checked_in_at?: string | null;
   /** Private organizer notes. */
   notes?: string | null;
+  /** Staying the night at the venue? true = yes, false = no, null = no answer. */
+  staying_overnight?: boolean | null;
 };
 
 /** The fields an organizer can change on a person. */
 export type RegistrationEdit = Pick<
   RegistrationRow,
-  "full_name" | "email" | "phone" | "university" | "student_id" | "major" | "year_of_study" | "discord" | "team_name" | "team_members" | "notes"
+  "full_name" | "email" | "phone" | "university" | "student_id" | "major" | "year_of_study" | "discord" | "team_name" | "team_members" | "notes" | "staying_overnight"
 >;
 
 /** People who wrote the same team name (any capitals / spaces) = one team. */
@@ -62,23 +65,17 @@ export type SubmissionRow = {
   slides_url: string | null;
 };
 
-/** Sends a login link by email, but only to organizers. Returns an error message, or null if sent. */
-export async function sendLoginLink(email: string): Promise<string | null> {
+/** The organizers' shared account. Its password lives in Supabase (Authentication → Users), never in this code. */
+export const ORGANIZER_EMAIL = EVENT.contact.email;
+
+/** Signs the organizers in with the dashboard password. Returns an error message, or null if it worked. */
+export async function signInWithPassword(password: string): Promise<string | null> {
   if (!supabase) return "The website is not connected to the database (.env.local is missing).";
-
-  const { data: isOrganizer, error: checkError } = await supabase.rpc("is_admin_email", { check_email: email });
-  if (checkError) return "Could not check this email. Try again.";
-  if (!isOrganizer) return "This email is not on the organizers list.";
-
-  const { error } = await supabase.auth.signInWithOtp({
-    email: email.trim().toLowerCase(),
-    options: { emailRedirectTo: `${window.location.origin}/dashboard` },
-  });
-  if (error) {
-    if (error.status === 429) return "Too many login emails were sent. Wait a few minutes and try again.";
-    return `Could not send the login email: ${error.message}`;
-  }
-  return null;
+  const { error } = await supabase.auth.signInWithPassword({ email: ORGANIZER_EMAIL, password });
+  if (!error) return null;
+  if (error.status === 429) return "Too many tries. Wait a minute and try again.";
+  if (error.status === 400) return "Wrong password.";
+  return "Could not sign in. Check your internet and try again.";
 }
 
 /** true when the logged-in person is an organizer. */
@@ -126,6 +123,33 @@ export async function setCheckedIn(id: string, checkedIn: boolean): Promise<Prob
     .update({ checked_in_at: checkedIn ? new Date().toISOString() : null })
     .eq("id", id);
   return error ? "Could not save the check-in. Try again." : null;
+}
+
+/** Staying the night? (one tap on the dashboard). */
+export async function setStaying(id: string, staying: boolean | null): Promise<Problem> {
+  if (!supabase) return "Not connected to the database.";
+  const { error } = await supabase.from("registrations").update({ staying_overnight: staying }).eq("id", id);
+  if (!error) return null;
+  return error.message.includes("staying_overnight")
+    ? "The staying column is missing: run supabase/schema.sql in Supabase first."
+    : "Could not save. Try again.";
+}
+
+/** Puts these people in a team (or takes them out of any team with null). Max 4 per team: the database checks it. */
+export async function setTeamFor(ids: string[], teamName: string | null): Promise<Problem> {
+  if (!supabase) return "Not connected to the database.";
+  if (!ids.length) return null;
+  const name = teamName?.trim() || null;
+  const { error } = await supabase
+    .from("registrations")
+    .update(name ? { team_name: name } : { team_name: null, team_members: null })
+    .in("id", ids);
+  return error ? friendlyRegistrationError(error) : null;
+}
+
+/** Renames a team for everyone in it. */
+export async function renameTeam(ids: string[], newName: string): Promise<Problem> {
+  return setTeamFor(ids, newName);
 }
 
 export async function deleteRegistration(id: string): Promise<Problem> {

@@ -22,6 +22,7 @@
  */
 import type { Metadata } from "next";
 import RegistrationForm from "@/components/RegistrationForm";
+import RegistrationGate from "@/components/RegistrationGate";
 import { EVENT } from "@/lib/event";
 
 export type RegisterPageProps = PageProps<"/register">;
@@ -33,19 +34,21 @@ export const metadata: Metadata = {
 
 export default function RegisterPage() {
   return (
-    <div className="px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-24">
-      <div className="mx-auto max-w-4xl">
+    <div className="relative px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-24">
+      {/* Background: the hero's gold → red gradient, pinned to the screen (".glow-hero" in app/globals.css). */}
+      <div aria-hidden="true" className="sec-glow glow-hero fixed inset-0" />
+      <div className="relative mx-auto max-w-4xl">
         <h1 className="display text-center text-[clamp(2.25rem,12.5vw,3rem)] text-white sm:text-7xl">
-          <span className="text-ignite">Ignite</span> Registrations
+          <span className="text-[#f5a83c]">Ignite</span> Registrations
         </h1>
-        <p className="mt-4 mb-8 flex flex-col items-center gap-1 text-center text-sm text-neutral-400 sm:mb-12 sm:flex-row sm:justify-center sm:gap-2 sm:text-base">
+        <p className="mt-4 mb-8 flex flex-col items-center gap-1 text-center text-sm text-white/60 sm:mb-12 sm:flex-row sm:justify-center sm:gap-2 sm:text-base">
           <span>{EVENT.dateText}</span>
-          <span aria-hidden="true" className="hidden text-ignite sm:inline">·</span>
-          <span>
-            {EVENT.location} <span aria-hidden="true" className="text-ignite">·</span> Free entry
-          </span>
+          <span aria-hidden="true" className="hidden text-[#f5a83c] sm:inline">·</span>
+          <span>{EVENT.location}</span>
         </p>
-        <RegistrationForm eventName={EVENT.name} />
+        <RegistrationGate deadline={EVENT.registrationDeadline}>
+          <RegistrationForm eventName={EVENT.name} />
+        </RegistrationGate>
       </div>
     </div>
   );

@@ -101,6 +101,7 @@ create policy "Anyone can register"
   for insert
   to anon, authenticated
   with check (is_registrations_open = true);
+>>>>>>> b0f965f1d02665cd43671652e7860ff28b0655a2
 
 
 -- =====================================================================================
@@ -244,3 +245,10 @@ create policy "Organizers can delete submissions"
   for delete
   to authenticated
   using (public.is_admin());
+
+
+-- =====================================================================================
+-- STAYING THE NIGHT: does the person sleep at the venue? (asked on /register, editable on /dashboard)
+-- true = staying, false = not staying, null = no answer.
+-- =====================================================================================
+alter table public.registrations add column if not exists staying_overnight boolean;
