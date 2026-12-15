@@ -14,7 +14,8 @@ create table if not exists public.registrations (
   student_id    text not null,
   major         text not null,
   year_of_study text not null,
-  discord       text
+  discord       text,
+  is_registrations_open boolean not null default true
 );
 
 -- If the table was created by an older version of this file, add the new columns.
@@ -24,6 +25,8 @@ alter table public.registrations add column if not exists discord    text;
 -- Team (empty when the person registers alone). Every member writes the same team name.
 alter table public.registrations add column if not exists team_name    text;
 alter table public.registrations add column if not exists team_members text;
+-- Toggle to open/close registrations (default: true = open)
+alter table public.registrations add column if not exists is_registrations_open boolean not null default true;
 
 -- RULES ON THE DATA (the database refuses bad rows even if the website has a bug).
 -- Dropped and re-created so this file can be run again after a change.
@@ -97,7 +100,7 @@ create policy "Anyone can register"
   on public.registrations
   for insert
   to anon, authenticated
-  with check (true);
+  with check (is_registrations_open = true);
 
 
 -- =====================================================================================

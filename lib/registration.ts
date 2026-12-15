@@ -44,6 +44,22 @@ export async function registerUser(data: RegistrationData): Promise<RegisterResu
     return { success: false, error: "Registration is not open yet (the website is not connected to the database)." };
   }
 
+  try {
+    const { data: statusRow, error: statusError } = await supabase
+      .from("registrations")
+      .select("is_registrations_open")
+      .limit(1);
+
+    if (!statusError && statusRow && statusRow.length > 0) {
+      const isOpen = statusRow[0].is_registrations_open;
+      if (!isOpen) {
+        return { success: false, error: "Registrations are currently closed." };
+      }
+    }
+  } catch {
+    // If we can't check the status, allow the insert to proceed (backwards compatibility)
+  }
+
   const discord = data.discord?.trim();
   const teamName = data.teamName?.trim();
   const teamMembers = data.teamMembers?.trim();
