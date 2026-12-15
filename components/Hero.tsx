@@ -15,6 +15,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Embers from "@/components/Embers";
+import RegisterCta from "@/components/RegisterCta";
 
 type HeroProps = {
   title: string;
@@ -84,12 +85,11 @@ export default function Hero({
         {children && <div style={{ animationDelay: "320ms" }} className="enter mt-8 w-full sm:mt-10">{children}</div>}
 
         <div style={{ animationDelay: "420ms" }} className="enter mt-8 flex w-full max-w-sm flex-col items-center justify-center gap-3 sm:mt-10 sm:w-auto sm:max-w-none sm:flex-row sm:gap-20">
-          <Link
+          <RegisterCta
             href={ctaHref}
+            label={ctaLabel}
             className="btn btn-primary w-full sm:w-auto"
-          >
-            {ctaLabel}
-          </Link>
+          />
           <Link
             href={secondaryHref}
             className="btn btn-secondary w-full sm:w-auto"

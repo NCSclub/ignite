@@ -20,6 +20,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import RegisterCta from "@/components/RegisterCta";
 import type { NavLink } from "@/types/event";
 
 type NavbarProps = {
@@ -82,9 +83,11 @@ export default function Navbar({ clubName, links }: NavbarProps) {
           ))}
         </ul>
 
-        <Link href={REGISTER_HREF} className="register-link hidden md:inline-block lg:mr-[15px]">
-          Register Now
-        </Link>
+        <RegisterCta
+          href={REGISTER_HREF}
+          label="Register Now"
+          className="register-link hidden md:inline-block lg:mr-[15px]"
+        />
 
         <button
           type="button"
@@ -142,13 +145,12 @@ export default function Navbar({ clubName, links }: NavbarProps) {
           </ul>
 
           <div className="mt-auto">
-            <Link
+            <RegisterCta
               href={REGISTER_HREF}
+              label="Register Now"
               onClick={close}
               className="btn btn-primary w-full"
-            >
-              Register Now
-            </Link>
+            />
             <p className="mt-4 text-center text-xs font-bold uppercase tracking-wide text-neutral-500">{clubName}</p>
           </div>
         </div>
