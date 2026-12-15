@@ -97,7 +97,9 @@ create policy "Anyone can register"
   on public.registrations
   for insert
   to anon, authenticated
-  with check (true);
+  -- Registrations close on 15 December 2026 at 20:00 (Algeria). Organizers can still add people by hand.
+  -- Keep in sync with registrationDeadline in lib/event.ts.
+  with check (now() < '2026-12-15 20:00:00+01'::timestamptz or public.is_admin());
 
 
 -- =====================================================================================

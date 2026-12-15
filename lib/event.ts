@@ -67,6 +67,9 @@ export const EVENT: EventInfo = {
   startDate: "2026-12-17T17:00:00+01:00",
   // The same date written for humans (keep both in sync when you change the date). No time on purpose.
   dateText: "Thursday 17 December 2026",
+  // The registration form closes by itself at this moment (20:00 Algeria time).
+  // The database refuses new sign-ups after it too (policy "Anyone can register" in supabase/schema.sql).
+  registrationDeadline: "2026-12-15T20:00:00+01:00",
 
   contact: {
     email: "numidiacomputersociety@gmail.com",

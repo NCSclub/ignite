@@ -22,6 +22,7 @@
  */
 import type { Metadata } from "next";
 import RegistrationForm from "@/components/RegistrationForm";
+import RegistrationGate from "@/components/RegistrationGate";
 import { EVENT } from "@/lib/event";
 
 export type RegisterPageProps = PageProps<"/register">;
@@ -45,7 +46,9 @@ export default function RegisterPage() {
           <span aria-hidden="true" className="hidden text-[#f5a83c] sm:inline">·</span>
           <span>{EVENT.location}</span>
         </p>
-        <RegistrationForm eventName={EVENT.name} />
+        <RegistrationGate deadline={EVENT.registrationDeadline}>
+          <RegistrationForm eventName={EVENT.name} />
+        </RegistrationGate>
       </div>
     </div>
   );
