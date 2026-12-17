@@ -1,0 +1,12 @@
+﻿body:has(> main .page) > header > nav > :not(:first-child),
+body:has(> main .page) > footer {
+  display: none;
+}
+
+body:has(> main .page) > header > nav {
+  padding-block: 1.25rem;
+}
+
+.page {
+  min-height: calc(100svh - 113px);
+}
