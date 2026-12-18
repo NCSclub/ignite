@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 
+import SubmissionTimer, { useSubmissionCountdown } from "./SubmissionTimer";
 import styles from "./submission.module.css";
 
 const input = "mt-2 block w-full rounded-xl border border-white/15 bg-black/50 px-4 py-4 text-base font-normal text-white placeholder:text-neutral-500 focus:border-ignite focus:outline-2 focus:outline-ignite/30";
@@ -66,13 +67,14 @@ function Attachment({ name, label }: { name: string; label: string }) {
 }
 
 export default function SubmissionPage() {
+  const seconds = useSubmissionCountdown();
   const [pending, setPending] = useState(false);
   const [team, setTeam] = useState("");
   const [error, setError] = useState("");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || !seconds) return;
     const data = new FormData(event.currentTarget);
     const read = (key: string) => String(data.get(key) ?? "").trim();
     const teamName = read("team_name");
@@ -121,6 +123,7 @@ export default function SubmissionPage() {
             Submit<br />your <span className="text-ignite">idea.</span>
           </h1>
           <p className="mt-10 max-w-sm text-lg text-neutral-300">Make sure the juries can access your work. Each file can be up to 25 MB.</p>
+          {!team && <SubmissionTimer seconds={seconds} />}
         </header>
         <div className="rounded-3xl border border-white/15 bg-linear-to-br from-[#201a16] to-[#0b0b0b] p-5 shadow-2xl sm:p-10 xl:p-12">
           {team ? (
@@ -129,9 +132,15 @@ export default function SubmissionPage() {
               <h2 className="my-5 text-4xl font-black wrap-anywhere">Thanks, {team}!</h2>
               <p>We can’t wait to hear your pitch. Good luck on stage!</p>
             </div>
+          ) : seconds === 0 && !pending ? (
+            <div role="status" className="py-12 text-center">
+              <h2 className="text-3xl font-black">Submissions are closed</h2>
+              <p className="mt-3 text-neutral-300">The deadline was 8:30 AM on December 19, Algeria time.</p>
+              {error && <p className="mt-4 text-red-300">{error}</p>}
+            </div>
           ) : (
             <form onSubmit={submit}>
-              <fieldset disabled={pending} className="min-w-0 space-y-6 text-base xl:space-y-7 xl:text-lg font-semibold">
+              <fieldset disabled={pending || !seconds} className="min-w-0 space-y-6 text-base xl:space-y-7 xl:text-lg font-semibold">
                 <div className="grid gap-5 sm:grid-cols-2">
                   <label>Team name<input className={input} required name="team_name" maxLength={100} placeholder="Your team name" /></label>
                   <label>Chosen theme<input className={input} required name="theme" maxLength={200} placeholder="Your theme" /></label>
