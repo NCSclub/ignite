@@ -3,15 +3,17 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Project } from "./Jury";
 
 const criteria = [
-  ["figma", "Figma", "figma_url"],
-  ["bmc", "BMC", "bmc_url"],
-  ["presentation", "Presentation", "presentation_url"],
-  ["pitch", "Pitch", null],
+  ["prototype", "UI/UX prototype", "figma_url", 3],
+  ["bmc", "BMC", "bmc_url", 3],
+  ["technical", "Technical file", "technical_url", 1],
+  ["additional", "Additional files", "additional_url", 1],
+  ["pitch", "Pitch", null, 12],
 ] as const;
+const maximum = criteria.reduce((sum, criterion) => sum + criterion[3], 0);
 type Key = typeof criteria[number][0];
 type Scores = Record<Key, number | null>;
 type Row = Scores & { submission_id: string; revision: number };
-const blank: Scores = { figma: null, bmc: null, presentation: null, pitch: null };
+const blank: Scores = { prototype: null, bmc: null, technical: null, additional: null, pitch: null };
 
 function total(scores: Scores) {
   let points = 0;
@@ -50,14 +52,14 @@ export default function Marks({ active, client, projects, teams, visible, Materi
     let ignore = false;
     async function read(db: SupabaseClient) {
       try {
-        const result = await db.from("jury_marks").select("*");
+        const result = await db.from("jury_scores_v2").select("submission_id,prototype,bmc,technical,additional,pitch,revision");
         if (result.error) throw result.error;
         if (!ignore) {
           setSaved(Object.fromEntries(result.data.map(row => [row.submission_id, row])));
           setStatus("");
         }
       } catch {
-        if (!ignore) setStatus("Cannot load marks. Check the jury_marks setup in Supabase and refresh.");
+        if (!ignore) setStatus("Cannot load marks. Check the jury_scores_v2 setup in Supabase and refresh.");
       }
     }
     void read(client);
@@ -66,8 +68,9 @@ export default function Marks({ active, client, projects, teams, visible, Materi
 
   const ranked = Array.from(teams, ([name, [project]]) => {
     const id = project.id;
-    const row = saved[id] ?? { ...blank, submission_id: id, revision: 0 };
-    return { name, project, row, points: total(row), complete: criteria.every(([key]) => row[key] !== null) };
+    const stored = saved[id] ?? { ...blank, submission_id: id, revision: 0 };
+    const row = project.additional_url ? stored : { ...stored, additional: 0 };
+    return { name, project, row, points: total(row), complete: criteria.every(([key]) => row[key] != null) };
   }).sort((a, b) => Number(b.complete) - Number(a.complete) || b.points - a.points)
     .map((team, index, sorted) => ({
       ...team,
@@ -86,15 +89,18 @@ export default function Marks({ active, client, projects, teams, visible, Materi
   async function save(row: Row) {
     const id = row.submission_id;
     setError("");
-    if (criteria.some(([key]) => !Number.isInteger((row[key] ?? 0) * 4))) {
-      setError("Use quarter points between 0 and 10.");
+    if (criteria.some(([key, , , max]) => {
+      const value = row[key] ?? 0;
+      return value < 0 || value > max || !Number.isInteger(value * 4);
+    })) {
+      setError("Enter scores in quarter points up to each displayed maximum.");
       return;
     }
     setSaving(id);
     const next = { ...row, revision: row.revision + 1 };
     try {
       if (!client) throw new Error();
-      const db = client.from("jury_marks");
+      const db = client.from("jury_scores_v2");
       const request = row.revision
         ? db.update(next).eq("submission_id", id).eq("revision", row.revision)
         : db.insert(next);
@@ -128,7 +134,7 @@ export default function Marks({ active, client, projects, teams, visible, Materi
                       <p className="text-lg leading-tight font-bold wrap-anywhere">
                         {leaders.map(team => team.project.team_name).join(" ? ")}
                       </p>
-                      <p className="mt-1 text-sm text-neutral-300 tabular-nums">{leaders[0].points} / 40</p>
+                      <p className="mt-1 text-sm text-neutral-300 tabular-nums">{leaders[0].points} / {maximum}</p>
                     </> : <p className="text-sm text-neutral-400">
                       {ranked[place - 1]?.complete ? "Shared place above" : "Awaiting scores"}
                     </p>}
@@ -155,20 +161,20 @@ export default function Marks({ active, client, projects, teams, visible, Materi
       {status ? <p role="status">{status}</p> : !shown.length ? <p>No teams to display.</p> : (
         <div className={table ? "overflow-x-auto rounded-2xl" : "grid items-start gap-5 md:grid-cols-2"}>
           <div role={table ? "table" : undefined} aria-label={table ? "Team marks" : undefined}
-            className={table ? "min-w-[1060px] bg-stone-200 text-black" : "contents"}>
-            {table && <div role="row" className="grid grid-cols-[1.3fr_repeat(4,1fr)_1fr] bg-stone-300">
-              {["Rank / Team", "Figma", "BMC", "Presentation", "Pitch", "Total"].map(title =>
+            className={table ? "min-w-[1160px] bg-stone-200 text-black" : "contents"}>
+            {table && <div role="row" className="grid grid-cols-[1.3fr_repeat(5,1fr)_1fr] bg-stone-300">
+              {["Rank / Team", ...criteria.map(([, label]) => label), "Total"].map(title =>
                 <div key={title} role="columnheader" className="p-4 font-bold">{title}</div>)}
             </div>}
             {shown.map(({ project, row: savedRow, rank }) => {
               const id = project.id;
               const row = drafts[id] ?? savedRow;
               const points = total(row);
-              const complete = criteria.every(([key]) => row[key] !== null);
+              const complete = criteria.every(([key]) => row[key] != null);
               const cell = table ? "cell" : undefined;
               return (
                 <div key={id} role={table ? "row" : "article"}
-                  className={table ? "grid grid-cols-[1.3fr_repeat(4,1fr)_1fr] items-center border-t border-black/15 py-4" :
+                  className={table ? "grid grid-cols-[1.3fr_repeat(5,1fr)_1fr] items-center border-t border-black/15 py-4" :
                     "min-w-0 rounded-3xl bg-linear-to-br from-[#efefed] via-[#dededc] to-[#c5c5c4] p-5 text-black sm:p-6"}>
                   <div role={cell} className={table ? "px-4" : "mb-4 flex items-center gap-4 border-b border-black/15 pb-4"}>
                     <span className={"inline-block rounded-lg px-3 py-1 font-mono text-sm font-bold " +
@@ -178,17 +184,17 @@ export default function Marks({ active, client, projects, teams, visible, Materi
                       <p className="text-sm text-neutral-700">{project.theme}</p>
                     </div>
                   </div>
-                  {criteria.map(([key, label, url]) => (
+                  {criteria.map(([key, label, url, max]) => (
                     <div role={cell} key={key} className={table ? "min-w-0 px-2" : "flex flex-wrap items-center justify-between gap-2 py-1.5"}>
                       <div className={table ? "mb-2 text-sm" : "min-w-0 flex-1"}>
-                        {url ? <dl><Material label={label} value={project[url]} compact={table} /></dl> :
+                        {url ? <dl><Material label={label} value={project[url] || "Not submitted"} compact={table} /></dl> :
                           <span className="px-3 text-sm font-semibold">{table ? "On stage" : "Pitch on stage"}</span>}
                       </div>
                       <label className="inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-600">
-                        <input type="number" min="0" max="10" step="0.25" title="Use increments of 0.25" inputMode="decimal" placeholder="–"
+                        <input type="number" min="0" max={max} step="0.25" title="Use increments of 0.25" inputMode="decimal" placeholder="–"
                           className="w-20 rounded-lg border border-black/20 invalid:border-red-600 bg-white/70 py-2 pl-2 text-center text-base font-bold text-black focus:outline-ignite"
-                          aria-label={project.team_name + " " + label + " out of 10"} value={row[key] ?? ""}
-                          disabled={saving === id}
+                          aria-label={project.team_name + " " + label + " out of " + max} value={row[key] ?? ""}
+                          disabled={saving === id || (key === "additional" && !project.additional_url)}
                           onBlur={event => {
                             if (event.currentTarget.validity.stepMismatch) event.currentTarget.reportValidity();
                           }}
@@ -197,12 +203,12 @@ export default function Marks({ active, client, projects, teams, visible, Materi
                             if (input.validity.rangeOverflow || input.validity.rangeUnderflow) return;
                             const value = input.value === "" ? null : input.valueAsNumber;
                             setDrafts(current => ({ ...current, [id]: { ...row, [key]: value } }));
-                          }} /> / 10
+                          }} /> / {max}
                       </label>
                     </div>
                   ))}
                   <div role={cell} className={table ? "px-3" : "mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-black/20 pt-4"}>
-                    <p className="text-lg font-bold">{!table && "Total "}{points} / 40</p>
+                    <p className="text-lg font-bold">{!table && "Total "}{points} / {maximum}</p>
                     {!complete && <span className="text-xs font-semibold text-neutral-600">Provisional</span>}
                     <div className="flex flex-wrap items-center gap-2">
                       {drafts[id] ? <>

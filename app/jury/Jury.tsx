@@ -19,13 +19,15 @@ export type Project = {
   theme: string;
   figma_url: string;
   bmc_url: string;
-  presentation_url: string;
+  technical_url: string | null;
+  additional_url: string | null;
+  presentation_url?: string | null;
 };
 
 function Material({ label, value, compact }: { label: string; value: string; compact?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const file = /^[a-f0-9-]{36}\/(bmc|presentation)-[\w.-]+$/.test(value);
+  const file = /^[a-f0-9-]{36}\/(prototype|bmc|technical|additional|presentation)-[\w.-]+$/.test(value);
   const link = /^https?:\/\/\S+$/i.test(value) && URL.canParse(value);
   const style = "cursor-pointer text-left text-sm font-semibold text-[#a53b00] after:absolute after:inset-0 hover:underline disabled:opacity-60";
 
@@ -38,7 +40,7 @@ function Material({ label, value, compact }: { label: string; value: string; com
       if (error) throw error;
       const anchor = document.createElement("a");
       anchor.href = URL.createObjectURL(data);
-      anchor.download = value.replace(/^[^/]+\/(bmc|presentation)-/, "");
+      anchor.download = value.replace(/^[^/]+\/(prototype|bmc|technical|additional|presentation)-/, "");
       anchor.click();
       setTimeout(() => URL.revokeObjectURL(anchor.href), 60000);
     } catch {
@@ -261,9 +263,11 @@ export default function Jury() {
                         </button>
                       </div>
                       <dl className="mt-4 grid gap-2">
-                        <Material label="Figma design" value={p.figma_url} />
+                        <Material label="UI/UX prototype" value={p.figma_url} />
                         <Material label="Business Model Canvas" value={p.bmc_url} />
-                        <Material label="Presentation" value={p.presentation_url} />
+                        <Material label="Technical file" value={p.technical_url || "Not submitted"} />
+                        {p.additional_url && <Material label="Additional files" value={p.additional_url} />}
+                        {p.presentation_url && <Material label="Previous presentation" value={p.presentation_url} />}
                       </dl>
                     </section>
                   ))}
