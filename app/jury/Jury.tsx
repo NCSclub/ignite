@@ -77,12 +77,14 @@ const client = url && key ? createClient(url, key, {
 export default function Jury() {
   const [marks, setMarks] = useState(false);
   const [projects, setProjects] = useState<Project[] | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function load(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
+    setConfirmId(null);
     if (!client) return setError("Supabase is unavailable.");
     setError("");
     setBusy(true);
@@ -111,13 +113,8 @@ export default function Jury() {
     }
   }
 
-  async function changeVisibility(project: Project, remove: boolean, latest = false) {
-    const time = new Date(project.submitted_at).toLocaleString("en-GB");
-    if (remove && !window.confirm(
-      "Delete " + project.team_name + "?s submission from " + time + " for all reviewers? " +
-      (latest ? "This changes which submission counts for grading. " : "") +
-      "You can restore it under Deleted submissions."
-    )) return;
+  async function changeVisibility(project: Project, remove: boolean) {
+    setConfirmId(null);
     setBusy(true);
     setError("");
     try {
@@ -139,17 +136,22 @@ export default function Jury() {
   const deleted = projects?.filter(p => p.jury_deleted) ?? [];
   // The query returns newest first, so each group's first entry is its latest.
   const normalize = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase();
+  // Only merge known spellings, since similar names can belong to separate teams.
+  const teamKey = (value: string) => {
+    const key = normalize(value);
+    return key === "peaakook" ? "peakook" : key;
+  };
   const teams = new Map<string, Project[]>();
   for (const project of projects ?? []) {
     if (project.jury_deleted) continue;
-    const key = normalize(project.team_name);
+    const key = teamKey(project.team_name);
     const group = teams.get(key);
     if (group) group.push(project);
     else teams.set(key, [project]);
   }
   const search = normalize(query);
   const visible = Array.from(teams).filter(([name, entries]) =>
-    name.includes(search) || entries.some(entry => normalize(entry.theme).includes(search))
+    name.includes(teamKey(query)) || entries.some(entry => normalize(entry.team_name).includes(search) || normalize(entry.theme).includes(search))
   ).sort((a, b) => a[1].length - b[1].length);
 
   return (
@@ -190,7 +192,7 @@ export default function Jury() {
           <>
             <div className="mb-5 flex gap-6 border-b border-white/15">
               {["Submissions", "Marks"].map((label, i) => (
-                <button key={label} aria-pressed={marks === Boolean(i)} onClick={() => setMarks(Boolean(i))}
+                <button key={label} aria-pressed={marks === Boolean(i)} onClick={() => { setConfirmId(null); setMarks(Boolean(i)); }}
                   className="cursor-pointer border-b-2 border-transparent pb-3 text-lg font-bold text-neutral-400 aria-pressed:border-ignite aria-pressed:text-white">
                   {label}
                 </button>
@@ -198,9 +200,10 @@ export default function Jury() {
             </div>
             <div className="mb-5 flex flex-wrap items-center gap-3">
               <input type="search" className={field + " sm:flex-1"} placeholder="Search by team or theme"
-                aria-label="Search by team or theme" value={query} onChange={e => setQuery(e.target.value)} />
+                aria-label="Search by team or theme" value={query} onChange={e => { setConfirmId(null); setQuery(e.target.value); }} />
               <button disabled={busy} className={action} onClick={() => load()}>{busy ? "Refreshing…" : "Refresh"}</button>
               <button disabled={busy} className="cursor-pointer px-4 hover:underline" onClick={() => {
+                setConfirmId(null);
                 setMarks(false);
                 setProjects(null);
                 setQuery("");
@@ -253,7 +256,7 @@ export default function Jury() {
                       </div>
                       <div className="mt-2 flex items-center justify-between gap-3">
                         <p className="wrap-anywhere text-sm text-neutral-700">{p.theme}</p>
-                        <button disabled={busy} onClick={() => changeVisibility(p, true, index === 0)}
+                        <button disabled={busy} aria-expanded={confirmId === p.id} onClick={() => setConfirmId(confirmId === p.id ? null : p.id)}
                           aria-label={"Delete " + p.team_name + " submission " + (entries.length - index)}
                           className="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-red-800 hover:bg-red-100 disabled:opacity-50">
                           <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round">
@@ -262,6 +265,24 @@ export default function Jury() {
                           Delete
                         </button>
                       </div>
+                      {confirmId === p.id && (
+                        <div role="group" aria-label="Confirm deletion"
+                          onKeyDown={event => { if (event.key === "Escape") setConfirmId(null); }}
+                          className="mt-3 rounded-xl border border-red-900/20 bg-[#fff5ef] p-4 text-sm text-neutral-900">
+                          <p className="font-bold">Delete submission {entries.length - index} from {p.team_name}?</p>
+                          <p className="mt-1 leading-relaxed text-neutral-700">
+                            {entries.length === 1 ? "This removes the team from the rankings. " :
+                              index === 0 ? "The previous attempt will count for grading. " : "The latest attempt will still count for grading. "}
+                            All reviewers can restore it under Deleted submissions.
+                          </p>
+                          <div className="mt-3 flex flex-wrap justify-end gap-2">
+                            <button type="button" onClick={() => setConfirmId(null)}
+                              className="cursor-pointer rounded-lg border border-black/15 px-4 py-2 font-semibold hover:bg-black/5">Cancel</button>
+                            <button type="button" disabled={busy} onClick={() => changeVisibility(p, true)}
+                              className="cursor-pointer rounded-lg bg-red-800 px-4 py-2 font-semibold text-white hover:bg-red-900 disabled:opacity-50">Confirm delete</button>
+                          </div>
+                        </div>
+                      )}
                       <dl className="mt-4 grid gap-2">
                         <Material label="UI/UX prototype" value={p.figma_url} />
                         <Material label="Business Model Canvas" value={p.bmc_url} />
