@@ -161,9 +161,9 @@ export default function Marks({ active, client, projects, teams, visible, Materi
       {status ? <p role="status">{status}</p> : !shown.length ? <p>No teams to display.</p> : (
         <div className={table ? "overflow-x-auto rounded-2xl" : "grid items-start gap-5 md:grid-cols-2"}>
           <div role={table ? "table" : undefined} aria-label={table ? "Team marks" : undefined}
-            className={table ? "min-w-[1160px] bg-stone-200 text-black" : "contents"}>
-            {table && <div role="row" className="grid grid-cols-[1.3fr_repeat(5,1fr)_1fr] bg-stone-300">
-              {["Rank / Team", ...criteria.map(([, label]) => label), "Total"].map(title =>
+            className={table ? "min-w-[1280px] bg-stone-200 text-black" : "contents"}>
+            {table && <div role="row" className="grid grid-cols-[1.3fr_repeat(6,1fr)_1fr] bg-stone-300">
+              {["Rank / Team", ...criteria.map(([, label]) => label), "Presentation", "Total"].map(title =>
                 <div key={title} role="columnheader" className="p-4 font-bold">{title}</div>)}
             </div>}
             {shown.map(({ project, row: savedRow, rank }) => {
@@ -174,7 +174,7 @@ export default function Marks({ active, client, projects, teams, visible, Materi
               const cell = table ? "cell" : undefined;
               return (
                 <div key={id} role={table ? "row" : "article"}
-                  className={table ? "grid grid-cols-[1.3fr_repeat(5,1fr)_1fr] items-center border-t border-black/15 py-4" :
+                  className={table ? "grid grid-cols-[1.3fr_repeat(6,1fr)_1fr] items-center border-t border-black/15 py-4" :
                     "min-w-0 rounded-3xl bg-linear-to-br from-[#efefed] via-[#dededc] to-[#c5c5c4] p-5 text-black sm:p-6"}>
                   <div role={cell} className={table ? "px-4" : "mb-4 flex items-center gap-4 border-b border-black/15 pb-4"}>
                     <span className={"inline-block rounded-lg px-3 py-1 font-mono text-sm font-bold " +
@@ -207,6 +207,13 @@ export default function Marks({ active, client, projects, teams, visible, Materi
                       </label>
                     </div>
                   ))}
+                  {(table || project.presentation_url) && (
+                    <div role={cell} className={table ? "min-w-0 px-2 text-sm" : "mt-3"}>
+                      {project.presentation_url ? (
+                        <dl><Material label="Presentation" value={project.presentation_url} compact={table} /></dl>
+                      ) : <span className="text-neutral-600">None</span>}
+                    </div>
+                  )}
                   <div role={cell} className={table ? "px-3" : "mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-black/20 pt-4"}>
                     <p className="text-lg font-bold">{!table && "Total "}{points} / {maximum}</p>
                     {!complete && <span className="text-xs font-semibold text-neutral-600">Provisional</span>}

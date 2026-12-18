@@ -288,7 +288,7 @@ export default function Jury() {
                         <Material label="Business Model Canvas" value={p.bmc_url} />
                         <Material label="Technical file" value={p.technical_url || "Not submitted"} />
                         {p.additional_url && <Material label="Additional files" value={p.additional_url} />}
-                        {p.presentation_url && <Material label="Previous presentation" value={p.presentation_url} />}
+                        {p.presentation_url && <Material label="Presentation" value={p.presentation_url} />}
                       </dl>
                     </section>
                   ))}

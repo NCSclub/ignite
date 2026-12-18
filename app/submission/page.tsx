@@ -61,7 +61,7 @@ function Attachment({ name, label, required = false, placeholder }: {
     }}>
       <label htmlFor={name} className="flex flex-wrap items-center justify-between gap-2">
         <span>{label}{required && <span className="ml-1 text-orange-400">*</span>}</span>
-        {!required && <span className="text-sm font-normal text-neutral-400">Optional</span>}
+        {name === "additional" && <span className="text-sm font-normal text-neutral-400">Optional</span>}
       </label>
       <div className={"relative mt-2 flex min-h-16 items-center rounded-xl border transition-colors focus-within:ring-2 focus-within:ring-ignite/60 " +
         (dragging ? "border-dashed border-orange-400 bg-orange-500/15" :
@@ -149,6 +149,7 @@ export default function SubmissionPage() {
         figma_url: await attachment("prototype"),
         bmc_url: await attachment("bmc"),
         technical_url: await attachment("technical"),
+        presentation_url: (await attachment("presentation")) || null,
         additional_url: (await attachment("additional")) || null,
       });
       if (result.error) throw result.error;
@@ -198,6 +199,7 @@ export default function SubmissionPage() {
                 <Attachment name="prototype" label="UI/UX design prototype" required placeholder="Your prototype" />
                 <Attachment name="bmc" label="Business Model Canvas (BMC)" required placeholder="Your canvas" />
                 <Attachment name="technical" label="Technical file" required placeholder="Your technical document" />
+                <Attachment name="presentation" label="Presentation" placeholder="Your slide deck" />
                 <Attachment name="additional" label="Additional files" placeholder="Supporting material or a Drive folder" />
                 {error && <p role="alert" className="text-red-300">{error}</p>}
                 <button className="mt-2 flex w-full cursor-pointer items-center justify-between rounded-xl bg-ignite px-5 py-4 text-base font-bold text-black transition hover:bg-orange-400 disabled:opacity-60">
