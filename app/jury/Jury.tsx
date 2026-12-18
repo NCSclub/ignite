@@ -1,0 +1,244 @@
+﻿"use client";
+
+import { useState, type FormEvent } from "react";
+import { createClient } from "@supabase/supabase-js";
+import styles from "./jury.module.css";
+
+const email = "numidiacomputersociety+ignitejury@gmail.com";
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const field = "w-full rounded-xl border border-white/20 bg-black/60 px-4 py-3 focus:outline-2 focus:outline-ignite";
+const action = "cursor-pointer rounded-xl bg-ignite px-5 py-3 font-bold text-black hover:bg-orange-400 disabled:opacity-60";
+
+type Project = {
+  id: string;
+  submitted_at: string;
+  team_name: string;
+  theme: string;
+  figma_url: string;
+  bmc_url: string;
+  presentation_url: string;
+};
+
+function examples(): Project[] {
+  return [
+    ["Atlas Bloom", "Water conservation", "09:27:14", "atlas-v2"],
+    ["Pulse Lab", "Accessible healthcare", "09:18:06", "pulse"],
+    ["Atlas Bloom", "Water conservation", "09:04:32", "atlas-v1"],
+  ].map(([team_name, theme, time, id]) => ({
+    id, team_name, theme,
+    submitted_at: "2026-12-19T" + time + "+01:00",
+    figma_url: "https://www.figma.com/#" + id,
+    bmc_url: "https://example.com/#" + id + "-canvas",
+    presentation_url: "https://example.com/#" + id + "-slides",
+  }));
+}
+
+function Material({ label, value }: { label: string; value: string }) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const file = /^[a-f0-9-]{36}\/(bmc|presentation)-[\w.-]+$/.test(value);
+  const link = /^https?:\/\/\S+$/i.test(value) && URL.canParse(value);
+  const style = "cursor-pointer text-left text-sm font-semibold text-[#a53b00] after:absolute after:inset-0 hover:underline disabled:opacity-60";
+
+  async function download() {
+    if (!client) return;
+    setBusy(true);
+    setFailed(false);
+    try {
+      const { data, error } = await client.storage.from("ignite-projects").download(value);
+      if (error) throw error;
+      const anchor = document.createElement("a");
+      anchor.href = URL.createObjectURL(data);
+      anchor.download = value.replace(/^[^/]+\/(bmc|presentation)-/, "");
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(anchor.href), 60000);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="relative flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-black/10 bg-white/45 px-3.5 py-2.5 wrap-anywhere transition has-[a]:hover:border-orange-400 has-[button]:hover:border-orange-400 focus-within:ring-2 focus-within:ring-ignite">
+      <dt className="text-sm font-semibold text-black">{label}</dt>
+      <dd>
+        {file ? (
+          <button className={style} disabled={busy} onClick={download}>
+            {busy ? "Downloading…" : "Download ↓"}
+          </button>
+        ) : link ? (
+          <a className={style} href={value} target="_blank" rel="noopener noreferrer">
+            {new URL(value).hostname.replace(/^www\./, "")} ↗
+          </a>
+        ) : <span className="whitespace-pre-wrap">{value}</span>}
+        {failed && <p role="alert" className="text-red-800">Download failed. Try signing in again.</p>}
+      </dd>
+    </div>
+  );
+}
+
+// Keep jury sessions in memory and separate from organizer sign-in.
+const client = url && key ? createClient(url, key, {
+  auth: { persistSession: false, detectSessionInUrl: false, storageKey: "ignite-jury" },
+}) : null;
+
+export default function Jury({ preview = false }: { preview?: boolean }) {
+  const [demo, setDemo] = useState(preview);
+  const [projects, setProjects] = useState<Project[] | null>(() => preview ? examples() : null);
+  const [query, setQuery] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function load(event?: FormEvent<HTMLFormElement>) {
+    event?.preventDefault();
+    if (!client) return setError("Supabase is unavailable.");
+    setError("");
+    setBusy(true);
+    try {
+      if (event) {
+        const password = String(new FormData(event.currentTarget).get("password"));
+        const login = await client.auth.signInWithPassword({ email, password });
+        if (login.error) return setError("Sign-in failed. Check the jury password and try again.");
+        if (event.target instanceof HTMLFormElement) event.target.reset();
+      }
+      const rows: Project[] = [];
+      for (;;) {
+        const { data, error } = await client.from("ideathon_submissions")
+          .select("id,submitted_at,team_name,theme,figma_url,bmc_url,presentation_url")
+          .order("submitted_at", { ascending: false }).order("id")
+          .range(rows.length, rows.length + 99);
+        if (error) throw error;
+        rows.push(...data);
+        if (data.length < 100) break;
+      }
+      setProjects(rows);
+    } catch {
+      setError("Could not load submissions. Check your connection and jury permissions.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // The query returns newest first, so each group's first entry is its latest.
+  const normalize = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase();
+  const teams = new Map<string, Project[]>();
+  for (const project of projects ?? []) {
+    const key = normalize(project.team_name);
+    const group = teams.get(key);
+    if (group) group.push(project);
+    else teams.set(key, [project]);
+  }
+  const search = normalize(query);
+  const visible = Array.from(teams).filter(([name, entries]) =>
+    name.includes(search) || entries.some(entry => normalize(entry.theme).includes(search))
+  );
+
+  return (
+    <section className={styles.page}>
+      <div className={projects ? "mx-auto max-w-6xl" : "mx-auto max-w-md pt-[10vh]"}>
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-6">
+          <div className="min-w-0">
+            <p className="mb-3 font-mono text-sm tracking-widest text-orange-400">IGNITE 2026 / JURY</p>
+        <h1 className="text-[clamp(1.8rem,7.5vw,4rem)] leading-none font-black tracking-tighter uppercase">
+          {projects ? "Submissions" : "Jury access"}<span className="text-ignite">.</span>
+        </h1>
+            {projects && <p className="mt-4 text-neutral-300">{teams.size} of 22 teams submitted</p>}
+            {projects && <progress className={styles.progress} aria-label="Teams submitted" value={teams.size} max={22} />}
+          </div>
+          {projects && (
+            <dl className="grid w-full max-w-[324px] shrink-0 grid-cols-2 gap-4">
+              <div className="flex aspect-square flex-col justify-between rounded-3xl border border-white/15 bg-neutral-900 p-4 sm:p-5">
+                <dt className="text-sm font-semibold text-neutral-300">Total teams</dt>
+                <dd className="text-5xl font-black tracking-tight sm:text-6xl">22</dd>
+              </div>
+              <div className="flex aspect-square flex-col justify-between rounded-3xl border border-orange-400/40 bg-linear-to-br from-orange-500/25 to-neutral-950 p-4 sm:p-5">
+                <dt className="text-sm font-semibold text-orange-200">Total submissions</dt>
+                <dd className="text-5xl font-black tracking-tight text-orange-400 sm:text-6xl">{teams.size}</dd>
+              </div>
+            </dl>
+          )}
+        </div>
+        {error && <p role="alert" className="mb-4 text-red-300">{error}</p>}
+        {!projects ? (
+          <form onSubmit={load} className="space-y-5 rounded-3xl border border-white/15 bg-white/5 p-7">
+            <label className="block font-semibold">Jury password
+              <input type="password" name="password" required autoComplete="current-password"
+                className={field + " mt-3"} placeholder="Enter password" />
+            </label>
+            <button disabled={busy} className={action + " w-full"}>{busy ? "Signing in…" : "View submissions →"}</button>
+            {process.env.NODE_ENV === "development" && (
+              <button type="button" disabled={busy} className="w-full cursor-pointer text-sm text-orange-300 hover:underline"
+                onClick={() => { setDemo(true); setProjects(examples()); setError(""); }}>
+                Preview 3 sample submissions
+              </button>
+            )}
+          </form>
+        ) : (
+          <>
+            {!demo && process.env.NODE_ENV === "development" && (
+              <a href="/jury/preview" target="_blank" rel="noopener noreferrer"
+                className="mb-5 block rounded-xl border border-orange-400/40 bg-orange-500/10 px-4 py-3 font-semibold text-orange-300 hover:bg-orange-500/20">
+                View 3 sample submissions in a new tab ?
+              </a>
+            )}
+            {demo && <p className="mb-5 rounded-xl border border-orange-400/30 bg-orange-500/10 px-4 py-3 text-sm text-orange-200">
+              Local preview ? Sample links only. No entries are saved.
+            </p>}
+            <div className="mb-5 flex flex-wrap items-center gap-3">
+              <input type="search" className={field + " sm:flex-1"} placeholder="Search by team or theme"
+                aria-label="Search by team or theme" value={query} onChange={e => setQuery(e.target.value)} />
+              <button disabled={busy} className={action} onClick={() => demo ? setProjects(examples()) : load()}>{busy ? "Refreshing…" : "Refresh"}</button>
+              <button disabled={busy} className="cursor-pointer px-4 hover:underline" onClick={() => {
+                setProjects(null);
+                setQuery("");
+                setError("");
+                setDemo(false);
+                if (!demo) void client?.auth.signOut({ scope: "local" });
+              }}>{demo ? "Exit preview" : "Sign out"}</button>
+            </div>
+            <p className="mb-4 text-neutral-400" role="status">
+              {!teams.size ? "No submissions yet." : !visible.length ? "No teams match your search." :
+                `Showing ${visible.length} of ${teams.size} teams · Newest first`}
+            </p>
+            <div className="grid items-start gap-5 md:grid-cols-2 xl:gap-7">
+              {visible.map(([name, entries]) => (
+                <article key={name} className="min-w-0 overflow-hidden rounded-3xl border border-white/15 bg-linear-to-br from-[#efefed] via-[#dededc] to-[#c5c5c4] text-black shadow-xl">
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-7 sm:py-6">
+                    <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-neutral-900 font-mono text-lg font-bold text-neutral-100">
+                      {entries[0].team_name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase()}
+                    </span>
+                    <h2 className="mr-auto min-w-0 flex-1 text-2xl font-extrabold tracking-tight wrap-anywhere xl:text-3xl">{entries[0].team_name}</h2>
+                    <span className="rounded-full bg-black/8 px-3 py-1.5 text-xs font-medium text-neutral-800">{entries.length} {entries.length === 1 ? "submission" : "submissions"}</span>
+                  </div>
+                  {entries.map((p, index) => (
+                    <section key={p.id} className="mx-5 border-t border-black/15 py-5 xl:mx-7">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <h3 className="font-semibold">Submission {entries.length - index}</h3>
+                        {index === 0 && <span className="rounded-full bg-neutral-800 px-3 py-1 text-xs font-semibold text-neutral-100">Latest</span>}
+                        <time className="text-xs text-neutral-700 tabular-nums lg:ml-auto" dateTime={p.submitted_at}>
+                          {new Date(p.submitted_at).toLocaleString("en-GB", {
+                            timeZone: demo ? "Africa/Algiers" : undefined, day: "numeric", month: "short", year: "numeric", hour: "2-digit",
+                            minute: "2-digit", second: "2-digit", timeZoneName: "short",
+                          })}
+                        </time>
+                      </div>
+                      <p className="mt-1 wrap-anywhere text-sm text-neutral-700">{p.theme}</p>
+                      <dl className="mt-4 grid gap-2">
+                        <Material label="Figma design" value={p.figma_url} />
+                        <Material label="Business Model Canvas" value={p.bmc_url} />
+                        <Material label="Presentation" value={p.presentation_url} />
+                      </dl>
+                    </section>
+                  ))}
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+

@@ -1,0 +1,27 @@
+﻿body:has(> main .page) > header > nav > :not(:first-child),
+body:has(> main .page) > footer {
+  display: none;
+}
+
+.page {
+  min-height: 85svh;
+  padding: 3rem 1.25rem;
+  background: radial-gradient(ellipse at 15% 48%, #e8601c22, transparent 55%);
+}
+
+.progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #302a26;
+  accent-color: var(--ignite);
+}
+
+.progress::-webkit-progress-bar { background: #302a26; }
+.progress::-webkit-progress-value { background: var(--ignite); }
+.progress::-moz-progress-bar { background: var(--ignite); }
