@@ -15,7 +15,10 @@ function Attachment({ name, label, required = false, placeholder }: {
   placeholder: string;
 }) {
   const picker = useRef<HTMLInputElement>(null);
-  const [filename, setFilename] = useState("");
+  const [attached, setAttached] = useState<File | null>(null);
+  const filename = attached?.name;
+  const [dragging, setDragging] = useState(false);
+  const depth = useRef(0);
   const [warning, setWarning] = useState("");
 
   function select(files: FileList | null) {
@@ -23,18 +26,34 @@ function Attachment({ name, label, required = false, placeholder }: {
     if (!field || field.matches(":disabled") || !files?.length) return;
     const file = files[0];
     if (files.length !== 1 || !file.size || file.size > 25 * 1024 ** 2) {
-      field.value = "";
-      setFilename("");
+      if (files === field.files) {
+        field.value = "";
+        setAttached(null);
+      }
       setWarning("Choose one nonempty file up to 25 MB.");
       return;
     }
     field.files = files;
-    setFilename(file.name);
+    setAttached(file);
     setWarning("");
   }
 
   return (
-    <div onDragOver={event => event.preventDefault()} onDrop={event => {
+    <div onDragEnter={event => {
+      if (!event.dataTransfer.types.includes("Files") || picker.current?.matches(":disabled")) return;
+      depth.current++;
+      setDragging(true);
+    }} onDragLeave={() => {
+      depth.current = Math.max(0, depth.current - 1);
+      if (!depth.current) setDragging(false);
+    }} onDragOver={event => {
+      if (event.dataTransfer.types.includes("Files")) {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+      }
+    }} onDrop={event => {
+      depth.current = 0;
+      setDragging(false);
       if (event.dataTransfer.files.length) {
         event.preventDefault();
         select(event.dataTransfer.files);
@@ -44,13 +63,22 @@ function Attachment({ name, label, required = false, placeholder }: {
         <span>{label}{required && <span className="ml-1 text-orange-400">*</span>}</span>
         {!required && <span className="text-sm font-normal text-neutral-400">Optional</span>}
       </label>
-      <div className="relative">
+      <div className={"relative mt-2 flex min-h-16 items-center rounded-xl border transition-colors focus-within:ring-2 focus-within:ring-ignite/60 " +
+        (dragging ? "border-dashed border-orange-400 bg-orange-500/15" :
+          attached ? "border-orange-400/40 bg-orange-500/5" :
+          "border-dashed border-white/25 bg-black/40 hover:border-orange-400/70")}>
         <input ref={picker} type="file" hidden name={filename ? name : undefined}
           onChange={event => select(event.currentTarget.files)} />
-        <input id={name} name={filename ? undefined : name} className={input + " pr-14"}
+        {attached && <span aria-hidden="true" className="ml-3 rounded-lg bg-orange-500/15 p-2 text-orange-300">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="M5 2h9l5 5v15H5zM14 2v6h5M8 14l3 3 5-6" />
+          </svg>
+        </span>}
+        <div className="min-w-0 flex-1 py-2 pl-4 pr-14">
+        <input id={name} name={filename ? undefined : name} className="block w-full truncate bg-transparent text-base font-normal text-white outline-none placeholder:text-neutral-400"
           required={required && !filename} readOnly={!!filename} maxLength={4096}
           type="text" pattern={required ? String.raw`.*\S.*` : undefined}
-          placeholder={placeholder}
+          placeholder={placeholder} aria-describedby={name + "-hint"}
           value={filename || undefined} key={filename ? "attached" : "text"}
           onPaste={event => {
             if (event.clipboardData.files.length) {
@@ -58,17 +86,28 @@ function Attachment({ name, label, required = false, placeholder }: {
               select(event.clipboardData.files);
             }
           }} />
+        <span id={name + "-hint"} aria-live="polite" className="block text-xs font-normal text-neutral-400">
+          {attached ? (attached.size < 1048576 ? Math.ceil(attached.size / 1024) + " KB" : (attached.size / 1048576).toFixed(1) + " MB") + " · Attached" : "Drop a file here or paste a link"}
+        </span>
+        </div>
         <button type="button" aria-label={(filename ? "Remove " : "Attach file for ") + label}
           className="absolute inset-y-0 right-0 flex w-14 cursor-pointer items-center justify-center text-orange-400 hover:text-orange-200"
           onClick={() => {
             if (!filename) return picker.current?.click();
             if (picker.current) picker.current.value = "";
-            setFilename("");
+            setAttached(null);
+            setWarning("");
           }}>
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d={filename ? "M6 6l12 12M18 6L6 18" : "M21 11l-9 9a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8L15 6"} />
           </svg>
         </button>
+        {dragging && <div className="pointer-events-none absolute inset-0 flex items-center justify-center gap-3 rounded-xl bg-[#321c0e] px-3 text-center text-sm font-bold text-orange-300">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M12 3v12m-5-7 5-5 5 5M4 15v5h16v-5" />
+          </svg>
+          {attached ? "Drop to replace file" : "Drop to attach file"}
+        </div>}
       </div>
       {warning && <p role="alert" className="mt-2 text-sm text-red-300">{warning}</p>}
     </div>
