@@ -8,14 +8,19 @@ import styles from "./submission.module.css";
 
 const input = "mt-2 block w-full rounded-xl border border-white/15 bg-black/50 px-4 py-4 text-base font-normal text-white placeholder:text-neutral-500 focus:border-ignite focus:outline-2 focus:outline-ignite/30";
 
-function Attachment({ name, label }: { name: string; label: string }) {
+function Attachment({ name, label, required = false, placeholder }: {
+  name: string;
+  label: string;
+  required?: boolean;
+  placeholder: string;
+}) {
   const picker = useRef<HTMLInputElement>(null);
   const [filename, setFilename] = useState("");
   const [warning, setWarning] = useState("");
 
   function select(files: FileList | null) {
     const field = picker.current;
-    if (!field || !files?.length) return;
+    if (!field || field.matches(":disabled") || !files?.length) return;
     const file = files[0];
     if (files.length !== 1 || !file.size || file.size > 25 * 1024 ** 2) {
       field.value = "";
@@ -35,13 +40,17 @@ function Attachment({ name, label }: { name: string; label: string }) {
         select(event.dataTransfer.files);
       }
     }}>
-      <label htmlFor={name}>{label}</label>
+      <label htmlFor={name} className="flex flex-wrap items-center justify-between gap-2">
+        <span>{label}{required && <span className="ml-1 text-orange-400">*</span>}</span>
+        {!required && <span className="text-sm font-normal text-neutral-400">Optional</span>}
+      </label>
       <div className="relative">
         <input ref={picker} type="file" hidden name={filename ? name : undefined}
           onChange={event => select(event.currentTarget.files)} />
         <input id={name} name={filename ? undefined : name} className={input + " pr-14"}
-          required={!filename} readOnly={!!filename} pattern=".*\S.*" maxLength={4096}
-          placeholder={name === "bmc" ? "Your canvas" : "Your presentation"}
+          required={required && !filename} readOnly={!!filename} maxLength={4096}
+          type="text" pattern={required ? String.raw`.*\S.*` : undefined}
+          placeholder={placeholder}
           value={filename || undefined} key={filename ? "attached" : "text"}
           onPaste={event => {
             if (event.clipboardData.files.length) {
@@ -98,9 +107,10 @@ export default function SubmissionPage() {
       const result = await supabase.from("ideathon_submissions").insert({
         team_name: teamName,
         theme: read("theme"),
-        figma_url: read("figma_url"),
+        figma_url: await attachment("prototype"),
         bmc_url: await attachment("bmc"),
-        presentation_url: await attachment("presentation"),
+        technical_url: await attachment("technical"),
+        additional_url: (await attachment("additional")) || null,
       });
       if (result.error) throw result.error;
       setTeam(teamName);
@@ -122,7 +132,7 @@ export default function SubmissionPage() {
           <h1 className="text-[clamp(3.6rem,8.9vw,8.35rem)] leading-[0.92] font-black tracking-[-0.065em] uppercase">
             Submit<br />your <span className="text-ignite">idea.</span>
           </h1>
-          <p className="mt-10 max-w-sm text-lg text-neutral-300">Make sure the juries can access your work. Each file can be up to 25 MB.</p>
+          <p className="mt-10 max-w-sm text-lg text-neutral-300">Make sure the juries can access your work. Use the paperclip for files up to 25 MB each.</p>
           {!team && <SubmissionTimer seconds={seconds} />}
         </header>
         <div className="rounded-3xl border border-white/15 bg-linear-to-br from-[#201a16] to-[#0b0b0b] p-5 shadow-2xl sm:p-10 xl:p-12">
@@ -140,20 +150,16 @@ export default function SubmissionPage() {
             </div>
           ) : (
             <form onSubmit={submit}>
-              <fieldset disabled={pending || !seconds} className="min-w-0 space-y-6 text-base xl:space-y-7 xl:text-lg font-semibold">
+              <fieldset disabled={pending || !seconds} className="min-w-0 space-y-5 text-base xl:space-y-5 xl:text-lg font-semibold">
                 <div className="grid gap-5 sm:grid-cols-2">
                   <label>Team name<input className={input} required name="team_name" maxLength={100} placeholder="Your team name" /></label>
                   <label>Chosen theme<input className={input} required name="theme" maxLength={200} placeholder="Your theme" /></label>
                 </div>
                 <hr className="border-white/10" />
-                <label className="block">Figma design file
-                  <input name="figma_url" type="url" required maxLength={4096} className={input}
-                    placeholder="https://www.figma.com/design/?"
-                    pattern={String.raw`https://([a-zA-Z0-9-]+\.)*figma\.com/.+`}
-                    title="Use an HTTPS link to your file on figma.com" />
-                </label>
-                <Attachment name="bmc" label="Business Model Canvas (BMC)" />
-                <Attachment name="presentation" label="Presentation" />
+                <Attachment name="prototype" label="UI/UX design prototype" required placeholder="Your prototype" />
+                <Attachment name="bmc" label="Business Model Canvas (BMC)" required placeholder="Your canvas" />
+                <Attachment name="technical" label="Technical file" required placeholder="Your technical document" />
+                <Attachment name="additional" label="Additional files" placeholder="Supporting material or a Drive folder" />
                 {error && <p role="alert" className="text-red-300">{error}</p>}
                 <button className="mt-2 flex w-full cursor-pointer items-center justify-between rounded-xl bg-ignite px-5 py-4 text-base font-bold text-black transition hover:bg-orange-400 disabled:opacity-60">
                   {pending ? "Submitting…" : "Submit project"}<span aria-hidden="true" className="text-2xl leading-none">↗</span>
