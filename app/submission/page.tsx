@@ -185,7 +185,7 @@ export default function SubmissionPage() {
           ) : seconds === 0 && !pending ? (
             <div role="status" className="py-12 text-center">
               <h2 className="text-3xl font-black">Submissions are closed</h2>
-              <p className="mt-3 text-neutral-300">The deadline was 8:30 AM on December 19, Algeria time.</p>
+              <p className="mt-3 text-neutral-300">The deadline was 9:30 AM on December 19, Algeria time.</p>
               {error && <p className="mt-4 text-red-300">{error}</p>}
             </div>
           ) : (

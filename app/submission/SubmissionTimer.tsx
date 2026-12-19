@@ -2,21 +2,25 @@
 
 import { useEffect, useState } from "react";
 
-const target = "2026-12-19T08:00:00+01:00";
-const finalDeadline = "2026-12-19T08:30:00+01:00";
-const targetMs = Date.parse(finalDeadline);
-const extraSeconds = (targetMs - Date.parse(target)) / 1000;
+const target = "2026-12-19T09:30:00+01:00";
+const targetMs = Date.parse(target);
 
 export function useSubmissionCountdown() {
   const [seconds, setSeconds] = useState<number | null>(null);
 
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
     let offset: number | undefined;
     const controller = new AbortController();
     function tick() {
       if (offset === undefined) return;
       const remaining = targetMs - (performance.now() + offset);
-      setSeconds(Math.max(0, Math.ceil(remaining / 1000)));
+      const secondsLeft = Math.max(0, Math.ceil(remaining / 1000));
+      setSeconds(secondsLeft);
+      clearTimeout(timer);
+      if (secondsLeft > 0) {
+        timer = setTimeout(tick, remaining - (secondsLeft - 1) * 1000);
+      }
     }
     async function sync() {
       if (document.hidden) return;
@@ -35,12 +39,11 @@ export function useSubmissionCountdown() {
       }
     }
     void sync();
-    const timer = setInterval(tick, 1000);
     const refresh = setInterval(sync, 60000);
     document.addEventListener("visibilitychange", sync);
     return () => {
       controller.abort();
-      clearInterval(timer);
+      clearTimeout(timer);
       clearInterval(refresh);
       document.removeEventListener("visibilitychange", sync);
     };
@@ -49,9 +52,7 @@ export function useSubmissionCountdown() {
   return seconds;
 }
 
-export default function SubmissionTimer({ seconds: remaining }: { seconds: number | null }) {
-  const extra = remaining !== null && remaining <= extraSeconds;
-  const seconds = remaining === null || extra ? remaining : remaining - extraSeconds;
+export default function SubmissionTimer({ seconds }: { seconds: number | null }) {
   const parts = seconds === null ? [] : [
     Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60,
   ];
@@ -62,7 +63,7 @@ export default function SubmissionTimer({ seconds: remaining }: { seconds: numbe
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="12" cy="12" r="9" /><path d="M12 6v6l4 2" />
         </svg>
-        {seconds === 0 ? "Submissions closed" : extra ? "Extra time left" : "Submissions close in"}
+        {seconds === 0 ? "Submissions closed" : "Submissions close in"}
       </p>
       {seconds !== 0 && (
         <div role="timer" className="my-2 flex items-baseline gap-3 font-mono text-3xl font-bold tabular-nums">
@@ -74,8 +75,8 @@ export default function SubmissionTimer({ seconds: remaining }: { seconds: numbe
           ))}
         </div>
       )}
-      <time dateTime={extra ? finalDeadline : target} className="mt-1 block text-sm text-neutral-300">
-        19 Dec · {extra ? "8:30" : "8:00"} AM · Algeria time
+      <time dateTime={target} className="mt-1 block text-sm text-neutral-300">
+        19 Dec · 9:30 AM · Algeria time
       </time>
     </aside>
   );
